@@ -756,16 +756,17 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         try {
           const list = await afGet('fixtures?date=' + new Date(me.m.date).toISOString().slice(0, 10));
           const f = list.find(x => same(x.teams.home.name, fullName(0).displayName) && same(x.teams.away.name, fullName(1).displayName));
-          if (!f) return;
+          if (!f) throw new Error('match not found on API-Football');
           me.faces = await Promise.all([f.teams.home.id, f.teams.away.id].map(async id => {
             const saved = JSON.parse(safeGet('pp_squad_' + id, 'null'));
             if (saved && Date.now() - saved.at < 7 * 86400000) return saved.players;
             const data = await afGet('players/squads?team=' + id);
+            if (!data.length) throw new Error('API-Football sent no squad for this team');
             const players = ((data[0] && data[0].players) || []).map(x => ({ name: x.name, number: x.number, photo: x.photo }));
             if (players.length) safeSet('pp_squad_' + id, JSON.stringify({ at: Date.now(), players }));
             return players;
           }));
-        } catch (_) { return; }
+        } catch (err) { me.faceNote = err.message; }
         if (pm === me) drawPre();
       }
 
@@ -793,7 +794,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         loadFaces(pm);
         const side = isSide(r.team, 0) ? 0 : 1;
         const player = p => { const photo = faceFor(side, p); return '<span><i>' + escapeHtml(initials(p.athlete.displayName)) + (photo ? '<img src="' + escapeHtml(photo) + '" alt="" onerror="this.remove()">' : '') + '</i><u><b>' + escapeHtml(p.jersey) + '</b> ' + escapeHtml(p.athlete.shortName || p.athlete.displayName) + '</u></span>'; };
-        return '<div class="pm-pitch">' + (r.formation ? '<small>' + escapeHtml(r.formation) + '</small>' : '') + '<section>' + lines.reverse().map(line => '<div>' + line.sort((x, y) => across(x) - across(y)).map(player).join('') + '</div>').join('') + '</section></div>';
+        return '<div class="pm-pitch">' + (r.formation ? '<small>' + escapeHtml(r.formation) + '</small>' : '') + '<section>' + lines.reverse().map(line => '<div>' + line.sort((x, y) => across(x) - across(y)).map(player).join('') + '</div>').join('') + '</section>' + (pm.faceNote ? '<small>Photos unavailable: ' + escapeHtml(pm.faceNote) + '</small>' : '') + '</div>';
       }
 
       function lineupsTab() {
