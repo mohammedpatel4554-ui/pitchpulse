@@ -113,6 +113,14 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .match-row{grid-template-columns:32px minmax(0,1fr) 52px minmax(0,1fr)}.score-line{white-space:nowrap;font-size:21px}.match-row .team{gap:4px}.match-row .team-name{font-size:16px;min-width:0;overflow-wrap:anywhere}.match-row .crest,.match-row .crest-fallback{width:24px;height:24px}
 .head-search span{font-size:13px}.brand{font-size:21px}
 .ks{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--chalk);font-weight:700}.ks b{min-width:38px;text-align:center;color:#fff;border-radius:14px;padding:3px 8px;font:800 17px var(--cond)}
+#searchBox{margin-left:auto;display:flex;align-items:center;border:1px solid #ffffff55;border-radius:8px;height:34px;min-width:34px}
+#searchBox button{width:32px;height:32px;flex:none;background:none;border:0;display:flex;align-items:center;justify-content:center}#searchBox svg{width:17px;height:17px}
+#searchBox input{width:0;padding:0;border:0;background:none;color:#fff;outline:0;font-size:16px}#searchBox input::placeholder{color:#ffffffaa}
+#searchBox.open{flex:1;min-width:0;background:#00000033}#searchBox.open input{flex:1;width:100%;min-width:0;padding:0 10px}
+@media(max-width:520px){.header-row:has(#searchBox.open) .brand{display:none}}
+#searchResults{max-width:680px;margin:8px auto 0;max-height:50vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;color:var(--ink)}#searchResults .banner-sub:only-child{color:#fff}.top-header{padding-bottom:6px}
+.pm-pitch section i{position:relative;width:42px;height:42px}.pm-pitch i img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#fff}.pm-pitch i em{position:absolute;right:-6px;bottom:-4px;background:var(--ink);color:#fff;border-radius:8px;padding:0 4px;font:700 10px/15px Barlow,sans-serif;font-style:normal}.pm-pitch i img~em{z-index:1}
+.pm-pitch u{text-decoration:none}.pm-pitch u b{opacity:.75;margin-right:2px}
 </style>
 </head>
 <body>
@@ -122,9 +130,10 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
   <header class="top-header">
     <div class="header-row">
       <div class="brand-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M12 5v14"/><circle cx="12" cy="12" r="3"/></svg><span class="brand">PITCHPULSE</span><span id="statusBadge" class="hidden"></span></div>
-      <button id="searchFab" class="head-search" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Search club or league</span></button>
+      <div id="searchBox"><input id="searchInput" type="search" placeholder="Search club or league" aria-label="Search" /><button id="searchFab" type="button" aria-label="Open search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button></div>
       <button id="settingsBtn" class="circle-btn" type="button" title="Settings">☰</button>
     </div>
+    <div id="searchResults" class="hidden"></div>
     <div class="day-nav">
       <button id="prevDay" type="button" aria-label="Previous day">‹</button>
       <button id="calendarBtn" type="button"><b id="dateLabel"></b><span id="calDayNum" class="hidden"></span></button>
@@ -172,9 +181,9 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         <button id="closeSearchBtn" class="circle-btn" type="button">✕</button>
       </div>
       <div class="field">
-        <input id="searchInput" type="text" placeholder="Type a team or league name..." />
+        
       </div>
-      <div id="searchResults" style="display:flex;flex-direction:column;gap:8px;"></div>
+      
     </div>
   </div>
 
@@ -639,6 +648,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         });
         document.getElementById('liveQuickBtn').classList.toggle('active', state.statusFilter === 'LIVE');
         document.getElementById('filterRow').classList.toggle('hidden', state.activeTab !== 'matches');
+        document.querySelectorAll('.day-nav, .date-strip-wrap').forEach(el => el.classList.toggle('hidden', state.activeTab !== 'matches'));
       }
 
       function escapeHtml(v) {
@@ -737,6 +747,37 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         } catch (_) {}
       }
 
+      // Faces come from API-Football squad lists, saved for a week to spare requests
+      async function loadFaces(me) {
+        if (!hasAf() || me.faces !== undefined) return;
+        me.faces = null;
+        const clean = n => String(n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\b(afc|fc|cf)\b/g, '').replace(/[^a-z0-9]/g, '');
+        const same = (a, b) => clean(a).includes(clean(b)) || clean(b).includes(clean(a));
+        try {
+          const list = await afGet('fixtures?date=' + new Date(me.m.date).toISOString().slice(0, 10));
+          const f = list.find(x => same(x.teams.home.name, fullName(0).displayName) && same(x.teams.away.name, fullName(1).displayName));
+          if (!f) return;
+          me.faces = await Promise.all([f.teams.home.id, f.teams.away.id].map(async id => {
+            const saved = JSON.parse(safeGet('pp_squad_' + id, 'null'));
+            if (saved && Date.now() - saved.at < 7 * 86400000) return saved.players;
+            const data = await afGet('players/squads?team=' + id);
+            const players = ((data[0] && data[0].players) || []).map(x => ({ name: x.name, number: x.number, photo: x.photo }));
+            if (players.length) safeSet('pp_squad_' + id, JSON.stringify({ at: Date.now(), players }));
+            return players;
+          }));
+        } catch (_) { return; }
+        if (pm === me) drawPre();
+      }
+
+      // Match on surname first, then shirt number
+      function faceFor(side, p) {
+        const squad = (pm.faces && pm.faces[side]) || [];
+        const last = n => String(n || '').trim().split(' ').pop().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const named = squad.filter(x => last(x.name) === last(p.athlete.displayName));
+        const hit = named.length === 1 ? named[0] : (named.find(x => String(x.number) === String(p.jersey)) || squad.find(x => String(x.number) === String(p.jersey)));
+        return hit && /^https:/.test(hit.photo || '') ? hit.photo : '';
+      }
+
       // Lines follow the formation (e.g. 3-4-2-1): deepest players fill the first line
       function pitch(r) {
         const ab = p => (p.position && p.position.abbreviation) || '';
@@ -749,7 +790,9 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         const lines = [keeper];
         let used = 0;
         sizes.forEach(n => { if (n) lines.push(rest.slice(used, used + n)); used += n; });
-        const player = p => '<span><i>' + escapeHtml(p.jersey) + '</i>' + escapeHtml(p.athlete.shortName || p.athlete.displayName) + '</span>';
+        loadFaces(pm);
+        const side = isSide(r.team, 0) ? 0 : 1;
+        const player = p => { const photo = faceFor(side, p); return '<span><i>' + escapeHtml(initials(p.athlete.displayName)) + (photo ? '<img src="' + escapeHtml(photo) + '" alt="" onerror="this.remove()">' : '') + '</i><u><b>' + escapeHtml(p.jersey) + '</b> ' + escapeHtml(p.athlete.shortName || p.athlete.displayName) + '</u></span>'; };
         return '<div class="pm-pitch">' + (r.formation ? '<small>' + escapeHtml(r.formation) + '</small>' : '') + '<section>' + lines.reverse().map(line => '<div>' + line.sort((x, y) => across(x) - across(y)).map(player).join('') + '</div>').join('') + '</section></div>';
       }
 
@@ -1540,7 +1583,16 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         };
 
         document.getElementById('closeMatchBtn').onclick = () => document.getElementById('matchModal').classList.remove('open');
-        document.getElementById('searchFab').onclick = () => document.getElementById('searchModal').classList.add('open');
+        const box = document.getElementById('searchBox');
+        const setSearch = open => {
+          box.classList.toggle('open', open);
+          document.getElementById('searchResults').classList.toggle('hidden', !open);
+          const input = document.getElementById('searchInput');
+          if (open) input.focus();
+          else { input.value = ''; document.getElementById('searchResults').innerHTML = ''; }
+        };
+        document.getElementById('searchFab').onclick = () => setSearch(!box.classList.contains('open'));
+        document.getElementById('searchResults').addEventListener('click', e => { if (e.target.closest('[data-sid]')) setSearch(false); });
         document.getElementById('closeSearchBtn').onclick = () => document.getElementById('searchModal').classList.remove('open');
 
         document.getElementById('searchInput').oninput = (e) => {
