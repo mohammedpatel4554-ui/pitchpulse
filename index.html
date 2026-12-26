@@ -112,6 +112,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 #statusBadge{display:none!important}.filter-row button{white-space:nowrap;padding-left:7px;padding-right:7px}.filter-row,.filter-pills{gap:2px}
 .match-row{grid-template-columns:32px minmax(0,1fr) 52px minmax(0,1fr)}.score-line{white-space:nowrap;font-size:21px}.match-row .team{gap:4px}.match-row .team-name{font-size:16px;min-width:0;overflow-wrap:anywhere}.match-row .crest,.match-row .crest-fallback{width:24px;height:24px}
 .head-search span{font-size:13px}.brand{font-size:21px}
+.ks{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--chalk);font-weight:700}.ks b{min-width:38px;text-align:center;color:#fff;border-radius:14px;padding:3px 8px;font:800 17px var(--cond)}
 </style>
 </head>
 <body>
@@ -1047,6 +1048,57 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         return card('Possession', '', '<div class="lv-poss">' + v.map((x, s) => '<div style="flex:' + Math.max(x, 12) + ';background:' + colours[s] + '">' + Math.round(x) + '%</div>').join('') + '</div>');
       }
 
+      // Whole-number counts for the two sides
+      function keyStatsCard(colours) {
+        const teams = (pm.data.boxscore && pm.data.boxscore.teams) || [];
+        const get = (s, name) => { const t = teams.find(x => isSide(x.team, s)); const st = t && (t.statistics || []).find(x => x.name === name); const n = st ? parseFloat(st.displayValue) : NaN; return isNaN(n) ? null : Math.round(n); };
+        const rows = [['Shots', 'totalShots'], ['Shots on target', 'shotsOnTarget'], ['Fouls', 'foulsCommitted']].map(r => {
+          const v = [get(0, r[1]), get(1, r[1])];
+          if (v.some(x => x === null)) return '';
+          return '<div class="ks"><b style="background:' + colours[0] + '">' + v[0] + '</b><span>' + r[0] + '</span><b style="background:' + colours[1] + '">' + v[1] + '</b></div>';
+        }).join('');
+        return card('Match Stats', '', rows || NA('Not available for this match.'));
+      }
+
+      async function loadNextGames(me) {
+        if (me.next !== undefined) return;
+        me.next = null;
+        const from = new Date(me.m.date);
+        const find = async side => {
+          const id = fullName(side).id;
+          for (const league of ['all', me.m.lid]) {
+            try {
+              const d = await fetchJsonWithFallback(ESPN + league + '/teams/' + id + '/schedule?fixture=true');
+              const e = (d.events || []).filter(x => String(x.id) !== String(me.m.id) && new Date(x.date) > from).sort((a, b) => new Date(a.date) - new Date(b.date))[0];
+              if (e) return e;
+            } catch (_) {}
+          }
+          return null;
+        };
+        const both = await Promise.all([find(0), find(1)]);
+        if (pm !== me) return;
+        me.next = both;
+        drawPre();
+      }
+
+      function nextGamesCard() {
+        loadNextGames(pm);
+        const rows = [0, 1].map(s => {
+          const e = pm.next && pm.next[s];
+          let text = pm.next ? 'Not announced yet' : 'Loading…', when = '';
+          const c = e && e.competitions && e.competitions[0];
+          if (c) {
+            const mine = c.competitors.find(t => String(t.team.id) === String(fullName(s).id));
+            const other = c.competitors.find(t => t !== mine);
+            if (other) text = (mine && mine.homeAway === 'home' ? 'vs ' : 'at ') + other.team.displayName;
+            const d = new Date(e.date);
+            when = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + '<br>' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+          }
+          return '<div class="pm-row"><span><small>' + escapeHtml(teamName(s)) + '</small><br><b>' + escapeHtml(text) + '</b></span><small style="text-align:right">' + when + '</small></div>';
+        }).join('');
+        return card('Next Match', '', rows);
+      }
+
       function eventsCard() {
         const score = [0, 0], halves = [];
         events().filter(e => !e.shootout).forEach(e => {
@@ -1076,7 +1128,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 
       function timelineTab() {
         const colours = teamColours();
-        return momentumCard(colours) + possessionCard(colours) + eventsCard() + matchInfoCard();
+        return momentumCard(colours) + possessionCard(colours) + keyStatsCard(colours) + eventsCard() + matchInfoCard() + nextGamesCard();
       }
 
       function statsTab() {
@@ -1164,7 +1216,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         let recap = sc[0] === sc[1] ? pm.m.home + ' and ' + pm.m.away + ' drew ' + sc[0] + '-' + sc[1] + '.' : teamName(sc[0] > sc[1] ? 0 : 1) + ' beat ' + teamName(sc[0] > sc[1] ? 1 : 0) + ' ' + Math.max(...sc) + '-' + Math.min(...sc) + '.';
         if (goals.length) recap += ' ' + who(goals[0]) + ' opened the scoring (' + ((goals[0].clock && goals[0].clock.displayValue) || '') + ').';
         const colours = teamColours();
-        return potmCard() + card('Full-Time Recap', 'MATCH VERDICT', '<p>' + escapeHtml(recap + pens) + '</p>') + momentumCard(colours) + possessionCard(colours) + eventsCard() + matchInfoCard();
+        return potmCard() + card('Full-Time Recap', 'MATCH VERDICT', '<p>' + escapeHtml(recap + pens) + '</p>') + momentumCard(colours) + possessionCard(colours) + keyStatsCard(colours) + eventsCard() + matchInfoCard() + nextGamesCard();
       }
 
       function shareResult() {
