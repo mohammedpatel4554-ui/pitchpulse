@@ -128,6 +128,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .xi i,.sub i{position:relative;width:40px;height:40px;flex:none;border-radius:50%;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;font:800 13px var(--cond);font-style:normal}.xi i img,.sub i img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#fff}
 .rt{font:700 11px/16px Barlow,sans-serif;font-style:normal;color:#fff;border-radius:4px;padding:0 5px}.xi span .rt{margin-top:-8px;position:relative;z-index:1}
 .sub{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--chalk)}.sub i{border:1px solid var(--chalk)}.sub span{flex:1;min-width:0}.sub small{display:block;color:var(--muted)}
+.ks b:not(.hi){color:var(--ink)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:5px}.st-live{display:grid;grid-template-columns:1fr 60px 1fr;gap:8px;padding:6px 12px;font-weight:700;border-bottom:1px solid var(--chalk)}.st-live span:first-child{text-align:right}.st-live b{text-align:center;color:var(--flare)}
 </style>
 </head>
 <body>
@@ -703,7 +704,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         const x = c && c.competitors.find(t => t.homeAway === (side ? 'away' : 'home'));
         return x ? x.team : { displayName: teamName(side) };
       }
-      const isSide = (t, side) => !!t && (String(t.id) === String(fullName(side).id) || sameTeam(t, teamName(side)));
+      const isSide = (t, side) => !!t && (String(t.id) === String(fullName(side).id) || sameTeam(t, teamName(side)) || sameTeam(t, fullName(side).displayName));
       function formFor(side) {
         const d = pm.data || {};
         const list = d.lastFiveGames || (d.boxscore && d.boxscore.form) || [];
@@ -1080,7 +1081,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
           if (!w) return;
           const n = Math.floor(min / 3);
           bins[n] = bins[n] || [0, 0];
-          bins[n][isSide(p.team, 0) ? 0 : 1] += w;
+          if (isSide(p.team, 0)) bins[n][0] += w; else if (isSide(p.team, 1)) bins[n][1] += w;
         });
         if (!bins.length) return card('Momentum', '', NA('Not enough data yet.'));
         const count = Math.max(30, bins.length);
@@ -1224,7 +1225,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
             const day_ = await afGet('fixtures?date=' + new Date(me.m.date).toISOString().slice(0, 10));
             const f = day_.find(x => same(x.teams.home.name, fullName(0).displayName) && same(x.teams.away.name, fullName(1).displayName));
             if (!f) throw new Error('This match wasn’t found on API-Football.');
-            const data = await afGet('fixtures/players?fixture=' + f.fixture.id);
+            const data = ((await afGet('fixtures?id=' + f.fixture.id))[0] || {}).players || [];
             list = [];
             data.forEach(t => t.players.forEach(p => {
               const x = p.statistics[0] || {}, g = x.games || {};
@@ -1305,7 +1306,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
       // One saved copy of each API-Football answer, shared by every feature, to stay under the limits
       const afMemo = Object.create(null);
       function afGet(path) {
-        const mins = /squads/.test(path) ? 10080 : /headtohead/.test(path) ? 1440 : /fixtures\/players/.test(path) ? 5 : /injuries/.test(path) ? 60 : 360;
+        const mins = /squads/.test(path) ? 10080 : /headtohead/.test(path) ? 1440 : /fixtures\/players|fixtures\?id=/.test(path) ? 5 : /injuries/.test(path) ? 60 : 360;
         const key = 'pp_c_' + path, fresh = x => x && Date.now() - x.at < mins * 60000;
         if (fresh(afMemo[key])) return afMemo[key].p;
         let saved = null;
@@ -1330,11 +1331,15 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
           const f = list.find(x => same(x.teams.home.name, fullName(0).displayName) && same(x.teams.away.name, fullName(1).displayName));
           if (!f) throw new Error('match not found on API-Football');
           const ids = [f.teams.home.id, f.teams.away.id];
-          let played = [];
-          if (me.live) played = await afGet('fixtures/players?fixture=' + f.fixture.id);
+          // One request: both lineups, plus ratings once the match has started
+          const full = (await afGet('fixtures?id=' + f.fixture.id))[0] || {};
+          const played = full.players || [];
+          const photo = id => id ? 'https://media.api-sports.io/football/players/' + id + '.png' : '';
           me.people = await Promise.all(ids.map(async id => {
             const t = played.find(x => x.team.id === id);
-            if (t) return t.players.map(p => { const g = (p.statistics[0] || {}).games || {}; return { name: p.player.name, number: g.number, photo: p.player.photo, rating: Number(g.rating) || 0 }; });
+            if (t) return t.players.map(p => { const g = (p.statistics[0] || {}).games || {}; return { name: p.player.name, number: g.number, photo: p.player.photo || photo(p.player.id), rating: Number(g.rating) || 0 }; });
+            const xi = (full.lineups || []).find(x => x.team.id === id);
+            if (xi && xi.startXI && xi.startXI.length) return xi.startXI.concat(xi.substitutes || []).map(x => ({ name: x.player.name, number: x.player.number, photo: photo(x.player.id) }));
             const d = await afGet('players/squads?team=' + id);
             return (d[0] && d[0].players) || [];
           }));
@@ -1580,37 +1585,88 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         ).join('');
       }
 
-      // Zone colours and names come from ESPN, so each league shows its own places
+      // ESPN's table lags behind, so live and just-finished scores are added on top
       const standings = Object.create(null);
       function loadStandings(lid, done) {
-        if (standings[lid]) return;
-        standings[lid] = { loading: true };
-        fetchJsonWithFallback('https://site.api.espn.com/apis/v2/sports/soccer/' + lid + '/standings')
-          .then(d => { standings[lid] = { groups: (d.children || []).filter(g => g.standings && g.standings.entries.length) }; })
-          .catch(() => { standings[lid] = { error: true }; })
-          .then(done);
+        const old = standings[lid];
+        if (old && (old.busy || Date.now() - old.at < 30000)) return;
+        standings[lid] = Object.assign({}, old, { busy: true });
+        const now = new Date(), base = 'https://site.api.espn.com/apis/';
+        // Results a month at a time, so a long season is never cut off
+        const months = [];
+        for (let d = new Date(now.getFullYear() - (now.getMonth() < 6 ? 1 : 0), 6, 1); d <= now; d.setMonth(d.getMonth() + 1)) {
+          const end = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+          months.push(toIsoDate(d).replace(/-/g, '') + '-' + toIsoDate(end).replace(/-/g, ''));
+        }
+        const results = Promise.allSettled(months.map(m => fetchJsonWithFallback(base + 'site/v2/sports/soccer/' + lid + '/scoreboard?limit=500&dates=' + m)));
+        Promise.all([fetchJsonWithFallback(base + 'v2/sports/soccer/' + lid + '/standings'), results]).then(([d, list]) => {
+          const byId = new Map();
+          list.forEach(r => ((r.status === 'fulfilled' && r.value.events) || []).forEach(e => byId.set(e.id, e)));
+          standings[lid] = { at: Date.now(), groups: (d.children || []).filter(g => g.standings && g.standings.entries.length), events: Array.from(byId.values()), partial: list.some(r => r.status === 'rejected') };
+        }).catch(() => { standings[lid] = old && old.groups ? Object.assign(old, { at: Date.now(), busy: false, partial: true }) : { at: 0, error: true }; }).then(done);
+      }
+
+      function liveTable(t) {
+        const rows = Object.create(null), live = [], playing = Object.create(null);
+        t.groups.forEach(g => g.standings.entries.forEach(e => {
+          const v = n => { const s = e.stats.find(x => x.name === n); return s ? Number(s.value ?? s.displayValue) || 0 : 0; };
+          rows[e.team.id] = { e, P: v('gamesPlayed'), W: v('wins'), D: v('ties'), L: v('losses'), GD: v('pointDifferential'), GF: v('pointsFor'), Pts: v('points'), rank: v('rank') };
+        }));
+        const games = t.events.map(ev => {
+          const c = ev.competitions && ev.competitions[0];
+          const h = c && c.competitors.find(x => x.homeAway === 'home'), a = c && c.competitors.find(x => x.homeAway === 'away');
+          return h && a && ev.status ? { h, a, date: ev.date, state: ev.status.type.state, over: ev.status.type.state === 'post' && ev.status.type.completed !== false } : null;
+        }).filter(Boolean).sort((x, y) => String(y.date).localeCompare(String(x.date)));
+        const finished = Object.create(null);
+        games.filter(g => g.over).forEach(g => [g.h, g.a].forEach(s => (finished[s.team.id] = finished[s.team.id] || []).push(g)));
+        // a finished game is missing from the table if both sides are short by it
+        const missing = (id, g) => { const r = rows[id], list = finished[id] || []; const gap = r ? list.length - r.P : 0; return gap > 0 && gap <= 2 && list.slice(0, gap).includes(g); };
+        const add = games.filter(g => g.over && missing(g.h.team.id, g) && missing(g.a.team.id, g));
+        games.filter(g => g.state === 'in').forEach(g => {
+          live.push(g);
+          if ([g.h, g.a].every(s => rows[s.team.id] && (finished[s.team.id] || []).length >= rows[s.team.id].P)) add.push(g);
+        });
+        add.forEach(g => [[g.h, g.a], [g.a, g.h]].forEach(([me, them]) => {
+          const r = rows[me.team.id], f = Number(me.score) || 0, x = Number(them.score) || 0;
+          r.P++; r.GF += f; r.GD += f - x;
+          if (f > x) { r.W++; r.Pts += 3; } else if (f === x) { r.D++; r.Pts++; } else r.L++;
+        }));
+        live.forEach(g => [[g.h, g.a], [g.a, g.h]].forEach(([me, them]) => {
+          const f = Number(me.score) || 0, x = Number(them.score) || 0;
+          playing[me.team.id] = f > x ? '#178a45' : f < x ? '#d7263d' : '#9aa59d';
+        }));
+        return { rows, live, playing, changed: add.length > 0 };
       }
 
       function standingsHtml(lid, mine) {
         const t = standings[lid];
         const msg = x => '<div class="st-msg">' + x + '</div>';
-        if (!t || t.loading) return msg('Loading table…');
-        if (t.error) { delete standings[lid]; return msg('Couldn’t load the table. Tap again to retry.'); }
+        if (t && t.error) { delete standings[lid]; return msg('Couldn’t load the table. Tap again to retry.'); }
+        if (!t || !t.groups) return msg('Loading table…');
         if (!t.groups.length) return msg('No table for this competition.');
-        const zones = new Map();
-        const tables = t.groups.map(g => {
-          const rows = g.standings.entries.map(e => {
-            const v = n => { const s = e.stats.find(x => x.name === n); return s ? s.displayValue : ''; };
-            const hex = e.note && /^#?([0-9a-f]{6})$/i.exec(e.note.color || '');
-            const colour = hex ? '#' + hex[1] : '';
-            if (colour) zones.set(e.note.description, colour);
-            const cells = ['gamesPlayed', 'wins', 'ties', 'losses', 'pointDifferential'].map(n => '<td>' + escapeHtml(v(n)) + '</td>').join('');
-            return { rank: Number(v('rank')), html: '<tr class="' + ((mine || []).includes(String(e.team.id)) ? 'lv-mine' : '') + '"><td style="border-left:4px solid ' + (colour || 'transparent') + '">' + escapeHtml(v('rank')) + '</td><td>' + escapeHtml(e.team.shortDisplayName || e.team.displayName) + '</td>' + cells + '<td><b>' + escapeHtml(v('points')) + '</b></td></tr>' };
-          }).sort((a, b) => a.rank - b.rank);
-          return (t.groups.length > 1 ? msg(escapeHtml(g.name)) : '') + '<div class="table-wrap"><table class="st"><tr><th>#</th><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr>' + rows.map(r => r.html).join('') + '</table></div>';
+        const L = liveTable(t), zones = new Map();
+        const tables = t.groups.map(group => {
+          const list = group.standings.entries.map(e => L.rows[e.team.id]);
+          // zones belong to the position, not the team
+          const notes = list.slice().sort((a, b) => a.rank - b.rank).map(r => r.e.note);
+          list.sort((a, b) => L.changed ? b.Pts - a.Pts || b.GD - a.GD || b.GF - a.GF || a.rank - b.rank : a.rank - b.rank);
+          const body = list.map((r, i) => {
+            const note = notes[i], hex = note && /^#?([0-9a-f]{6})$/i.exec(note.color || ''), colour = hex ? '#' + hex[1] : '';
+            if (colour) zones.set(note.description, colour);
+            const dot = L.playing[r.e.team.id];
+            return '<tr class="' + ((mine || []).includes(String(r.e.team.id)) ? 'lv-mine' : '') + '"><td style="border-left:4px solid ' + (colour || 'transparent') + '">' + (i + 1) + '</td><td>' + escapeHtml(r.e.team.shortDisplayName || r.e.team.displayName) + (dot ? '<i class="dot" style="background:' + dot + '"></i>' : '') + '</td><td>' + r.P + '</td><td>' + r.W + '</td><td>' + r.D + '</td><td>' + r.L + '</td><td>' + (r.GD > 0 ? '+' : '') + r.GD + '</td><td><b>' + r.Pts + '</b></td></tr>';
+          }).join('');
+          return (t.groups.length > 1 ? msg(escapeHtml(group.name)) : '') + '<div class="table-wrap"><table class="st"><tr><th>#</th><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr>' + body + '</table></div>';
         }).join('');
-        return tables + '<div class="st-key">' + Array.from(zones, ([name, c]) => '<span><i style="background:' + c + '"></i>' + escapeHtml(name) + '</span>').join('') + '</div>';
+        const stamp = new Date(t.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        return '<div class="st-msg">' + (t.partial ? 'Some results didn’t load, so the table may be behind. Last tried ' : 'Updated ') + stamp + '</div>' + tables + '<div class="st-key">' + Array.from(zones, ([name, c]) => '<span><i style="background:' + c + '"></i>' + escapeHtml(name) + '</span>').join('') + '</div>';
       }
+
+      // Keep an open table fresh
+      setInterval(() => {
+        if (pm && (pm.tab === 'Table' || pm.tab === 'Standings')) drawPre();
+        else if (!pm && state.activeTab === 'leagues' && state.selectedTableLeagueId) render();
+      }, 31000);
 
       function renderLeaguesTab(main) {
         const open = state.selectedTableLeagueId;
