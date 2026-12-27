@@ -121,6 +121,13 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 #searchResults{max-width:680px;margin:8px auto 0;max-height:50vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;color:var(--ink)}#searchResults .banner-sub:only-child{color:#fff}.top-header{padding-bottom:6px}
 .pm-pitch section i{position:relative;width:42px;height:42px}.pm-pitch i img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#fff}.pm-pitch i em{position:absolute;right:-6px;bottom:-4px;background:var(--ink);color:#fff;border-radius:8px;padding:0 4px;font:700 10px/15px Barlow,sans-serif;font-style:normal}.pm-pitch i img~em{z-index:1}
 .pm-pitch u{text-decoration:none}.pm-pitch u b{opacity:.75;margin-right:2px}
+.hi{color:#fff;border-radius:14px;padding:2px 9px}
+.xi-head{display:flex;justify-content:space-between;gap:8px;font:800 17px var(--cond);padding:8px 2px}
+.xi{background:var(--pitch);color:#fff;border-radius:8px;padding:8px 2px;border:2px solid #ffffff44}.xi hr{border:0;border-top:2px solid #ffffff66;margin:12px 0}
+.xi>div{display:flex;justify-content:space-evenly;margin:12px 0}.xi span{display:flex;flex-direction:column;align-items:center;flex:1;min-width:0;max-width:90px;text-align:center;font-size:11px;overflow-wrap:anywhere}.xi u{text-decoration:none}
+.xi i,.sub i{position:relative;width:40px;height:40px;flex:none;border-radius:50%;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;font:800 13px var(--cond);font-style:normal}.xi i img,.sub i img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#fff}
+.rt{font:700 11px/16px Barlow,sans-serif;font-style:normal;color:#fff;border-radius:4px;padding:0 5px}.xi span .rt{margin-top:-8px;position:relative;z-index:1}
+.sub{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--chalk)}.sub i{border:1px solid var(--chalk)}.sub span{flex:1;min-width:0}.sub small{display:block;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -841,7 +848,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
           const sum = raw[0] + raw[1] + raw[2], pc = raw.map(x => Math.round(x / sum * 100));
           win = '<div class="pm-three">' + [pm.m.home, 'Draw', pm.m.away].map((n, i) => '<div>' + escapeHtml(n) + '<b>' + pc[i] + '%</b></div>').join('') + '</div><div class="pm-bar">' + pc.map(p => '<i style="width:' + p + '%"></i>').join('') + '</div>';
         }
-        return card('Win Probability', 'FROM BETTING ODDS', win) + card('Key Storylines', 'FROM MATCH DATA', storylines()) + teamNews();
+        return card('Win Probability', 'FROM BETTING ODDS', win) + card('Key Storylines', 'FROM MATCH DATA', storylines()) + formCard() + teamNews() + infoTab();
       }
 
       // Each meeting as { date, home, away, hs, as, ourHomeAtHome }
@@ -925,7 +932,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
       }
 
       // Direct requests only, so the key is never sent through a proxy
-      async function afGet(path) {
+      async function afRaw(path) {
         const res = WORKER_URL ? await fetch(WORKER_URL + '/af/' + path) : await fetch('https://v3.football.api-sports.io/' + path, { headers: { 'x-apisports-key': safeGet('pp_apif', '') } });
         const data = await res.json();
         const errors = Object.values(data.errors || {});
@@ -988,7 +995,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
           const url = n.links && n.links.web && n.links.web.href;
           return '<div class="pm-row">' + (url && /^https:/.test(url) ? '<a target="_blank" rel="noopener" href="' + escapeHtml(url) + '">' + escapeHtml(n.headline) + '</a>' : escapeHtml(n.headline)) + '</div>';
         });
-        return injuryCard(hurt.join('')) + guardianCard() + card('Team News', 'FROM ESPN', news.join('') || NA('No headlines about these teams right now.'));
+        return guardianCard() + card('Team News', 'FROM ESPN', news.join('') || NA('No headlines about these teams right now.'));
       }
 
       function formTab() {
@@ -1099,7 +1106,8 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         const rows = [['Shots', 'totalShots'], ['Shots on target', 'shotsOnTarget'], ['Fouls', 'foulsCommitted']].map(r => {
           const v = [get(0, r[1]), get(1, r[1])];
           if (v.some(x => x === null)) return '';
-          return '<div class="ks"><b style="background:' + colours[0] + '">' + v[0] + '</b><span>' + r[0] + '</span><b style="background:' + colours[1] + '">' + v[1] + '</b></div>';
+          const pill = i => '<b' + (v[i] >= v[1 - i] ? ' class="hi" style="background:' + colours[i] + '"' : '') + '>' + v[i] + '</b>';
+          return '<div class="ks">' + pill(0) + '<span>' + r[0] + '</span>' + pill(1) + '</div>';
         }).join('');
         return card('Match Stats', '', rows || NA('Not available for this match.'));
       }
@@ -1183,7 +1191,8 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
           const a = away.find(x => x.name === h.name);
           if (!a) return '';
           const x = parseFloat(h.displayValue) || 0, y = parseFloat(a.displayValue) || 0, sum = x + y || 1;
-          return '<div class="lv-stat"><div><b>' + escapeHtml(h.displayValue) + '</b><span>' + escapeHtml(h.label || h.name) + '</span><b>' + escapeHtml(a.displayValue) + '</b></div><p><i style="width:' + (x / sum * 100) + '%"></i><i style="width:' + (y / sum * 100) + '%"></i></p></div>';
+          const c = teamColours(), hi = (on, i) => on ? ' class="hi" style="background:' + c[i] + '"' : '';
+          return '<div class="lv-stat"><div><b' + hi(x >= y, 0) + '>' + escapeHtml(h.displayValue) + '</b><span>' + escapeHtml(h.label || h.name) + '</span><b' + hi(y >= x, 1) + '>' + escapeHtml(a.displayValue) + '</b></div><p><i style="width:' + (x / sum * 100) + '%"></i><i style="width:' + (y / sum * 100) + '%"></i></p></div>';
         }).join('');
         return card(pm.post ? 'Full-Time Stats' : 'Live Match Stats', 'FROM ESPN', rows || NA('No stats available for this match.'));
       }
@@ -1260,7 +1269,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         let recap = sc[0] === sc[1] ? pm.m.home + ' and ' + pm.m.away + ' drew ' + sc[0] + '-' + sc[1] + '.' : teamName(sc[0] > sc[1] ? 0 : 1) + ' beat ' + teamName(sc[0] > sc[1] ? 1 : 0) + ' ' + Math.max(...sc) + '-' + Math.min(...sc) + '.';
         if (goals.length) recap += ' ' + who(goals[0]) + ' opened the scoring (' + ((goals[0].clock && goals[0].clock.displayValue) || '') + ').';
         const colours = teamColours();
-        return potmCard() + card('Full-Time Recap', 'MATCH VERDICT', '<p>' + escapeHtml(recap + pens) + '</p>') + momentumCard(colours) + possessionCard(colours) + keyStatsCard(colours) + eventsCard() + matchInfoCard() + nextGamesCard();
+        return potmCard() + card('Full-Time Recap', 'MATCH VERDICT', '<p>' + escapeHtml(recap + pens) + '</p>' + recapExtra()) + momentumCard(colours) + possessionCard(colours) + keyStatsCard(colours) + eventsCard() + matchInfoCard() + nextGamesCard();
       }
 
       function shareResult() {
@@ -1278,7 +1287,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         const clock = (state_ && state_.shortDetail) || m.statusText || '';
         const scorers = s => pm.data ? events().filter(e => e.scoringPlay && !e.shootout && isSide(e.team, s)).map(e => escapeHtml(who(e) + ' ' + ((e.clock && e.clock.displayValue) || '') + (/own/i.test(e.type.text) ? ' (OG)' : ''))).join(', ') : '';
         const team = s => '<div>' + renderBadge(teamName(s), s ? m.awayBadge : m.homeBadge) + '<b>' + escapeHtml(teamName(s)) + '</b></div>';
-        const tabs = Object.assign(pm.post ? { Summary: summaryTab } : { Timeline: timelineTab }, { Commentary: commentaryTab, Stats: statsTab, Lineups: liveLineupsTab, H2H: h2hTab, Standings: tableTab });
+        const tabs = Object.assign(pm.post ? { Summary: summaryTab } : { Timeline: timelineTab }, { Commentary: commentaryTab, Stats: statsTab, Lineups: lineupsAll, H2H: h2hTab, Standings: tableTab });
         box.innerHTML = '<div class="pm-wrap"><div class="pm-top lv-top"><div class="pm-bar1"><button type="button" id="pmBack">‹</button><b>' + escapeHtml(m.flag + ' ' + m.league) + '</b><span class="lv-pill">' + (pm.post || (state_ && state_.state === 'post') ? 'FULL TIME' : '● LIVE ' + escapeHtml(clock)) + '</span></div><div class="pm-teams">' + team(0) + '<div><b class="pm-time">' + escapeHtml(score(0)) + ' - ' + escapeHtml(score(1)) + '</b><small>' + escapeHtml(comp(0) && comp(0).shootoutScore != null ? 'Penalties ' + comp(0).shootoutScore + ' - ' + comp(1).shootoutScore : m.venue || '') + '</small></div>' + team(1) + '</div><div class="lv-scorers"><span>' + scorers(0) + '</span><span>⚽</span><span>' + scorers(1) + '</span></div><div class="pm-actions">' +
           [0, 1].map(s => '<button type="button" data-fav="' + s + '">' + (state.favorites.includes(teamName(s)) ? '★ Following ' : '☆ Follow ') + escapeHtml(teamName(s)) + '</button>').join('') +
           (pm.post ? '<button type="button" id="pmShare">↗ Share Result</button>' : '') + '</div></div><nav class="pm-tabs lv-tabs">' + Object.keys(tabs).map(k => '<button type="button" data-tab2="' + k + '" class="' + (k === pm.tab ? 'on' : '') + '">' + k + '</button>').join('') + '</nav>' +
@@ -1293,11 +1302,138 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         on('[data-key]', el => { pm.key = el.dataset.key === '1'; drawPre(); });
       }
 
+      // One saved copy of each API-Football answer, shared by every feature, to stay under the limits
+      const afMemo = Object.create(null);
+      function afGet(path) {
+        const mins = /squads/.test(path) ? 10080 : /headtohead/.test(path) ? 1440 : /fixtures\/players/.test(path) ? 5 : /injuries/.test(path) ? 60 : 360;
+        const key = 'pp_c_' + path, fresh = x => x && Date.now() - x.at < mins * 60000;
+        if (fresh(afMemo[key])) return afMemo[key].p;
+        let saved = null;
+        try { saved = JSON.parse(safeGet(key, 'null')); } catch (_) {}
+        if (fresh(saved)) return Promise.resolve(saved.d);
+        const p = afRaw(path).then(d => { if (d.length) safeSet(key, JSON.stringify({ at: Date.now(), d })); return d; });
+        afMemo[key] = { at: Date.now(), p };
+        p.catch(() => { delete afMemo[key]; });
+        return p;
+      }
+
+      const plain = n => String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+      // Photos and ratings for both teams
+      async function loadPeople(me) {
+        if (!hasAf() || me.peopleBusy || (me.peopleAt && Date.now() - me.peopleAt < 300000)) return;
+        me.peopleBusy = true;
+        const clean = n => plain(n).replace(/\b(afc|fc|cf)\b/g, '').replace(/[^a-z0-9]/g, '');
+        const same = (a, b) => clean(a).includes(clean(b)) || clean(b).includes(clean(a));
+        try {
+          const list = await afGet('fixtures?date=' + new Date(me.m.date).toISOString().slice(0, 10));
+          const f = list.find(x => same(x.teams.home.name, fullName(0).displayName) && same(x.teams.away.name, fullName(1).displayName));
+          if (!f) throw new Error('match not found on API-Football');
+          const ids = [f.teams.home.id, f.teams.away.id];
+          let played = [];
+          if (me.live) played = await afGet('fixtures/players?fixture=' + f.fixture.id);
+          me.people = await Promise.all(ids.map(async id => {
+            const t = played.find(x => x.team.id === id);
+            if (t) return t.players.map(p => { const g = (p.statistics[0] || {}).games || {}; return { name: p.player.name, number: g.number, photo: p.player.photo, rating: Number(g.rating) || 0 }; });
+            const d = await afGet('players/squads?team=' + id);
+            return (d[0] && d[0].players) || [];
+          }));
+          me.faceNote = '';
+        } catch (err) { me.faceNote = err.message; }
+        me.peopleAt = Date.now();
+        me.peopleBusy = false;
+        if (pm === me) drawPre();
+      }
+
+      function person(side, name, number) {
+        const list = (pm.people && pm.people[side]) || [];
+        const last = n => plain(n).trim().split(' ').pop();
+        const named = list.filter(x => last(x.name) === last(name));
+        return (named.length === 1 ? named[0] : named.find(x => String(x.number) === String(number)) || list.find(x => String(x.number) === String(number))) || {};
+      }
+
+      const rate = r => r ? '<em class="rt" style="background:' + (r >= 7 ? '#178a45' : r >= 6.5 ? '#b58900' : '#d2691e') + '">' + r.toFixed(1) + '</em>' : '';
+      const face = (info, name) => '<i>' + escapeHtml(initials(name)) + (/^https:/.test(info.photo || '') ? '<img src="' + escapeHtml(info.photo) + '" alt="" onerror="this.remove()">' : '') + '</i>';
+
+      // Lines from keeper to attack, following the formation
+      function formationLines(r) {
+        const ab = p => (p.position && p.position.abbreviation) || '';
+        const depth = p => { const a = ab(p); return /WB/.test(a) ? 1.8 : /^(CD|CB|SW|D$|D-)/.test(a) ? 1 : /^[LR]B/.test(a) ? 1.2 : /DM/.test(a) ? 2 : /AM/.test(a) ? 4 : /^[LR](W|F)/.test(a) ? 4.5 : /^(F|CF|ST|S)(-|$)/.test(a) ? 5 : 3; };
+        const across = p => { const a = ab(p); return /-L/.test(a) ? -1 : /-R/.test(a) ? 1 : /^L/.test(a) ? -2 : /^R/.test(a) ? 2 : 0; };
+        const starters = r.roster.filter(p => p.starter);
+        const rest = starters.filter(p => ab(p) !== 'G').sort((x, y) => depth(x) - depth(y));
+        let sizes = String(r.formation || '').split('-').map(Number);
+        if (sizes.reduce((n, x) => n + x, 0) !== rest.length) sizes = [4, 4, rest.length - 8];
+        const lines = [starters.filter(p => ab(p) === 'G')];
+        let used = 0;
+        sizes.forEach(n => { if (n > 0) lines.push(rest.slice(used, used + n)); used += n; });
+        return lines.map(l => l.sort((x, y) => across(x) - across(y)));
+      }
+
+      function lineupsAll() {
+        loadPeople(pm);
+        if (!pm.error) loadApiFootball(pm);
+        const sides = [0, 1].map(s => {
+          let r = rosterFrom(pm.data, s), note = '';
+          if (!r && !pm.live) {
+            loadLastXi(pm, s);
+            const x = pm.xi[s];
+            if (x && x.r) { r = x.r; note = 'Last XI, ' + day(x.date); }
+          }
+          return { r, note };
+        });
+        const header = s => {
+          const all = ((pm.people && pm.people[s]) || []).filter(p => p.rating);
+          const avg = all.length ? all.reduce((n, p) => n + p.rating, 0) / all.length : 0;
+          return '<div class="xi-head"><span>' + escapeHtml(teamName(s)) + ' ' + rate(avg) + '</span><span>' + escapeHtml((sides[s].r && sides[s].r.formation) || '') + (sides[s].note ? ' · ' + escapeHtml(sides[s].note) : '') + '</span></div>';
+        };
+        const half = s => {
+          if (!sides[s].r) return NA('No lineup yet for ' + teamName(s));
+          const lines = formationLines(sides[s].r).map((line, n) => {
+            // the home side faces down the pitch, so its left and right swap
+            const row = s ? line : line.slice().reverse();
+            return '<div>' + row.map(p => { const i = person(s, p.athlete.displayName, p.jersey); return '<span>' + face(i, p.athlete.displayName) + rate(i.rating) + '<u><b>' + escapeHtml(p.jersey) + '</b> ' + escapeHtml(p.athlete.shortName || p.athlete.displayName) + '</u></span>'; }).join('') + '</div>';
+          });
+          return (s ? lines.reverse() : lines).join('');
+        };
+        const pitchCard = card('Lineups', sides.some(x => x.note) ? 'NOT A PREDICTION' : '', header(0) + '<div class="xi">' + half(0) + '<hr>' + half(1) + '</div>' + header(1) + (pm.faceNote ? '<small>Photos unavailable: ' + escapeHtml(pm.faceNote) + '</small>' : ''));
+
+        const s = pm.side, r = sides[s].r;
+        const toggle = '<div class="pm-toggle">' + [0, 1].map(i => '<button type="button" data-side="' + i + '" class="' + (i === s ? 'on' : '') + '">' + escapeHtml(teamName(i)) + '</button>').join('') + '</div>';
+        const bench = r && !sides[s].note ? r.roster.filter(p => !p.starter) : r ? r.roster.filter(p => !p.starter) : [];
+        const subs = bench.map(p => {
+          const name = p.athlete.displayName, i = person(s, name, p.jersey);
+          const came = (pm.data.keyEvents || []).find(e => e.type && /substitution/i.test(e.type.text) && who(e) === name);
+          return '<div class="sub">' + face(i, name) + '<span><b>' + escapeHtml((p.jersey || '') + ' ' + name) + '</b>' + (came ? '<small>⬆ ' + escapeHtml((came.clock && came.clock.displayValue) || '') + (who(came, 1) ? ' for ' + escapeHtml(who(came, 1)) : '') + '</small>' : '') + '</span>' + rate(i.rating) + '</div>';
+        }).join('');
+        return pitchCard + card('Substitutes', '', toggle + (subs || NA('No substitutes listed.'))) + injuryCard('');
+      }
+
+      // A fuller recap, written only from the match data
+      function recapExtra() {
+        const out = [];
+        const goals = events().filter(e => e.scoringPlay && !e.shootout);
+        if (goals.length) out.push('Goals: ' + goals.map(e => who(e) + ' ' + ((e.clock && e.clock.displayValue) || '') + (who(e, 1) ? ' (assist ' + who(e, 1) + ')' : '')).join(', ') + '.');
+        const teams = (pm.data.boxscore && pm.data.boxscore.teams) || [];
+        const stat = (s, n) => { const t = teams.find(x => isSide(x.team, s)); const v = t && (t.statistics || []).find(x => x.name === n); return v ? Math.round(parseFloat(v.displayValue)) : null; };
+        const line = (n, label) => { const a = stat(0, n), b = stat(1, n); if (a != null && b != null) out.push(label + ': ' + teamName(0) + ' ' + a + ', ' + teamName(1) + ' ' + b + '.'); };
+        line('possessionPct', 'Possession %'); line('totalShots', 'Shots'); line('shotsOnTarget', 'On target'); line('wonCorners', 'Corners'); line('saves', 'Saves');
+        [['yellow', 'Booked'], ['red card', 'Sent off']].forEach(k => {
+          const names = events().filter(e => e.type.text.toLowerCase().includes(k[0])).map(e => who(e)).filter(Boolean);
+          if (names.length) out.push(k[1] + ': ' + names.join(', ') + '.');
+        });
+        return out.map(t => '<p>' + escapeHtml(t) + '</p>').join('');
+      }
+
+      function formCard() {
+        return card('Form (Last 5)', 'NEWEST FIRST', [0, 1].map(s => '<div class="pm-row"><span>' + escapeHtml(teamName(s)) + '</span><div class="pm-form">' + (formFor(s).map(e => '<i class="' + escapeHtml(e.gameResult) + '">' + escapeHtml(e.gameResult) + '</i>').join('') || '—') + '</div></div>').join(''));
+      }
+
       function drawPre() {
         if (pm.live) { drawLive(); return; }
         const box = document.getElementById('preMatch'), m = pm.m, top = box.scrollTop;
         const team = s => { const t = tableRow(s); return '<div>' + renderBadge(teamName(s), s ? m.awayBadge : m.homeBadge) + '<b>' + escapeHtml(teamName(s)) + '</b><small>' + (t && t('rank') ? '#' + t('rank') + ' · ' + t('points') + ' pts' : '') + '</small></div>'; };
-        const tabs = { Preview: previewTab, Lineups: lineupsTab, H2H: h2hTab, Form: formTab, Info: infoTab };
+        const tabs = { Preview: previewTab, Lineups: lineupsAll, H2H: h2hTab, Table: tableTab };
         box.innerHTML = '<div class="pm-wrap"><div class="pm-top"><div class="pm-bar1"><button type="button" id="pmBack">‹</button><b>' + escapeHtml(m.flag + ' ' + m.league) + '</b></div><div class="pm-teams">' + team(0) +
           '<div><b class="pm-time">' + escapeHtml(m.time) + '</b><small>' + day(m.date) + '<br>KICKOFF IN</small><small id="pmCount"></small></div>' + team(1) + '</div><div class="pm-actions">' +
           [0, 1].map(s => '<button type="button" data-fav="' + s + '">' + (state.favorites.includes(teamName(s)) ? '★ Following ' : '☆ Follow ') + escapeHtml(teamName(s)) + '</button>').join('') +
