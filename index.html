@@ -198,7 +198,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .pm-boxes div{flex:1;border:1px solid var(--chalk);border-radius:8px;background:var(--paper);padding:10px 4px;text-align:center;font:700 11px Barlow,sans-serif;text-transform:uppercase}
 .pm-story{border-left:3px solid var(--pitch);padding:4px 0 4px 10px;margin-bottom:10px}.pm-story small{display:block;font-size:10px;font-weight:700;color:var(--pitch)}
 .lv-top{border-bottom:4px solid var(--flare)}.lv-rate{background:var(--pitch);color:#fff;border-radius:6px;padding:4px 8px}.lv-mine{background:var(--chalk);font-weight:700}.pm-bar1>b{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lv-pill{background:var(--flare);border-radius:20px;padding:3px 10px;font-size:15px;white-space:nowrap}
-.lv-scorers{display:grid;grid-template-columns:1fr 24px 1fr;font-size:12px;margin-bottom:12px}.lv-tabs button{font-size:12px;flex:1 1 auto;padding-left:4px;padding-right:4px}
+.lv-clock{display:block;font:800 17px var(--cond);color:#6fdc9a;font-variant-numeric:tabular-nums;min-height:0}.lv-clock:empty{display:none}.lv-scorers{display:grid;grid-template-columns:1fr 24px 1fr;font-size:12px;margin-bottom:12px}.lv-tabs button{font-size:12px;flex:1 1 auto;padding-left:4px;padding-right:4px}
 .lv-ev{display:grid;grid-template-columns:1fr 56px 1fr;align-items:center;padding:8px 0;border-bottom:1px solid var(--chalk)}.lv-ev>div:first-child{text-align:right}.lv-ev>div:nth-child(2){text-align:center}.lv-ev small{display:block;color:var(--muted)}
 .lv-min{border:1px solid var(--chalk);border-radius:6px;padding:2px 7px}.lv-min.goal{background:var(--pitch);color:#fff}.lv-min.away{background:var(--flare);color:#fff}
 .lv-stat{margin-bottom:12px}.lv-stat div{display:flex;justify-content:space-between}.lv-stat p{display:flex;justify-content:space-between;gap:4px;height:8px}.lv-stat i{background:var(--pitch)}.lv-stat i+i{background:var(--flare)}
@@ -222,7 +222,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .match-row{grid-template-columns:34px 1fr 52px 1fr;gap:5px;padding:14px 8px}.pill{display:inline-block;min-width:30px;text-align:center;border-radius:12px;padding:3px 5px;font:800 13px var(--cond);background:var(--chalk);color:var(--muted)}.pill.on{background:var(--flare);color:#fff}
 .feat{display:flex;gap:10px;overflow-x:auto;flex:none;scrollbar-width:none}.feat-card{flex:0 0 150px;background:var(--card);border:1px solid var(--chalk);border-radius:12px;padding:10px;cursor:pointer}.feat-card>div{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.feat-card>div b{font:800 19px var(--cond);color:var(--pitch)}.feat-card strong{display:block;font:800 18px var(--cond)}.feat-card small{color:var(--muted)}
 .bottom-nav-wrap{align-items:stretch}.bottom-nav-wrap svg{width:23px;height:23px}
-.live-fab{position:relative;flex:none;align-self:center;width:66px;height:66px;margin:-26px 8px 0;padding:0;border-radius:50%;border:4px solid #fff;background:#10231a;box-shadow:0 4px 14px #0b2a1c55}.live-fab.active{border-color:#6fdc9a}.bottom-nav-wrap .live-fab .fab-logo{width:100%;height:100%}.live-fab i{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;color:#fff;background:var(--flare);border:2px solid #fff;font:700 11px/16px Barlow,sans-serif;font-style:normal}
+.live-fab{position:relative;flex:none;align-self:center;width:66px;height:66px;margin:-26px 8px 0;padding:0;border-radius:50%;border:4px solid #fff;background:#10231a;box-shadow:0 4px 14px #0b2a1c55}.live-fab.active{border-color:#6fdc9a}.bottom-nav-wrap .live-fab .fab-logo{width:100%;height:100%}.live-fab i{display:none}
 #statusBadge{display:none!important}.filter-row button{white-space:nowrap;padding-left:7px;padding-right:7px}.filter-row,.filter-pills{gap:2px}
 .match-row{grid-template-columns:32px minmax(0,1fr) 52px minmax(0,1fr)}.score-line{white-space:nowrap;font-size:21px}.match-row .team{gap:4px}.match-row .team-name{font-size:16px;min-width:0;overflow-wrap:anywhere}.match-row .crest,.match-row .crest-fallback{width:24px;height:24px}
 .head-search span{font-size:13px}.brand{font-size:21px}
@@ -1328,8 +1328,11 @@ body.on-news .top-header{display:none}
           if (v.some(x => x === null)) return '';
           const pill = i => '<b' + (v[i] >= v[1 - i] ? ' class="hi" style="background:' + colours[i] + '"' : '') + '>' + v[i] + '</b>';
           return '<div class="ks">' + pill(0) + '<span>' + r[0] + '</span>' + pill(1) + '</div>';
-        }).join('');
-        return card('Match Stats', '', rows || NA('Not available for this match.'));
+        });
+        const xg = pm.data.xg;
+        if (xg) rows.splice(1, 0, '<div class="ks">' + [0, 1].map(i => '<b' + (xg[i] >= xg[1 - i] ? ' class="hi" style="background:' + colours[i] + '"' : '') + '>' + xg[i].toFixed(2) + '</b>').join('<span>Expected goals (xG)</span>') + '</div>');
+        const body = rows.join('');
+        return card('Match Stats', '', body || NA('Not available for this match.'));
       }
 
       async function loadNextGames(me) {
@@ -1466,7 +1469,10 @@ body.on-news .top-header{display:none}
       }
 
       // Exactly one player of the match. Level ratings are split by goals, assists, key passes, then minutes.
+      // no player of the match until the final whistle
+      const stillOn = () => { const c = pm.data && pm.data.header && pm.data.header.competitions[0]; return !!pm.live && !pm.post && !(c && c.status && c.status.type.state === 'post'); };
       function potm() {
+        if (stillOn()) return null;
         const stat = (p, group, key) => Number(p.stats && p.stats[group] && p.stats[group][key]) || 0;
         const all = [0, 1].flatMap(side => ((pm.people && pm.people[side]) || []).filter(p => p.rating).map(p => ({ p, side })));
         all.sort((a, b) => b.p.rating - a.p.rating || stat(b.p, 'goals', 'total') - stat(a.p, 'goals', 'total') || stat(b.p, 'goals', 'assists') - stat(a.p, 'goals', 'assists') ||
@@ -1477,6 +1483,7 @@ body.on-news .top-header{display:none}
       // Same source as the lineup, so both always name the same player
       function potmCard() {
         loadPeople(pm);
+        if (stillOn()) return '';
         const top = potm();
         let body = NA(!hasAf() ? 'Add your API-Football key in ☰ settings to see ratings.' : pm.peopleBusy || !pm.peopleAt ? 'Loading…' : pm.faceNote || 'No ratings published for this match.');
         if (top) {
@@ -2602,7 +2609,7 @@ body.on-news .top-header{display:none}
         const reds = s => pm.data ? events().filter(e => !e.shootout && /\bred\b/i.test(e.type.text) && isSide(e.team, s)).length : (s ? m.awayRed : m.homeRed) || 0;
         const team = s => '<div class="tm-link"' + ' data-tname="' + escapeHtml(fullName(s).displayName || teamName(s)) + '" data-tl="' + m.lid + '"' + '><span class="crest-wrap">' + renderBadge(teamName(s), s ? m.awayBadge : m.homeBadge) + redBadge(reds(s)) + '</span><b>' + escapeHtml(teamName(s)) + '</b></div>';
         const tabs = Object.assign(pm.post ? { Summary: summaryTab } : { Timeline: timelineTab }, { Commentary: commentaryTab, Stats: statsTab, Lineups: lineupsAll, H2H: h2hTab, Standings: tableTab });
-        box.innerHTML = '<div class="pm-wrap"><div class="pm-top lv-top"><div class="pm-bar1"><button type="button" id="pmBack">‹</button><b style="flex:1"></b><span class="lv-pill">' + (pm.post || (state_ && state_.state === 'post') ? 'FULL TIME' : '● LIVE ' + escapeHtml(clock)) + '</span></div><div class="pm-teams">' + team(0) + '<div><b class="pm-time">' + escapeHtml(score(0)) + ' - ' + escapeHtml(score(1)) + '</b><small>' + escapeHtml(comp(0) && comp(0).shootoutScore != null ? 'Penalties ' + comp(0).shootoutScore + ' - ' + comp(1).shootoutScore : m.venue || '') + '</small></div>' + team(1) + '</div><div class="lv-scorers"><span>' + scorers(0) + '</span><span>⚽</span><span>' + scorers(1) + '</span></div><div class="pm-actions">' +
+        box.innerHTML = '<div class="pm-wrap"><div class="pm-top lv-top"><div class="pm-bar1"><button type="button" id="pmBack">‹</button><b style="flex:1"></b><span class="lv-pill">' + (pm.post || (state_ && state_.state === 'post') ? 'FULL TIME' : '● LIVE ' + escapeHtml(clock)) + '</span></div><div class="pm-teams">' + team(0) + '<div><b class="pm-time">' + escapeHtml(score(0)) + ' - ' + escapeHtml(score(1)) + '</b><span id="lvClock" class="lv-clock">' + matchClock() + '</span><small>' + escapeHtml(comp(0) && comp(0).shootoutScore != null ? 'Penalties ' + comp(0).shootoutScore + ' - ' + comp(1).shootoutScore : m.venue || '') + '</small></div>' + team(1) + '</div>' + (scorers(0) || scorers(1) ? '<div class="lv-scorers"><span>' + scorers(0) + '</span><span>⚽</span><span>' + scorers(1) + '</span></div>' : '') + '<div class="pm-actions">' +
           [0, 1].map(s => '<button type="button" data-fav="' + s + '">' + (state.favorites.includes(teamName(s)) ? '★ Following ' : '☆ Follow ') + escapeHtml(teamName(s)) + '</button>').join('') +
           (pm.post ? '<button type="button" id="pmShare">↗ Share Result</button>' : '') + '</div></div><nav class="pm-tabs lv-tabs">' + Object.keys(tabs).map(k => '<button type="button" data-tab2="' + k + '" class="' + (k === pm.tab ? 'on' : '') + '">' + k + '</button>').join('') + '</nav>' +
           (pm.error ? NA('Couldn’t update. Trying again shortly.') : '') + (pm.data ? tabs[pm.tab]() : NA('Loading live match…')) + '</div>';
@@ -2787,6 +2794,40 @@ body.on-news .top-header{display:none}
         if (pm === me && me.extras) { withExtras(me); drawPre(); }
       }
 
+      // expected goals for both sides, when the competition has it
+      const afXg = f => {
+        const v = [f.teams.home.id, f.teams.away.id].map(id => {
+          const t = (f.statistics || []).find(x => x.team.id === id), x = t && t.statistics.find(y => y.type === 'expected_goals');
+          return x ? parseFloat(x.value) : NaN;
+        });
+        return v.some(isNaN) ? null : v;
+      };
+      // Minutes come from API-Football. It sends no seconds, so those are counted from
+      // when the half started, and kept close to the official minute.
+      const seenMinute = Object.create(null);
+      function matchClock() {
+        const c = pm && pm.live && !pm.post && pm.data && pm.data.clock;
+        if (!c) return '';
+        if (c.code === 'HT') return 'Half-time';
+        if (c.code === 'BT') return 'Break';
+        if (c.code === 'P') return 'Penalties';
+        if (c.code === 'INT' || c.code === 'SUSP') return 'Paused';
+        if (!['1H', '2H', 'ET'].includes(c.code) || c.elapsed == null) return '';
+        const official = (c.elapsed + (c.extra || 0)) * 60, base = c.code === '2H' ? 2700 : 0;
+        const key = c.id + c.code, mark = c.elapsed + '+' + (c.extra || 0);
+        if (!seenMinute[key] || seenMinute[key].mark !== mark) seenMinute[key] = { mark, at: Date.now() };
+        const began = c.code === '1H' ? c.periods.first : c.code === '2H' ? c.periods.second : 0;
+        let secs = began ? base + Math.floor(Date.now() / 1000 - began) : -1;
+        // no start time, or one that disagrees with the official minute: count on from that minute
+        if (secs < official - 60 || secs > official + 150) secs = official + Math.min(59, Math.floor((Date.now() - seenMinute[key].at) / 1000));
+        const two = n => String(n).padStart(2, '0'), time = n => two(Math.floor(n / 60)) + ':' + two(n % 60);
+        const full = c.code === '1H' ? 2700 : c.code === '2H' ? 5400 : 0;
+        return full && secs >= full && (c.extra || c.elapsed >= full / 60) ? full / 60 + ':00 +' + time(secs - full) : time(secs);
+      }
+      setInterval(() => {
+        const el = document.getElementById('lvClock');
+        if (el) el.textContent = matchClock();
+      }, 1000);
       // everything a match page needs
       async function afSummary(lid, id) {
         const f = await fixtureOf(id, 14000), ev = afEvent(f), events = afEvents(f);
@@ -2802,8 +2843,9 @@ body.on-news .top-header{display:none}
         const venue = f.fixture.venue || {};
         return {
           header: { competitions: [ev.competitions[0]] },
+          clock: { id: ev.id, code: f.fixture.status.short, elapsed: f.fixture.status.elapsed, extra: f.fixture.status.extra, periods: f.fixture.periods || {} },
           rosters: afRosters(f), keyEvents: events, commentary: events.map(e => ({ time: e.clock, text: e.text })),
-          boxscore: { teams: afBox(f) },
+          boxscore: { teams: afBox(f) }, xg: afXg(f),
           gameInfo: { venue: { fullName: venue.name || '', address: { city: venue.city || '' } }, officials: f.fixture.referee ? [{ fullName: f.fixture.referee.split(',')[0], position: { name: 'Referee' } }] : [] },
           lastFiveGames: last, standings: { groups: afGroups(table) }
         };
