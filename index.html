@@ -221,7 +221,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .match-row{grid-template-columns:34px 1fr 52px 1fr;gap:5px;padding:14px 8px}.pill{display:inline-block;min-width:30px;text-align:center;border-radius:12px;padding:3px 5px;font:800 13px var(--cond);background:var(--chalk);color:var(--muted)}.pill.on{background:var(--flare);color:#fff}
 .feat{display:flex;gap:10px;overflow-x:auto;flex:none;scrollbar-width:none}.feat-card{flex:0 0 150px;background:var(--card);border:1px solid var(--chalk);border-radius:12px;padding:10px;cursor:pointer}.feat-card>div{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.feat-card>div b{font:800 19px var(--cond);color:var(--pitch)}.feat-card strong{display:block;font:800 18px var(--cond)}.feat-card small{color:var(--muted)}
 .bottom-nav-wrap{align-items:stretch}.bottom-nav-wrap svg{width:23px;height:23px}
-.live-fab{position:relative;flex:none;align-self:center;width:62px;height:62px;margin:-24px 8px 0;border-radius:50%;border:4px solid #fff;background:var(--flare);color:#fff;font:800 17px var(--cond);box-shadow:0 4px 14px #d7263d55}.live-fab.active{background:var(--ink)}.live-fab i{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--ink);border:2px solid #fff;font:700 11px/16px Barlow,sans-serif;font-style:normal}
+.live-fab{position:relative;flex:none;align-self:center;width:66px;height:66px;margin:-26px 8px 0;padding:0;border-radius:50%;border:4px solid #fff;background:#10231a;box-shadow:0 4px 14px #0b2a1c55}.live-fab.active{border-color:#6fdc9a}.bottom-nav-wrap .live-fab .fab-logo{width:100%;height:100%}.live-fab i{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;color:#fff;background:var(--flare);border:2px solid #fff;font:700 11px/16px Barlow,sans-serif;font-style:normal}
 #statusBadge{display:none!important}.filter-row button{white-space:nowrap;padding-left:7px;padding-right:7px}.filter-row,.filter-pills{gap:2px}
 .match-row{grid-template-columns:32px minmax(0,1fr) 52px minmax(0,1fr)}.score-line{white-space:nowrap;font-size:21px}.match-row .team{gap:4px}.match-row .team-name{font-size:16px;min-width:0;overflow-wrap:anywhere}.match-row .crest,.match-row .crest-fallback{width:24px;height:24px}
 .head-search span{font-size:13px}.brand{font-size:21px}
@@ -259,6 +259,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .sub .av{margin:6px 14px 6px 12px}
 
 body.on-news .top-header{display:none}
+.cp-card{background:var(--card);border-radius:14px;margin:0 0 12px;padding:4px 12px}.cp-card h3{margin:10px 0 4px;font:800 18px var(--cond);text-transform:uppercase;color:var(--pitch)}.cp-row{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-top:1px solid #0000000f;padding:11px 0;font:700 15px Barlow,sans-serif;color:var(--ink);text-align:left}.cp-row img{width:28px;height:28px;object-fit:contain}.cp-row b{flex:1}.cp-row span{color:var(--muted)}
 .nw{margin:0 -2px}.nw svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.nw button{cursor:pointer;color:var(--ink)}
 .nw-head{position:sticky;top:0;z-index:30;background:var(--bg,#f3f5ef);padding:calc(env(safe-area-inset-top,0px) + 10px) 0 10px}
 .nw-title{display:flex;align-items:center;gap:10px}.nw-title>i{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:#0b5d3b;color:#fff}.nw-title>div{flex:1;min-width:0}
@@ -342,7 +343,9 @@ body.on-news .top-header{display:none}
 
   <!-- Floating Bottom Navigation -->
   <div class="bottom-nav-wrap">
-    <button class="nav-btn active" data-tab="matches" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h4"/></svg><span>Slate</span></button><button class="nav-btn" data-tab="leagues" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4c0 3 2 5 4 5M16 6h4c0 3-2 5-4 5M12 14v6M8 20h8"/></svg><span>Tables</span></button><button id="liveQuickBtn" class="live-fab" type="button">LIVE<i id="liveCount" class="hidden"></i></button><button class="nav-btn" data-tab="following" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.500 4.400 1.1 6.200L12 17.300 6.400 20.200l1.1-6.200L3 9.600l6.200-.9z"/></svg><span>My Clubs</span></button><button class="nav-btn" data-tab="news" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Pulse</span></button>
+    <button class="nav-btn" data-tab="comps" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.5 7.500 8 9 4.500-1.500 8-4.500 8-9V6z"/><circle cx="12" cy="11" r="3"/></svg><span>Leagues</span></button><button class="nav-btn" data-tab="leagues" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4c0 3 2 5 4 5M16 6h4c0 3-2 5-4 5M12 14v6M8 20h8"/></svg><span>Tables</span></button><button id="liveQuickBtn" class="live-fab active" type="button" aria-label="Fixtures"><svg class="fab-logo" viewBox="10 0 524 524" aria-hidden="true"><g transform="translate(0 34) scale(1)"><g transform="skewX(-8) translate(36 0)">
+<path fill="#ffffff" fill-rule="evenodd" d="M80 104H188C244 104 270 138 270 188C270 238 244 272 188 272H140V352H80ZM140 158V218H182C202 218 210 208 210 188C210 168 202 158 182 158Z"/>
+<path fill="#6fdc9a" fill-rule="evenodd" d="M286 104H394C450 104 476 138 476 188C476 238 450 272 394 272H346V352H286ZM346 158V218H388C408 218 416 208 416 188C416 168 408 158 388 158Z"/></g></g><path d="M40 262H178L206 212L244 322L280 232L300 262H472" stroke="#10231a" stroke-width="52" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 262H178L206 212L244 322L280 232L300 262H472" stroke="#ff4d57" stroke-width="22" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><i id="liveCount" class="hidden"></i></button><button class="nav-btn" data-tab="following" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.500 4.400 1.1 6.200L12 17.300 6.400 20.200l1.1-6.200L3 9.600l6.200-.9z"/></svg><span>My Clubs</span></button><button class="nav-btn" data-tab="news" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Pulse</span></button>
   </div>
 
   <div id="calModal" class="modal-backdrop">
@@ -1018,7 +1021,7 @@ body.on-news .top-header{display:none}
         document.querySelectorAll('.filter-pill').forEach(btn => {
           btn.classList.toggle('active', btn.getAttribute('data-filter') === state.statusFilter);
         });
-        document.getElementById('liveQuickBtn').classList.toggle('active', state.statusFilter === 'LIVE');
+        document.getElementById('liveQuickBtn').classList.toggle('active', state.activeTab === 'matches');
         document.getElementById('filterRow').classList.toggle('hidden', state.activeTab !== 'matches');
         document.querySelectorAll('.day-nav, .date-strip-wrap').forEach(el => el.classList.toggle('hidden', state.activeTab !== 'matches'));
       }
@@ -3043,7 +3046,7 @@ body.on-news .top-header{display:none}
       }
 
       // Every match and screen has its own link, kept after the # so it works on GitHub Pages
-      const PAGES = ['news', 'leagues', 'following'];
+      const PAGES = ['news', 'leagues', 'following', 'comps'];
       const matchHash = () => '#match=' + pm.m.lid + '/' + pm.m.id + '/' + pm.tab.toLowerCase();
       const setUrl = (hash, push) => {
         // a match updating underneath mustn't take over the profile's link
@@ -3789,6 +3792,15 @@ body.on-news .top-header{display:none}
         main.querySelector('.tb-body').innerHTML = tableView(id);
       }
 
+      // Leagues tab: every league with its own page, favourites first
+      function renderCompsTab(main) {
+        const fav = favLeagues(), list = tableLeagues().concat(MAJOR_LEAGUES.filter(l => /fa$|league_cup/.test(l.id))).filter(l => AF_LEAGUES[l.id]);
+        const row = l => '<button type="button" class="cp-row" data-lg="' + l.id + '"><img src="https://media.api-sports.io/football/leagues/' + AF_LEAGUES[l.id] + '.png" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"><b>' + escapeHtml(leagueShort(l)) + '</b><span>›</span></button>';
+        const block = (title, rows) => rows.length ? '<section class="cp-card"><h3>' + title + '</h3>' + rows.map(row).join('') + '</section>' : '';
+        const html = '<div class="cp">' + block('★ Favourites', list.filter(l => fav.includes(l.id))) + block('All leagues', list.filter(l => !fav.includes(l.id))) + '</div>';
+        if (!main.querySelector('.cp') || main.innerHTML !== html) main.innerHTML = html;
+      }
+
       function renderLeaguesTab(main) {
         if (!main.querySelector('.tbx')) {
           main.innerHTML = '<div class="tbx"><input class="tb-q" type="search" placeholder="Search leagues" aria-label="Search leagues"><div class="tb-chips"></div><section class="tb-card"></section><div class="tb-body"></div></div>';
@@ -4240,6 +4252,7 @@ body.on-news .top-header{display:none}
         if (state.activeTab === 'matches') renderMatchesTab(main);
         else if (state.activeTab === 'news') renderNewsTab(main);
         else if (state.activeTab === 'leagues') renderLeaguesTab(main);
+        else if (state.activeTab === 'comps') renderCompsTab(main);
         else renderFollowingTab(main);
         syncScreenUrl();
       }
@@ -4346,9 +4359,8 @@ body.on-news .top-header{display:none}
         document.getElementById('calToday').onclick = () => pickDate(toIsoDate(new Date()));
 
         document.getElementById('liveQuickBtn').onclick = () => {
-          state.activeTab = 'matches';
-          state.statusFilter = state.statusFilter === 'LIVE' ? 'ALL' : 'LIVE';
-          render();
+          pickDate(toIsoDate(new Date()));
+          window.scrollTo(0, 0);
         };
 
         document.getElementById('refreshBtn').onclick = () => loadDate(state.selectedDate, true);
