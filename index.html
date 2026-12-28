@@ -395,7 +395,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
           attempts.push(() => fetch(withProxy(url, state.customProxy), { headers, cache: 'no-store', signal: limit() }));
         }
         attempts.push(() => fetch(url, { headers, cache: 'no-store', signal: limit() }));
-        if (!headers || Object.keys(headers).length === 0) {
+        if ((!headers || Object.keys(headers).length === 0) && !/espn\.com/.test(url)) {
           attempts.push(() => fetch('https://corsproxy.io/?' + encodeURIComponent(url), { cache: 'no-store', signal: limit() }));
         }
         let lastErr = new Error('Network request failed');
@@ -451,16 +451,49 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
       async function fetchFromEspn(iso, onPart) {
         const yyyymmdd = iso.replace(/-/g, '');
         // One request per major league, so each match gets the right league name
-        const results = await Promise.allSettled(MAJOR_LEAGUES.map(async (l) => {
+        const rank = l => { const i = OPEN_LEAGUES.indexOf(l.name); return i === -1 ? OPEN_LEAGUES.length : i; };
+        const queue = MAJOR_LEAGUES.slice().sort((a, b) => rank(a) - rank(b));
+        const results = [];
+        const one = async (l) => {
           const url = 'https://site.api.espn.com/apis/site/v2/sports/soccer/' + l.id + '/scoreboard?dates=' + yyyymmdd;
           const data = await fetchJsonWithFallback(url);
           const found = ((data && data.events) || []).map(ev => Object.assign(ev, { ppLeague: l }));
           if (onPart && found.length) onPart(found.map(toMatch));
           return found;
+        };
+        // ask the Worker for every league at once; anything it can't get is fetched directly below
+        if (WORKER_URL && !state.noWorkerScores) {
+          try {
+            const res = await fetch(WORKER_URL + '/scores?date=' + yyyymmdd + '&leagues=' + queue.map(l => l.id).join(','), { signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = (await res.json()).data;
+            queue.slice().forEach(l => {
+              if (!data[l.id]) return;
+              const found = (data[l.id].events || []).map(ev => Object.assign(ev, { ppLeague: l }));
+              results.push({ status: 'fulfilled', value: found });
+              queue.splice(queue.indexOf(l), 1);
+            });
+            if (!results.length) state.noWorkerScores = true;
+          } catch (err) {
+            state.noWorkerScores = true;
+          }
+        }
+        await Promise.all([0, 1, 2, 3, 4, 5].map(async () => {
+          while (queue.length) {
+            const l = queue.shift();
+            try { results.push({ status: 'fulfilled', value: await one(l) }); }
+            catch (reason) {
+              results.push({ status: 'rejected', reason });
+              // if the provider is refusing us, stop asking
+              if (/403|429/.test(reason.message) && !results.some(r => r.status === 'fulfilled')) queue.length = 0;
+            }
+          }
         }));
         if (results.every(r => r.status === 'rejected')) throw results[0].reason;
         const events = results.flatMap(r => r.status === 'fulfilled' ? r.value : []);
-        return events.map(toMatch);
+        const list = events.map(toMatch);
+        list.incomplete = results.length < MAJOR_LEAGUES.length || results.some(r => r.status === 'rejected');
+        return list;
         function toMatch(ev) {
           const comp = ev.competitions && ev.competitions[0] || {};
           const teams = comp.competitors || [];
@@ -553,11 +586,30 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         });
       }
 
+      // Fixtures are kept on the device, so a date seen before appears straight away
+      function savedDay(iso) {
+        try { return JSON.parse(localStorage.getItem('pp_fx_' + iso)); } catch (e) { return null; }
+      }
+      function saveDay(iso, day) {
+        try {
+          const keys = Object.keys(localStorage).filter(k => k.startsWith('pp_fx_')).sort();
+          if (keys.length > 40) keys.slice(0, keys.length - 40).forEach(k => localStorage.removeItem(k));
+          localStorage.setItem('pp_fx_' + iso, JSON.stringify(day));
+        } catch (e) { /* storage full or switched off */ }
+      }
+
       async function loadDate(iso, force) {
-        const had = state.dateCache[iso];
+        let had = state.dateCache[iso];
         if (!force && had && !had.isSample && !had.partial) {
           render();
           return;
+        }
+        const saved = state.provider === 'espn' ? savedDay(iso) : null;
+        if (!had && saved) {
+          had = state.dateCache[iso] = { matches: saved.matches, error: null, isSample: false, fetchedAt: saved.fetchedAt };
+          // results from a few days ago won't change, so don't ask again
+          if (!force && saved.complete && Date.now() - new Date(iso + 'T12:00') > 2 * 864e5) { render(); return; }
+          had.updating = true;
         }
         state.loadingDate = iso;
         render();
@@ -582,9 +634,10 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
             isSample: false,
             fetchedAt: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
           };
+          if (state.provider === 'espn') saveDay(iso, { matches, fetchedAt: state.dateCache[iso].fetchedAt, complete: !matches.incomplete });
         } catch (err) {
           state.dateCache[iso] = {
-            matches: [],
+            matches: had ? had.matches : [],
             error: err && err.message ? err.message : 'Unable to reach provider.',
             isSample: false,
             fetchedAt: null
@@ -592,23 +645,9 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         } finally {
           if (state.loadingDate === iso) state.loadingDate = null;
           render();
-          if (state.selectedDate === iso) prefetch(iso);
         }
       }
 
-      // Get the days either side ready, so the arrows feel instant
-      function prefetch(iso) {
-        if (state.provider !== 'espn') return;
-        [1, -1].forEach(n => {
-          const d = new Date(iso + 'T12:00'); d.setDate(d.getDate() + n);
-          const day = toIsoDate(d);
-          // today is left out: its scores would be out of date by the time it is opened
-          if (state.dateCache[day] || day === toIsoDate(new Date())) return;
-          fetchFromEspn(day).then(matches => {
-            if (!state.dateCache[day] && state.loadingDate !== day) state.dateCache[day] = { matches, error: null, isSample: false, fetchedAt: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) };
-          }).catch(() => {});
-        });
-      }
 
       function loadSamplePreview() {
         state.dateCache[state.selectedDate] = {
@@ -1642,11 +1681,11 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
           return;
         }
 
-        let html = entry && entry.partial ? '<div class="banner-sub">Loading more leagues…</div>' : '';
+        let html = entry && entry.partial ? '<div class="banner-sub">Loading more leagues…</div>' : entry && entry.updating ? '<div class="banner-sub">Updating…</div>' : '';
         if (entry && entry.error) {
           html += '<div class="banner error">' +
             '<div class="banner-title">Live fetch blocked or unavailable (' + state.selectedDate + ')</div>' +
-            '<div class="banner-sub">' + entry.error + ' — Note: in-app previews block external API requests. Save this file and open it in Safari/Chrome for real live scores.</div>' +
+            '<div class="banner-sub">' + entry.error + ' — The scores service didn’t answer. Wait a few minutes, then tap Retry.</div>' +
             '<div class="banner-actions">' +
               '<button id="retryFetchBtn" class="btn btn-primary" type="button">Retry Live Fetch</button>' +
               '<button id="openSettingsInlineBtn" class="btn" type="button">API Settings</button>' +
