@@ -210,6 +210,16 @@ body.on-news .top-header{display:none}
 .nw-hero .nw-brief{display:block;padding:12px}.nw-brief p{margin:0 0 8px;font-size:13px;color:#5c6b62;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.nw-brief b{display:block;text-align:right;font:800 12px var(--cond);color:#0b5d3b}
 .nw-hero .nw-save{top:10px;right:10px;bottom:auto}
 .nw-empty{border:1px dashed #cdd5ca;border-radius:14px;background:#fff;padding:28px 18px;text-align:center}.nw-empty b{font:800 18px var(--cond)}.nw-empty p{font-size:13px;color:#5c6b62}.nw .nw-empty button{background:#0b5d3b;color:#fff;border:0;border-radius:8px;padding:9px 14px;font:800 12px var(--cond)}
+
+.tbx{display:block}.tbx button{cursor:pointer;color:var(--ink)}
+.tb-q{width:100%;border:1px solid var(--chalk);border-radius:10px;padding:10px 12px;font-size:16px;background:#fff;color:var(--ink)}
+.tb-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 0;align-items:center}.tb-chips button{flex:none;border:1px solid #dde3da;background:#fff;border-radius:999px;padding:9px 14px;font:800 13px var(--cond);text-transform:uppercase}.tb-chips button.on{background:#0b5d3b;border-color:#0b5d3b;color:#fff}.tb-chips span{font-size:12px;color:#5c6b62}
+.tb-card,.tb-box{background:#fff;border:1px solid #dde3da;border-radius:14px;overflow:hidden;margin-bottom:10px}.tb-card{padding:12px}
+.tb-title{display:flex;justify-content:space-between;align-items:center;gap:8px}.tb-title b{display:block;font:800 22px var(--cond)}.tb-title small{font-size:12px;color:#5c6b62}.tb-title button{border:1px solid #dde3da;border-radius:999px;background:#fff;padding:6px 10px;font-size:11px;font-weight:700}.tb-title button.on{background:#d8eee0;border-color:#0b5d3b;color:#0b5d3b}
+.tb-views{display:flex;gap:4px;margin-top:10px;background:#eef1ec;border-radius:10px;padding:4px}.tb-views button{flex:1;border:0;border-radius:8px;background:none;padding:7px 0;font:800 12px var(--cond);color:#5c6b62}.tb-views button.on{background:#fff;color:#0b5d3b;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tb{font-size:12px;width:100%}.tb th{font-size:10px;text-transform:uppercase;color:#5c6b62;background:#f7f8f5}.tb th,.tb td{padding:9px 3px;text-align:center;border-bottom:1px solid #eef1ec;white-space:nowrap}.tb th:first-child,.tb td:first-child{padding-left:9px;text-align:left}.tb th:last-child,.tb td:last-child{padding-right:8px}
+.tb th.tb-club,.tb td.tb-club{text-align:left;width:100%;max-width:0}.tb td.tb-club div{display:flex;align-items:center;font-weight:600}.tb td.tb-club span{overflow:hidden;text-overflow:ellipsis}.tb em{font-style:normal;color:#0b5d3b;margin-left:4px}.tb tr.tb-mine{background:#eef7f1}
+.tb .tb-form .tm-res{width:17px;height:17px;border-radius:4px;font-size:9px;margin-right:2px}.tb-msg{padding:10px;text-align:center;font-size:11px;color:#5c6b62}
 </style>
 </head>
 <body>
@@ -3097,9 +3107,11 @@ body.on-news .top-header{display:none}
           grouped[m.league].push(m);
         });
 
-        const rank = n => { const i = OPEN_LEAGUES.indexOf(n); return i === -1 ? OPEN_LEAGUES.length : i; };
+        // favourite leagues lead, then the popular ones
+        const loved = favLeagues().map(id => (MAJOR_LEAGUES.find(l => l.id === id) || {}).name);
+        const rank = n => { if (loved.includes(n)) return loved.indexOf(n) - 100; const i = OPEN_LEAGUES.indexOf(n); return i === -1 ? OPEN_LEAGUES.length : i; };
         const leagueNames = Object.keys(grouped).sort((a, b) => rank(a) - rank(b));
-        const isCollapsed = n => n in state.collapsedLeagues ? state.collapsedLeagues[n] : !OPEN_LEAGUES.includes(n);
+        const isCollapsed = n => n in state.collapsedLeagues ? state.collapsedLeagues[n] : !OPEN_LEAGUES.includes(n) && !loved.includes(n);
         const anyOpen = leagueNames.some(n => !isCollapsed(n));
         html += '<div class="hide-all-wrap"><button id="hideAllBtn" class="hide-all-btn" type="button">' + (anyOpen ? 'Hide all ▴' : 'Show all ▾') + '</button></div>';
         const mine = m => state.favorites.includes(m.home) || state.favorites.includes(m.away);
@@ -3159,7 +3171,7 @@ body.on-news .top-header{display:none}
       };
       const news = { items: null, at: 0, busy: false, failed: false, partial: false, cat: 'All', club: '', q: '', finding: false };
       const NEWS_CATS = ['All', 'Breaking', 'Transfers', 'Injuries', 'Matchday', 'Saved'];
-      const NEWS_BADGE = { 'BBC Sport': 'BB', 'Sky Sports': 'SS', 'The Guardian': 'TG', 'ESPN': 'ES', 'The Mirror': 'MI', 'talkSPORT': 'TS', 'Arsenal.com': 'AFC', 'ManUtd.com': 'MU' };
+      const NEWS_BADGE = { 'BBC Sport': 'BB', 'Sky Sports': 'SS', 'The Guardian': 'TG', 'ESPN': 'ES', 'The Mirror': 'MI', 'talkSPORT': 'TS', 'Arsenal.com': 'AFC', 'ManUtd.com': 'MU', 'Bundesliga.com': 'BL', 'Marca': 'MA', 'Football Scotland': 'FS' };
       const NEWS_STOP = new Set('the a an and or of to in on for with at as is are be has have he his her their its from after before over into vs v says say said will could can new news football live how why what who this that it not but by up out'.split(' '));
       const BIG_NAMES = /\b(arsenal|chelsea|liverpool|manchester|man utd|man city|tottenham|spurs|newcastle|real madrid|barcelona|bayern|psg|juventus|england|messi|ronaldo|salah|haaland|mbappe|bellingham|kane|yamal)\b/;
       const CLUB_NAMES = [['man utd', 'manchester united', 'man united'], ['man city', 'manchester city'], ['spurs', 'tottenham'], ['nottm forest', 'nottingham forest', 'forest'], ['wolves', 'wolverhampton'], ['psg', 'paris saint germain'], ['inter', 'inter milan', 'internazionale'], ['newcastle', 'newcastle united'], ['west ham', 'west ham united'], ['leeds', 'leeds united'], ['coventry', 'coventry city'], ['brighton', 'brighton and hove albion'], ['bournemouth', 'afc bournemouth'], ['leicester', 'leicester city'], ['bayern', 'bayern munich']];
@@ -3229,7 +3241,7 @@ body.on-news .top-header{display:none}
         } catch (_) { partial = true; }
         // until the new proxy code is in place, or if it fails, ESPN can still be asked directly
         if (!list.length) {
-          const got = await Promise.allSettled(['eng.1', 'uefa.champions', 'esp.1'].map(l => fetch(ESPN + l + '/news?limit=20').then(r => r.json())));
+          const got = await Promise.allSettled(['eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'uefa.champions'].map(l => fetch(ESPN + l + '/news?limit=20').then(r => r.json())));
           got.forEach(g => ((g.value && g.value.articles) || []).forEach(a => list.push({ title: a.headline, summary: a.description || '', url: a.links && a.links.web && a.links.web.href, image: a.images && a.images[0] && a.images[0].url, time: a.published, source: 'ESPN' })));
         }
         const merged = mergeNews(list);
@@ -3503,19 +3515,123 @@ body.on-news .top-header{display:none}
         else if (!pm && state.activeTab === 'leagues' && state.selectedTableLeagueId) render();
       }, 31000);
 
-      function renderLeaguesTab(main) {
-        const open = state.selectedTableLeagueId;
-        main.innerHTML = MAJOR_LEAGUES.filter(l => !/fa$|league_cup/.test(l.id)).map(l =>
-          '<section class="league-card"><div class="league-header" data-lid="' + l.id + '"><div class="league-title-wrap">' + compIcon(l.id, l.flag) + '<span>' + l.name + '</span></div><div class="league-meta">' + (open === l.id ? '▴' : 'Table ▸') + '</div></div>' +
-          (open === l.id ? standingsHtml(l.id) : '') + '</section>').join('');
-        if (open) loadStandings(open, () => { if (state.activeTab === 'leagues') render(); });
-        main.querySelectorAll('.league-header').forEach(h => {
-          h.onclick = () => {
-            const id = h.getAttribute('data-lid');
-            state.selectedTableLeagueId = state.selectedTableLeagueId === id ? null : id;
-            render();
-          };
+      // Tables tab: followed leagues first, then one table with All, Home, Away and Form views
+      const tables_ = { view: 'All', q: '' };
+      const TABLE_ORDER = ['eng.1', 'eng.2', 'uefa.champions', 'esp.1', 'ita.1', 'ger.1', 'fra.1'];
+      const favLeagues = () => { try { return JSON.parse(safeGet('pp_fav_leagues', '[]')) || []; } catch (_) { return []; } };
+
+      function tableLeagues() {
+        const all = MAJOR_LEAGUES.filter(l => !/fa$|league_cup/.test(l.id)), fav = favLeagues();
+        const rank = l => fav.includes(l.id) ? fav.indexOf(l.id) - 100 : TABLE_ORDER.includes(l.id) ? TABLE_ORDER.indexOf(l.id) : 50 + all.indexOf(l);
+        return all.slice().sort((a, b) => rank(a) - rank(b));
+      }
+      // "Spain - La Liga" reads as "La Liga", but two Serie As keep their country
+      function leagueShort(l) {
+        const cut = x => x.name.replace(/^.* - /, '').replace(/^UEFA /, '');
+        const name = cut(l), twins = MAJOR_LEAGUES.filter(x => cut(x) === name);
+        return twins.length > 1 && twins[0] !== l ? l.name.replace(' - ', ' ') : name;
+      }
+
+      // home, away or last-five figures worked out from the results; games in play count in home and away
+      function splitRows(t, view) {
+        const games = leagueGames(t).map(ev => {
+          const c = ev.competitions && ev.competitions[0], state_ = ev.status && ev.status.type;
+          const h = c && c.competitors.find(x => x.homeAway === 'home'), a = c && c.competitors.find(x => x.homeAway === 'away');
+          const counts = state_ && (state_.state === 'in' || (state_.state === 'post' && state_.completed !== false));
+          return h && a && counts ? { h, a, date: ev.date, live: state_.state === 'in' } : null;
+        }).filter(Boolean).sort((x, y) => String(x.date).localeCompare(String(y.date)));
+        const played = Object.create(null);
+        games.forEach(g => {
+          if (view === 'Form' && g.live) return;
+          [[g.h, g.a, 'Home'], [g.a, g.h, 'Away']].forEach(([me, them, side]) => {
+            if (view !== 'Form' && side !== view) return;
+            const f = Number(me.score) || 0, x = Number(them.score) || 0;
+            (played[me.team.id] = played[me.team.id] || []).push({ f, x, r: f > x ? 'W' : f < x ? 'L' : 'D' });
+          });
         });
+        return id => {
+          const list = view === 'Form' ? (played[id] || []).slice(-5) : played[id] || [];
+          const n = r => list.filter(g => g.r === r).length;
+          return { P: list.length, W: n('W'), D: n('D'), L: n('L'), GF: list.reduce((a, g) => a + g.f, 0), GD: list.reduce((a, g) => a + g.f - g.x, 0), Pts: n('W') * 3 + n('D'), form: list.map(g => g.r) };
+        };
+      }
+
+      function followsTeam(team) {
+        const names = [team.displayName, team.shortDisplayName, team.name].filter(Boolean).map(bare);
+        return state.favorites.some(f => { const k = bare(f), group = CLUB_NAMES.find(g => g.includes(k)) || [k]; return group.some(n => names.includes(n)); });
+      }
+
+      function tableView(lid) {
+        const t = standings[lid];
+        const msg = x => '<div class="tb-msg">' + x + '</div>';
+        if (t && t.error) { delete standings[lid]; return msg('Couldn’t load the table. Tap the league again to retry.'); }
+        if (!t || !t.groups) return msg('Loading table…');
+        if (!t.groups.length) return msg('No table for this competition.');
+        const view = tables_.view, L = liveTable(t), split = view === 'All' ? null : splitRows(t, view), zones = new Map();
+        const form = view === 'Form';
+        const tables = t.groups.map(group => {
+          const list = group.standings.entries.map(e => L.rows[e.team.id]);
+          const notes = list.slice().sort((a, b) => a.rank - b.rank).map(r => r.e.note);
+          list.sort((a, b) => L.changed ? b.Pts - a.Pts || b.GD - a.GD || b.GF - a.GF || a.rank - b.rank : a.rank - b.rank);
+          // the colour belongs to the real league position, whichever view is showing
+          const place = new Map(list.map((r, i) => [r.e.team.id, zoneAt(lid, list.length, i + 1, notes[i])]));
+          let shown = list.map(r => ({ r, n: split ? split(r.e.team.id) : r }));
+          if (view === 'Home' || view === 'Away') shown.sort((a, b) => b.n.Pts - a.n.Pts || b.n.GD - a.n.GD || b.n.GF - a.n.GF);
+          const body = shown.map(({ r, n }, i) => {
+            const team = r.e.team, zone = place.get(team.id), colour = zone ? zone[1] : '', mine = followsTeam(team), dot = L.playing[team.id];
+            if (zone) zones.set(zone[0], colour);
+            const name = '<td class="tb-club tm-link" data-tname="' + escapeHtml(team.displayName) + '" data-tl="' + lid + '"><div>' + crest((team.logos && team.logos[0] && team.logos[0].href) || team.logo) + '<span>' + escapeHtml(team.shortDisplayName || team.displayName) + '</span>' + (mine ? '<em>★</em>' : '') + (dot ? '<i class="dot" style="background:' + dot + '"></i>' : '') + '</div></td>';
+            const figures = form ? '<td>' + r.P + '</td><td class="tb-form">' + n.form.map(x => '<i class="tm-res ' + x + '">' + x + '</i>').join('') + '</td>' : '<td>' + n.P + '</td><td>' + n.W + '</td><td>' + n.D + '</td><td>' + n.L + '</td><td>' + (n.GD > 0 ? '+' : '') + n.GD + '</td>';
+            return '<tr class="' + (mine ? 'tb-mine' : '') + '"><td style="box-shadow:inset 4px 0 0 ' + (colour || 'transparent') + '">' + (i + 1) + (view === 'All' ? arrow(L.move[team.id]) : '') + '</td>' + name + figures + '<td><b>' + n.Pts + '</b></td></tr>';
+          }).join('');
+          const head = form ? '<th>P</th><th class="tb-form">Last 5</th>' : '<th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th>';
+          return (t.groups.length > 1 ? msg(escapeHtml(group.name)) : '') + '<div class="tb-box"><table class="tb"><tr><th>#</th><th class="tb-club">Club</th>' + head + '<th>Pts</th></tr>' + body + '</table></div>';
+        }).join('');
+        const stamp = new Date(t.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        return tables + msg((t.partial ? 'Some results are missing' + (split ? ', so this view may be short' : '') : 'Updated ' + stamp) + (view === 'All' && L.label ? ' · ▲▼ places moved ' + L.label : '') + (form ? ' · Pts from the last 5 games' : '')) +
+          (zones.size ? '<div class="st-key">' + Array.from(zones, ([name, c]) => '<span><i style="background:' + c + '"></i>' + escapeHtml(name) + '</span>').join('') + '</div>' : '');
+      }
+
+      function drawTables() {
+        const main = document.getElementById('appMain');
+        if (!main.querySelector('.tbx')) return;
+        const all = tableLeagues(), fav = favLeagues(), q = bare(tables_.q);
+        if (!all.some(l => l.id === state.selectedTableLeagueId)) state.selectedTableLeagueId = all[0].id;
+        const id = state.selectedTableLeagueId, league = all.find(l => l.id === id);
+        const found = all.filter(l => !q || bare(l.name).includes(q));
+        const chips_ = main.querySelector('.tb-chips'), left = chips_.scrollLeft;
+        chips_.innerHTML = found.length ? found.map(l => '<button type="button" data-league="' + l.id + '" class="' + (l.id === id ? 'on' : '') + '">' + (fav.includes(l.id) ? '★ ' : '') + escapeHtml(leagueShort(l)) + '</button>').join('') : '<span>No league called that.</span>';
+        chips_.scrollLeft = q ? 0 : left;
+        const t = standings[id];
+        const week = t && t.groups ? Math.max(0, ...t.groups.flatMap(g => g.standings.entries.map(e => Number((e.stats.find(x => x.name === 'gamesPlayed') || {}).value) || 0))) : 0;
+        const now = new Date(), year = now.getFullYear() - (now.getMonth() < 6 ? 1 : 0);
+        // leagues that run within one calendar year show just that year
+        const season = /^(usa|bra|arg|jpn)\.|libertadores/.test(id) ? String(now.getFullYear()) : year + '/' + String(year + 1).slice(2);
+        main.querySelector('.tb-card').innerHTML = '<div class="tb-title"><div><b>' + escapeHtml(leagueShort(league)) + '</b><small>' + season + (week ? ' · Matchweek ' + week : '') + '</small></div>' +
+          '<button type="button" data-star-league="' + id + '" class="' + (fav.includes(id) ? 'on' : '') + '">' + (fav.includes(id) ? '★ Favourite' : '☆ Favourite') + '</button></div>' +
+          '<div class="tb-views">' + ['All', 'Home', 'Away', 'Form'].map(v => '<button type="button" data-view="' + v + '" class="' + (v === tables_.view ? 'on' : '') + '">' + v.toUpperCase() + '</button>').join('') + '</div>';
+        main.querySelector('.tb-body').innerHTML = tableView(id);
+      }
+
+      function renderLeaguesTab(main) {
+        if (!main.querySelector('.tbx')) {
+          main.innerHTML = '<div class="tbx"><input class="tb-q" type="search" placeholder="Search leagues" aria-label="Search leagues"><div class="tb-chips"></div><section class="tb-card"></section><div class="tb-body"></div></div>';
+          const root = main.firstChild, input = root.querySelector('.tb-q');
+          input.value = tables_.q;
+          input.oninput = () => { tables_.q = input.value; drawTables(); };
+          root.onclick = e => {
+            const league = e.target.closest('[data-league]'), star = e.target.closest('[data-star-league]'), view = e.target.closest('[data-view]');
+            if (league) { state.selectedTableLeagueId = league.dataset.league; tables_.q = input.value = ''; render(); }
+            else if (star) {
+              const id = star.dataset.starLeague, fav = favLeagues();
+              safeSet('pp_fav_leagues', JSON.stringify(fav.includes(id) ? fav.filter(x => x !== id) : fav.concat(id)));
+              drawTables();
+            } else if (view) { tables_.view = view.dataset.view; drawTables(); }
+          };
+        }
+        drawTables();
+        const open = state.selectedTableLeagueId;
+        if (open) loadStandings(open, () => { if (state.activeTab === 'leagues') drawTables(); });
       }
 
       function tableTab() {
