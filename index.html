@@ -139,6 +139,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .xi span{position:relative}.xi>div{margin:30px 0 14px}.xi span .rt{position:absolute;z-index:3;top:-8px;left:calc(50% + 6px);margin:0}
 .rt{white-space:nowrap;font-size:13px;line-height:19px;border-radius:10px;padding:0 6px;box-shadow:0 1px 3px #0005}
 .av:has(.potm)~.rt{background:#1769e0!important}.av:has(.potm)~.rt::after{content:" ★"}
+.potm{justify-content:flex-start;gap:12px}.potm>span{flex:1;min-width:0}.potm>i{position:relative;width:64px;height:64px;flex:none;border-radius:50%;background:#fff;color:var(--ink);border:2px solid var(--chalk);display:flex;align-items:center;justify-content:center;font:800 18px var(--cond);font-style:normal}.potm>i img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#fff}
 .sub .av{margin:6px 14px 6px 12px}
 </style>
 </head>
@@ -387,13 +388,14 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
       }
 
       async function fetchJsonWithFallback(url, headers) {
+        const limit = () => AbortSignal.timeout ? AbortSignal.timeout(7000) : undefined;
         const attempts = [];
         if (state.customProxy) {
-          attempts.push(() => fetch(withProxy(url, state.customProxy), { headers, cache: 'no-store' }));
+          attempts.push(() => fetch(withProxy(url, state.customProxy), { headers, cache: 'no-store', signal: limit() }));
         }
-        attempts.push(() => fetch(url, { headers, cache: 'no-store' }));
+        attempts.push(() => fetch(url, { headers, cache: 'no-store', signal: limit() }));
         if (!headers || Object.keys(headers).length === 0) {
-          attempts.push(() => fetch('https://corsproxy.io/?' + encodeURIComponent(url), { cache: 'no-store' }));
+          attempts.push(() => fetch('https://corsproxy.io/?' + encodeURIComponent(url), { cache: 'no-store', signal: limit() }));
         }
         let lastErr = new Error('Network request failed');
         for (const run of attempts) {
@@ -445,17 +447,20 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         });
       }
 
-      async function fetchFromEspn(iso) {
+      async function fetchFromEspn(iso, onPart) {
         const yyyymmdd = iso.replace(/-/g, '');
         // One request per major league, so each match gets the right league name
         const results = await Promise.allSettled(MAJOR_LEAGUES.map(async (l) => {
           const url = 'https://site.api.espn.com/apis/site/v2/sports/soccer/' + l.id + '/scoreboard?dates=' + yyyymmdd;
           const data = await fetchJsonWithFallback(url);
-          return ((data && data.events) || []).map(ev => Object.assign(ev, { ppLeague: l }));
+          const found = ((data && data.events) || []).map(ev => Object.assign(ev, { ppLeague: l }));
+          if (onPart && found.length) onPart(found.map(toMatch));
+          return found;
         }));
         if (results.every(r => r.status === 'rejected')) throw results[0].reason;
         const events = results.flatMap(r => r.status === 'fulfilled' ? r.value : []);
-        return events.map((ev) => {
+        return events.map(toMatch);
+        function toMatch(ev) {
           const comp = ev.competitions && ev.competitions[0] || {};
           const teams = comp.competitors || [];
           const home = teams.find(t => t.homeAway === 'home') || teams[0] || {};
@@ -483,7 +488,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
             venue: (comp.venue && comp.venue.fullName) || '',
             isSample: false
           };
-        });
+        }
       }
 
       async function fetchFromFootballData(iso) {
@@ -545,7 +550,8 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
       }
 
       async function loadDate(iso, force) {
-        if (!force && state.dateCache[iso] && !state.dateCache[iso].isSample) {
+        const had = state.dateCache[iso];
+        if (!force && had && !had.isSample && !had.partial) {
           render();
           return;
         }
@@ -553,7 +559,15 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         render();
         try {
           let matches = [];
-          if (state.provider === 'espn') matches = await fetchFromEspn(iso);
+          // show each league as soon as it arrives
+          const soFar = [];
+          const show = found => {
+            soFar.push(...found);
+            if (had && !had.partial) return;
+            state.dateCache[iso] = { matches: soFar.slice(), error: null, partial: true };
+            if (state.selectedDate === iso) render();
+          };
+          if (state.provider === 'espn') matches = await fetchFromEspn(iso, show);
           else if (state.provider === 'footballdata') matches = await fetchFromFootballData(iso);
           else if (state.provider === 'apifootball') matches = await fetchFromApiFootball(iso);
           else matches = await fetchFromTheSportsDB(iso);
@@ -572,9 +586,24 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
             fetchedAt: null
           };
         } finally {
-          state.loadingDate = null;
+          if (state.loadingDate === iso) state.loadingDate = null;
           render();
+          if (state.selectedDate === iso) prefetch(iso);
         }
+      }
+
+      // Get the days either side ready, so the arrows feel instant
+      function prefetch(iso) {
+        if (state.provider !== 'espn') return;
+        [1, -1].forEach(n => {
+          const d = new Date(iso + 'T12:00'); d.setDate(d.getDate() + n);
+          const day = toIsoDate(d);
+          // today is left out: its scores would be out of date by the time it is opened
+          if (state.dateCache[day] || day === toIsoDate(new Date())) return;
+          fetchFromEspn(day).then(matches => {
+            if (!state.dateCache[day] && state.loadingDate !== day) state.dateCache[day] = { matches, error: null, isSample: false, fetchedAt: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) };
+          }).catch(() => {});
+        });
       }
 
       function loadSamplePreview() {
@@ -1242,7 +1271,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
       async function loadRatings(me) {
         if (!hasAf() || me.ratings !== undefined) return;
         me.ratings = null;
-        const store = 'pp_rate_' + me.m.id;
+        const store = 'pp_rate2_' + me.m.id;
         const clean = n => String(n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\b(afc|fc|cf)\b/g, '').replace(/[^a-z0-9]/g, '');
         const same = (a, b) => clean(a).includes(clean(b)) || clean(b).includes(clean(a));
         try {
@@ -1255,7 +1284,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
             list = [];
             data.forEach(t => t.players.forEach(p => {
               const x = p.statistics[0] || {}, g = x.games || {};
-              if (Number(g.rating)) list.push({ name: p.player.name, team: t.team.name, rating: Number(g.rating), goals: (x.goals && x.goals.total) || 0, assists: (x.goals && x.goals.assists) || 0, key: (x.passes && x.passes.key) || 0, mins: g.minutes || 0 });
+              if (Number(g.rating)) list.push({ name: p.player.name, photo: p.player.photo || '', team: t.team.name, rating: Number(g.rating), goals: (x.goals && x.goals.total) || 0, assists: (x.goals && x.goals.assists) || 0, key: (x.passes && x.passes.key) || 0, mins: g.minutes || 0 });
             }));
             list.sort((a, b) => b.rating - a.rating);
             if (list.length) safeSet(store, JSON.stringify(list));
@@ -1272,7 +1301,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
       function potmCard() {
         loadRatings(pm);
         const p = pm.ratings && pm.ratings[0];
-        return card('★ Player of the Match', 'HIGHEST RATING', p ? '<div class="pm-row"><span><b>' + escapeHtml(p.name) + '</b><br><small>' + escapeHtml(p.team) + ' · ' + p.mins + ' mins · ' + p.goals + ' goals · ' + p.assists + ' assists · ' + p.key + ' key passes</small></span><b class="lv-rate">' + p.rating.toFixed(1) + '</b></div>' : NA(ratingNote()));
+        return card('★ Player of the Match', 'HIGHEST RATING', p ? '<div class="pm-row potm"><i>' + escapeHtml(initials(p.name)) + (/^https:/.test(p.photo || '') ? '<img src="' + escapeHtml(p.photo) + '" alt="" onerror="this.remove()">' : '') + '</i><span><b>' + escapeHtml(p.name) + '</b><br><small>' + escapeHtml(p.team) + ' · ' + p.mins + ' mins · ' + p.goals + ' goals · ' + p.assists + ' assists · ' + p.key + ' key passes</small></span><b class="lv-rate">' + p.rating.toFixed(1) + '</b></div>' : NA(ratingNote()));
       }
 
       function ratingsCard() {
@@ -1593,12 +1622,12 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 
       function renderMatchesTab(main) {
         const entry = state.dateCache[state.selectedDate];
-        if (state.loadingDate === state.selectedDate) {
+        if (state.loadingDate === state.selectedDate && !(entry && entry.matches && entry.matches.length)) {
           main.innerHTML = '<div class="empty-card"><div class="empty-title">Loading fixtures for ' + state.selectedDate + '...</div><div class="empty-sub">Fetching from ' + state.provider + '</div></div>';
           return;
         }
 
-        let html = '';
+        let html = entry && entry.partial ? '<div class="banner-sub">Loading more leagues…</div>' : '';
         if (entry && entry.error) {
           html += '<div class="banner error">' +
             '<div class="banner-title">Live fetch blocked or unavailable (' + state.selectedDate + ')</div>' +
@@ -1707,7 +1736,8 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
           const end = new Date(d.getFullYear(), d.getMonth() + 1, 0);
           months.push(toIsoDate(d).replace(/-/g, '') + '-' + toIsoDate(end).replace(/-/g, ''));
         }
-        const results = Promise.allSettled(months.map(m => fetchJsonWithFallback(base + 'site/v2/sports/soccer/' + lid + '/scoreboard?limit=500&dates=' + m)));
+        const month = m => fetchJsonWithFallback(base + 'site/v2/sports/soccer/' + lid + '/scoreboard?limit=500&dates=' + m);
+        const results = Promise.allSettled(months.map(m => month(m).catch(() => new Promise(ok => setTimeout(ok, 1500)).then(() => month(m)))));
         Promise.all([fetchJsonWithFallback(base + 'v2/sports/soccer/' + lid + '/standings'), results]).then(([d, list]) => {
           const byId = new Map();
           list.forEach(r => ((r.status === 'fulfilled' && r.value.events) || []).forEach(e => byId.set(e.id, e)));
@@ -1747,6 +1777,30 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         return { rows, live, playing, changed: add.length > 0 };
       }
 
+      // League places by position. ESPN only marks some of them, so the main leagues are listed here.
+      const ZONE = { cl: ['Champions League', '#1565d8'], clq: ['Champions League qualifying', '#6ec6ff'], el: ['Europa League', '#f57c00'], ecl: ['Conference League', '#00a58e'], up: ['Promotion', '#35b535'], po: ['Promotion play-offs', '#8e44ad'], rpo: ['Relegation play-off', '#f2c200'], down: ['Relegation', '#d7263d'], r16: ['Straight to last 16', '#1565d8'], ko: ['Knockout play-off', '#f57c00'], out: ['Eliminated', '#d7263d'] };
+      const TOP = 'cl:1-4 el:5 ecl:6 ';
+      const UEFA = 'r16:1-8 ko:9-24 out:25-36';
+      const PLACES = {
+        'eng.1': [20, TOP + 'down:18-20'], 'esp.1': [20, TOP + 'down:18-20'], 'ita.1': [20, TOP + 'down:18-20'],
+        'ger.1': [18, TOP + 'rpo:16 down:17-18'], 'fra.1': [18, 'cl:1-3 clq:4 el:5 ecl:6 rpo:16 down:17-18'],
+        'eng.2': [24, 'up:1-2 po:3-8 down:22-24'], 'eng.3': [24, 'up:1-2 po:3-6 down:21-24'], 'eng.4': [24, 'up:1-3 po:4-7 down:23-24'],
+        'esp.2': [22, 'up:1-2 po:3-6 down:19-22'], 'ita.2': [20, 'up:1-2 po:3-8 rpo:16-17 down:18-20'],
+        'ger.2': [18, 'up:1-2 po:3 rpo:16 down:17-18'], 'fra.2': [18, 'up:1-2 po:3-5 rpo:16 down:17-18'],
+        'uefa.champions': [36, UEFA], 'uefa.europa': [36, UEFA], 'uefa.europa.conf': [36, UEFA]
+      };
+      function zoneAt(lid, size, pos, note) {
+        const set = PLACES[lid];
+        if (set && set[0] === size) {
+          const hit = set[1].split(' ').map(x => x.split(':')).find(x => { const r = x[1].split('-').map(Number); return pos >= r[0] && pos <= (r[1] || r[0]); });
+          return hit ? ZONE[hit[0]] : null;
+        }
+        if (!note) return null;
+        const d = String(note.description || ''), hex = /^#?([0-9a-f]{6})$/i.exec(note.color || '');
+        const key = /relegation.*play|play.?off.*relegation/i.test(d) ? 'rpo' : /relegat/i.test(d) ? 'down' : /conference/i.test(d) ? 'ecl' : /europa/i.test(d) ? 'el' : /champions.*(qual|prelim)/i.test(d) ? 'clq' : /champions league/i.test(d) ? 'cl' : /play.?off/i.test(d) ? 'po' : /promot/i.test(d) ? 'up' : '';
+        return key ? ZONE[key] : hex ? [d, '#' + hex[1]] : null;
+      }
+
       function standingsHtml(lid, mine) {
         const t = standings[lid];
         const msg = x => '<div class="st-msg">' + x + '</div>';
@@ -1760,15 +1814,16 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
           const notes = list.slice().sort((a, b) => a.rank - b.rank).map(r => r.e.note);
           list.sort((a, b) => L.changed ? b.Pts - a.Pts || b.GD - a.GD || b.GF - a.GF || a.rank - b.rank : a.rank - b.rank);
           const body = list.map((r, i) => {
-            const note = notes[i], hex = note && /^#?([0-9a-f]{6})$/i.exec(note.color || ''), colour = hex ? '#' + hex[1] : '';
-            if (colour) zones.set(note.description, colour);
+            const zone = zoneAt(lid, list.length, i + 1, notes[i]), colour = zone ? zone[1] : '';
+            if (zone) zones.set(zone[0], colour);
             const dot = L.playing[r.e.team.id];
-            return '<tr class="' + ((mine || []).includes(String(r.e.team.id)) ? 'lv-mine' : '') + '"><td style="border-left:4px solid ' + (colour || 'transparent') + '">' + (i + 1) + '</td><td>' + escapeHtml(r.e.team.shortDisplayName || r.e.team.displayName) + (dot ? '<i class="dot" style="background:' + dot + '"></i>' : '') + '</td><td>' + r.P + '</td><td>' + r.W + '</td><td>' + r.D + '</td><td>' + r.L + '</td><td>' + (r.GD > 0 ? '+' : '') + r.GD + '</td><td><b>' + r.Pts + '</b></td></tr>';
+            return '<tr class="' + ((mine || []).includes(String(r.e.team.id)) ? 'lv-mine' : '') + '"><td style="border-left:6px solid ' + (colour || 'transparent') + '">' + (i + 1) + '</td><td>' + escapeHtml(r.e.team.shortDisplayName || r.e.team.displayName) + (dot ? '<i class="dot" style="background:' + dot + '"></i>' : '') + '</td><td>' + r.P + '</td><td>' + r.W + '</td><td>' + r.D + '</td><td>' + r.L + '</td><td>' + (r.GD > 0 ? '+' : '') + r.GD + '</td><td><b>' + r.Pts + '</b></td></tr>';
           }).join('');
           return (t.groups.length > 1 ? msg(escapeHtml(group.name)) : '') + '<div class="table-wrap"><table class="st"><tr><th>#</th><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr>' + body + '</table></div>';
         }).join('');
         const stamp = new Date(t.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-        return '<div class="st-msg">' + (t.partial ? 'Some results didn’t load, so the table may be behind. Last tried ' : 'Updated ') + stamp + '</div>' + tables + '<div class="st-key">' + Array.from(zones, ([name, c]) => '<span><i style="background:' + c + '"></i>' + escapeHtml(name) + '</span>').join('') + '</div>';
+        return '<div class="st-msg">' + (t.partial ? 'Some results didn’t load, so the table may be behind. Last tried ' : 'Updated ') + stamp + '</div>' + tables + '<div class="st-key">' + Array.from(zones, ([name, c]) => '<span><i style="background:' + c + '"></i>' + escapeHtml(name) + '</span>').join('') + '</div>' +
+          (zones.has(ZONE.el[0]) && PLACES[lid] ? '<div class="st-msg">European places can move depending on cup winners and bonus places.</div>' : '');
       }
 
       // Keep an open table fresh
