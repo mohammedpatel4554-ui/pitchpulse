@@ -131,7 +131,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .lv-min{border:1px solid var(--chalk);border-radius:6px;padding:2px 7px}.lv-min.goal{background:var(--pitch);color:#fff}.lv-min.away{background:var(--flare);color:#fff}
 .lv-stat{margin-bottom:12px}.lv-stat div{display:flex;justify-content:space-between}.lv-stat p{display:flex;justify-content:space-between;gap:4px;height:8px}.lv-stat i{background:var(--pitch)}.lv-stat i+i{background:var(--flare)}
 .lv-mom{display:flex;gap:3px;margin:6px 0}.lv-mom>div{flex:1;max-width:20px}.lv-mom span{display:flex;height:60px;align-items:flex-end}.lv-mom span+span{align-items:flex-start;border-top:1px solid var(--muted)}.lv-mom i{width:100%;background:var(--pitch)}.lv-mom span+span i{background:var(--flare)}
-.st-crest{display:inline-block;width:18px;height:18px;margin-right:6px;vertical-align:-4px}.st-crest img{width:100%;height:100%;object-fit:contain}.sr-h{font-size:11px;font-weight:700;color:#fff;margin:4px 2px 0;text-transform:uppercase}.sr-logo{width:36px;height:36px;object-fit:contain;flex:none}#srTop,#srFix{display:flex;flex-direction:column;gap:6px}#searchResults .banner.pr-hit{flex-direction:row;justify-content:flex-start;align-items:center;gap:12px;text-align:left;padding:8px 12px;flex:none}.league-meta{white-space:nowrap}.st{font-size:12px}.st th,.st td{padding:8px 4px}.st-msg{padding:12px;text-align:center;color:var(--muted)}
+.st-crest{display:inline-block;width:18px;height:18px;margin-right:6px;vertical-align:-4px}.st-crest img{width:100%;height:100%;object-fit:contain}.sr-h{font-size:11px;font-weight:700;color:#fff;margin:4px 2px 0;text-transform:uppercase}.sr-logo{width:36px;height:36px;object-fit:contain;flex:none}#srTop,#srFix,#srMore{display:flex;flex-direction:column;gap:6px}#searchResults .banner.pr-hit{flex-direction:row;justify-content:flex-start;align-items:center;gap:12px;text-align:left;padding:8px 12px;flex:none}.league-meta{white-space:nowrap}.st{font-size:12px}.st th,.st td{padding:8px 4px}.st-msg{padding:12px;text-align:center;color:var(--muted)}
 .st-key{display:flex;flex-direction:column;gap:6px;padding:12px;font-size:12px}.st-key i{display:inline-block;width:10px;height:10px;margin-right:6px}
 .inj-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.inj-cols>div{min-width:0}.inj-cols>div+div{text-align:right}.inj-cols h4{font:800 18px var(--cond);border-bottom:3px solid var(--pitch);padding-bottom:4px}
 .inj{padding:8px 0;border-bottom:1px solid var(--chalk);overflow-wrap:anywhere}.inj b,.inj small,.inj em{display:block}.inj small{color:var(--muted)}.inj em{font:700 11px Barlow,sans-serif;color:var(--flare)}
@@ -2325,50 +2325,100 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
       let searchTimer = null;
       const playerHits = Object.create(null);
       // best known first: the data has no popularity figure, so this list is the order
-      const BIG_TEAMS = ['real madrid', 'barcelona', 'manchester united', 'liverpool', 'manchester city', 'arsenal', 'chelsea', 'bayern munchen', 'paris saint germain', 'juventus', 'tottenham', 'inter', 'ac milan', 'atletico madrid', 'borussia dortmund', 'napoli', 'as roma', 'newcastle', 'aston villa', 'west ham', 'everton', 'leeds', 'celtic', 'rangers', 'ajax', 'benfica', 'fc porto', 'sporting cp', 'al nassr', 'inter miami', 'england', 'brazil', 'argentina', 'france', 'spain', 'germany', 'portugal', 'netherlands', 'italy', 'scotland'];
-      const BIG_PLAYERS = ['lionel messi', 'cristiano ronaldo', 'kylian mbappe', 'erling haaland', 'jude bellingham', 'lamine yamal', 'mohamed salah', 'harry kane', 'vinicius junior', 'neymar', 'bukayo saka', 'kevin de bruyne', 'robert lewandowski', 'pedri', 'rodrigo hernandez', 'ousmane dembele', 'cole palmer', 'florian wirtz', 'jamal musiala', 'phil foden', 'declan rice', 'martin odegaard', 'bruno fernandes', 'virgil van dijk', 'son heung', 'raphinha', 'federico valverde', 'antoine griezmann', 'luka modric', 'thibaut courtois', 'alexander isak', 'marcus rashford', 'william saliba', 'alisson becker', 'julian alvarez', 'lautaro martinez', 'victor osimhen', 'khvicha kvaratskhelia', 'achraf hakimi', 'trent alexander arnold'];
+      const BIG_TEAMS = 'Real Madrid,Barcelona,Manchester United,Liverpool,Manchester City,Arsenal,Chelsea,Bayern München,Paris Saint Germain,Juventus,Tottenham,Inter,AC Milan,Atletico Madrid,Borussia Dortmund,Napoli,AS Roma,Newcastle,Aston Villa,West Ham,Everton,Leeds,Celtic,Rangers,Ajax,Benfica,FC Porto,Sporting CP,Al-Nassr,Inter Miami,Marseille,Monaco,England,Brazil,Argentina,France,Spain,Germany,Portugal,Netherlands,Italy,Scotland,Morocco'.split(',');
+      const BIG_PLAYERS = 'Lionel Messi,Cristiano Ronaldo,Kylian Mbappé,Erling Haaland,Jude Bellingham,Lamine Yamal,Mohamed Salah,Harry Kane,Vinícius Júnior|vinicius|vinicius,Neymar,Bukayo Saka,Kevin De Bruyne,Robert Lewandowski,Pedri|pedri,Rodri|hernandez|rodri,Ousmane Dembélé,Cole Palmer,Florian Wirtz,Jamal Musiala,Phil Foden,Declan Rice,Martin Ødegaard|odegaard|martin,Bruno Fernandes,Virgil van Dijk|dijk,Son Heung-min|son|son heung,Raphinha,Federico Valverde,Antoine Griezmann,Luka Modrić,Thibaut Courtois,Alexander Isak,Marcus Rashford,William Saliba,Alisson|becker|alisson,Julián Álvarez,Lautaro Martínez,Victor Osimhen,Khvicha Kvaratskhelia,Achraf Hakimi,Trent Alexander-Arnold|arnold,Kobbie Mainoo,James Maddison,Sadio Mané'.split(',');
       const SHORT_NAMES = { 'man utd': 'manchester united', 'man united': 'manchester united', 'man city': 'manchester city', 'spurs': 'tottenham', 'psg': 'paris saint germain', 'barca': 'barcelona' };
-      const bare = n => plain(n).replace(/[^a-z0-9]+/g, ' ').trim();
+      const bare = n => plain(n).replace(/ø/g, 'o').replace(/[^a-z0-9]+/g, ' ').trim();
+
+      // every typed word has to start a word in the name
+      const starts = (name, words) => words.length > 0 && words.every(w => (' ' + bare(name)).includes(' ' + w));
+      const bigMatches = (list, words) => list.map((entry, i) => ({ entry, name: entry.split('|')[0], i }))
+        .filter(x => starts(x.name, words))
+        .sort((a, b) => Number(bare(b.name).startsWith(words.join(' '))) - Number(bare(a.name).startsWith(words.join(' '))) || a.i - b.i).slice(0, 4);
+      const womenOrYouth = name => / w$|\bu ?\d\d\b|\bii\b|women|reserve/.test(bare(name)) ? 1 : 0;
+      const fullNameOf = x => x.firstname && x.lastname ? x.firstname.split(' ')[0] + ' ' + x.lastname : x.name;
+
+      // the list only holds names, so the id and picture are looked up once and remembered
+      async function lookupBig(kind, entry) {
+        const key = kind + ':' + entry;
+        let saved = {};
+        try { saved = JSON.parse(safeGet('pp_big', '{}')) || {}; } catch (_) {}
+        if (saved[key]) return saved[key];
+        const [name, term, must] = entry.split('|');
+        let got = null;
+        if (kind === 'team') {
+          const list = (await afGet('teams?search=' + encodeURIComponent(bare(name).slice(0, 20)))).map(x => x.team);
+          const t = list.find(x => bare(x.name) === bare(name)) || list.find(x => !womenOrYouth(x.name) && bare(x.name).includes(bare(name)));
+          if (t) got = { id: t.id, name: t.name, pic: t.logo, sub: t.country || '' };
+        } else {
+          const words = bare(must || name).split(' ');
+          const list = (await afGet('players/profiles?search=' + bare(term || words[words.length - 1]).slice(0, 20))).map(x => x.player);
+          const p = list.find(x => starts([x.name, x.firstname, x.lastname].join(' '), words));
+          if (p) got = { id: p.id, name, pic: p.photo, sub: [p.position, p.nationality, p.age ? 'Age ' + p.age : ''].filter(Boolean).join(' · ') };
+        }
+        if (got) {
+          try { saved = JSON.parse(safeGet('pp_big', '{}')) || {}; } catch (_) {}
+          saved[key] = got;
+          safeSet('pp_big', JSON.stringify(saved));
+        }
+        return got;
+      }
+
+      function resultRow(kind, attr, info) {
+        const pic = kind === 'team'
+          ? (/^https:/.test(info.pic || '') ? '<img class="sr-logo" src="' + escapeHtml(info.pic) + '" alt="">' : '<i class="cm-face">' + escapeHtml(initials(info.name)) + '</i>')
+          : faceImg({ photo: info.pic || '' }, info.name);
+        return '<div class="banner pr-hit" ' + attr + '>' + pic + '<div><div class="banner-title">' + escapeHtml(info.name) + '</div><div class="banner-sub">' + escapeHtml(info.sub || (kind === 'team' ? 'Team' : 'Player')) + '</div></div></div>';
+      }
 
       function search(q) {
         clearTimeout(searchTimer);
         const box = document.getElementById('searchResults');
         const entry = state.dateCache[state.selectedDate];
-        const hits = q ? ((entry && entry.matches) || []).filter(m => (m.home + ' ' + m.away + ' ' + m.league).toLowerCase().includes(q)) : [];
-        const fixtures = hits.length ? '<div class="sr-h">Fixtures</div>' + hits.map(m => '<div class="banner" style="cursor:pointer;" data-sid="' + m.id + '"><div class="banner-title">' + escapeHtml(m.home + ' vs ' + m.away) + '</div><div class="banner-sub">' + escapeHtml(m.league + ' • ' + m.time) + '</div></div>').join('') : '';
         const words = bare(SHORT_NAMES[bare(q)] || q).split(' ').filter(Boolean);
+        const hits = q ? ((entry && entry.matches) || []).filter(m => starts(m.home + ' ' + m.away + ' ' + m.league, bare(q).split(' ').filter(Boolean))) : [];
+        const fixtures = hits.length ? '<div class="sr-h">Fixtures</div>' + hits.map(m => '<div class="banner" style="cursor:pointer;" data-sid="' + m.id + '"><div class="banner-title">' + escapeHtml(m.home + ' vs ' + m.away) + '</div><div class="banner-sub">' + escapeHtml(m.league + ' • ' + m.time) + '</div></div>').join('') : '';
         const all = words.join(' ').slice(0, 20).trim(), term = (words[words.length - 1] || '').slice(0, 20);
         const asking = hasAf() && all.length >= 3;
         const note = text => '<div class="banner-sub none">' + text + '</div>';
-        box.innerHTML = '<div id="srTop">' + (asking ? note('Searching…') : !q ? note('Search for a team or a player.') : hits.length ? '' : note('Type at least 3 letters.')) + '</div><div id="srFix">' + fixtures + '</div>';
-        if (!asking) return;
+        let saved = {};
+        try { saved = JSON.parse(safeGet('pp_big', '{}')) || {}; } catch (_) {}
+        const big = hasAf() ? bigMatches(BIG_TEAMS, words).map(x => Object.assign(x, { kind: 'team' })).concat(bigMatches(BIG_PLAYERS, words).map(x => Object.assign(x, { kind: 'player' }))) : [];
+        const bigRow = x => resultRow(x.kind, 'data-pick="' + escapeHtml(x.kind + ':' + x.entry) + '"', Object.assign({ name: x.name }, saved[x.kind + ':' + x.entry], { name: x.name }));
+        const popular = big.length ? '<div class="sr-h">Popular</div>' + big.map(bigRow).join('') : '';
+        const waiting = asking ? note('Searching…') : !q ? note('Search for a team or a player.') : !popular && !hits.length ? note('Type at least 3 letters.') : '';
+        box.innerHTML = '<div id="srTop">' + popular + '<div id="srMore">' + waiting + '</div></div><div id="srFix">' + fixtures + '</div>';
+        if (!hasAf() || !words.length) return;
+        const stale = () => document.getElementById('searchInput').value.trim().toLowerCase() !== q;
         searchTimer = setTimeout(async () => {
+          // fill in pictures for the popular names
+          big.filter(x => !saved[x.kind + ':' + x.entry]).forEach(async x => {
+            const info = await lookupBig(x.kind, x.entry).catch(() => null);
+            if (!info || stale()) return;
+            const row = Array.from(box.querySelectorAll('[data-pick]')).find(el => el.dataset.pick === x.kind + ':' + x.entry);
+            if (row) row.outerHTML = resultRow(x.kind, 'data-pick="' + escapeHtml(x.kind + ':' + x.entry) + '"', Object.assign({}, info, { name: x.name }));
+          });
+          if (!asking) return;
           const [clubs_, people] = await Promise.allSettled([
             afGet('teams?search=' + encodeURIComponent(all)),
             term.length >= 3 ? afGet('players/profiles?search=' + term) : Promise.resolve([])]);
-          if (document.getElementById('searchInput').value.trim().toLowerCase() !== q) return;
-          // women's and youth sides after the first team
-          const side = x => / w$|\bu ?\d\d\b|\bii\b|women|reserve/.test(bare(x.name)) ? 1 : 0;
-          const rank = (list, ok) => { const i = list.findIndex(ok); return i < 0 ? Infinity : i; };
-          const teams = (clubs_.value || []).map(x => x.team).map(t => ({ t, big: side(t) ? Infinity : rank(BIG_TEAMS, n => bare(t.name) === n) }))
-            .sort((a, b) => a.big - b.big || side(a.t) - side(b.t) || Number(bare(b.t.name) === all) - Number(bare(a.t.name) === all) || Number(bare(b.t.name).startsWith(all)) - Number(bare(a.t.name).startsWith(all)));
-          const players = (people.value || []).map(x => x.player).map(x => ({ x, text: bare([x.name, x.firstname, x.lastname].join(' ')) }))
-            .filter(h => words.every(w => h.text.includes(w)))
-            .map(h => Object.assign(h, { big: rank(BIG_PLAYERS, n => n.split(' ').every(w => (' ' + h.text + ' ').includes(' ' + w + ' '))) }))
-            .sort((a, b) => a.big - b.big || Number(bare(b.x.lastname) === term) - Number(bare(a.x.lastname) === term));
-          const teamRow = ({ t }) => '<div class="banner pr-hit" data-club="' + t.id + '">' + (/^https:/.test(t.logo || '') ? '<img class="sr-logo" src="' + escapeHtml(t.logo) + '" alt="">' : '') + '<div><div class="banner-title">' + escapeHtml(t.name) + '</div><div class="banner-sub">' + escapeHtml(t.country || '') + '</div></div></div>';
-          const playerRow = ({ x }) => {
-            const name = x.firstname && x.lastname ? x.firstname.split(' ')[0] + ' ' + x.lastname : x.name;
-            playerHits[x.id] = { name, photo: x.photo };
-            return '<div class="banner pr-hit" data-player="' + x.id + '">' + faceImg({ photo: x.photo || '' }, name) + '<div><div class="banner-title">' + escapeHtml(name) + '</div><div class="banner-sub">' + escapeHtml([x.position, x.nationality, x.age ? 'Age ' + x.age : ''].filter(Boolean).join(' · ')) + '</div></div></div>';
-          };
+          if (stale()) return;
+          const shown = new Set(big.map(x => x.kind + ':' + bare(x.name)));
+          const teams = (clubs_.value || []).map(x => x.team).filter(t => starts(t.name, words) && !shown.has('team:' + bare(t.name)))
+            .sort((a, b) => womenOrYouth(a.name) - womenOrYouth(b.name) || Number(bare(b.name).startsWith(all)) - Number(bare(a.name).startsWith(all))).slice(0, 5);
+          const players = (people.value || []).map(x => x.player)
+            .filter(x => starts([x.name, x.firstname, x.lastname].join(' '), words) && !big.some(b => b.kind === 'player' && starts([x.name, x.firstname, x.lastname].join(' '), bare(b.name).split(' '))))
+            .sort((a, b) => Number(bare(b.lastname).startsWith(term)) - Number(bare(a.lastname).startsWith(term))).slice(0, 8);
           const group = (title, rows) => rows.length ? '<div class="sr-h">' + title + '</div>' + rows.join('') : '';
-          const isBig = h => h.big < Infinity;
-          const html = group('Popular', teams.filter(isBig).slice(0, 4).map(teamRow).concat(players.filter(isBig).slice(0, 4).map(playerRow))) +
-            group('Teams', teams.filter(h => !isBig(h)).slice(0, 5).map(teamRow)) + group('Players', players.filter(h => !isBig(h)).slice(0, 8).map(playerRow));
+          const html = group('Teams', teams.map(t => resultRow('team', 'data-club="' + t.id + '"', { name: t.name, pic: t.logo, sub: t.country }))) +
+            group('Players', players.map(x => {
+              const name = fullNameOf(x);
+              playerHits[x.id] = { name, photo: x.photo };
+              return resultRow('player', 'data-player="' + x.id + '"', { name, pic: x.photo, sub: [x.position, x.nationality, x.age ? 'Age ' + x.age : ''].filter(Boolean).join(' · ') });
+            }));
           const failed = clubs_.status === 'rejected' || people.status === 'rejected';
-          document.getElementById('srTop').innerHTML = html + (failed ? note('Some results couldn’t load. Try again.') : !html && !fixtures ? note('Nothing found.') : '');
-        }, 500);
+          document.getElementById('srMore').innerHTML = html + (failed ? note('Some results couldn’t load. Try again.') : !html && !popular && !fixtures ? note('Nothing found.') : '');
+        }, 400);
       }
 
       // Compare screen: two players side by side, the better figure in dark green
@@ -3326,10 +3376,19 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         };
         document.getElementById('searchFab').onclick = () => setSearch(!box.classList.contains('open'));
         document.getElementById('searchResults').addEventListener('click', e => {
-          const match = e.target.closest('[data-sid]'), player = e.target.closest('[data-player]'), team = e.target.closest('[data-club]');
-          if (!match && !player && !team) return;
+          const match = e.target.closest('[data-sid]'), player = e.target.closest('[data-player]'), team = e.target.closest('[data-club]'), pick = e.target.closest('[data-pick]');
+          if (!match && !player && !team && !pick) return;
           const teamHint = team && { name: team.querySelector('.banner-title').textContent, logo: (team.querySelector('img') || {}).src };
           setSearch(false);
+          if (pick) {
+            const cut = pick.dataset.pick.indexOf(':'), kind = pick.dataset.pick.slice(0, cut), wanted = pick.dataset.pick.slice(cut + 1);
+            lookupBig(kind, wanted).then(info => {
+              if (!info) return showToast('Couldn’t open ' + wanted.split('|')[0]);
+              if (kind === 'team') openTeam(info.id, { name: info.name, logo: info.pic });
+              else openProfile(String(info.id), { name: info.name, photo: info.pic });
+            }).catch(() => showToast('Couldn’t open ' + wanted.split('|')[0]));
+            return;
+          }
           if (team) { openTeam(team.dataset.club, teamHint); return; }
           if (player) { openProfile(player.dataset.player, playerHits[player.dataset.player]); return; }
           const entry = state.dateCache[state.selectedDate];
