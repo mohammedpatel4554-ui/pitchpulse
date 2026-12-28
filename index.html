@@ -88,6 +88,19 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .cm-bars{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px}.cm-bars span{display:flex;height:4px;border-radius:2px;background:#e9eee6}.cm-bars span:first-child{justify-content:flex-end}.cm-bars i{height:100%;border-radius:2px;background:#aebfb3}.cm-bars i.win{background:#0b5d3b}
 .cm-slots{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 12px 0}.cm-slot{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--chalk);border-radius:10px;padding:8px;min-width:0}.cm-slot.on{border-color:#0b5d3b;background:#e5f3ea}.cm-slot span{min-width:0}.cm-slot b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cm-slot small{color:#5c6b62;font-size:11px}
 .cm-pick{display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:0;border-bottom:1px solid var(--chalk);padding:9px 4px;text-align:left;color:var(--ink)}.cm-pick span{flex:1;min-width:0}.cm-pick b{display:block;font-size:14px}.cm-pick small{color:#5c6b62;font-size:11px}.cm-pick:disabled{opacity:.35}.cm-cancel{margin:8px auto calc(env(safe-area-inset-bottom,0px) + 10px);border:0;border-radius:20px;background:var(--ink);color:#fff;padding:10px 28px;font-weight:700}
+#profile{position:fixed;inset:0;z-index:96;background:#f2f5ef;overflow-y:auto;display:none;color:var(--ink)}#profile.open{display:block}.pr-wrap{max-width:560px;margin:0 auto;padding:0 12px 40px}
+.pr-head{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:3;background:#f2f5ef;padding:12px 0}.pr-head>b{flex:1;text-align:center;font:800 17px var(--cond);text-transform:uppercase}.pr-head button{height:32px;min-width:32px;border-radius:8px;border:1px solid var(--chalk);background:#fff;color:var(--ink);font-weight:700}.pr-back{font-size:20px;line-height:1}.pr-head .pr-follow{border-radius:16px;border-color:#0b5d3b;color:#0b5d3b;padding:0 12px;font-size:12px}.pr-head .pr-follow.on{background:#0b5d3b;color:#fff}
+.pr-card{background:#fff;border:1px solid var(--chalk);border-radius:12px;padding:12px;margin-bottom:10px}.pr-card h3{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px;font:800 15px var(--cond);text-transform:uppercase;border-left:3px solid #0b5d3b;padding-left:7px}.pr-card h3 small{font:700 9px Barlow,sans-serif;color:#5c6b62;background:#f2f5ef;border-radius:4px;padding:3px 6px}
+.pr-id{display:flex;gap:12px;align-items:center}.pr-id .cm-face{width:76px;height:76px;font-size:22px;border:2px solid var(--chalk)}.pr-id>div{min-width:0}.pr-id>div>small{display:flex;align-items:center;gap:5px;color:#0b5d3b;font-weight:700;font-size:12px}.pr-id small img{width:16px;height:16px;object-fit:contain}.pr-id b{display:block;font:800 24px var(--cond)}.pr-id span{display:flex;flex-wrap:wrap;gap:4px}.pr-id u{text-decoration:none;background:#e9eee6;border-radius:4px;padding:2px 6px;font-size:11px;font-weight:700}.pr-id u.hurt{background:#fde4e7;color:#a3122a}
+.pr-facts,.pr-tiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);text-align:center;gap:6px}.pr-facts{margin-top:12px;border-top:1px solid var(--chalk);padding-top:10px}.pr-facts b{display:block;font:800 15px var(--cond)}.pr-facts small,.pr-tiles small{font-size:9px;color:#5c6b62;text-transform:uppercase}.pr-tiles{margin-bottom:10px}.pr-tiles div{background:#fff;border:1px solid var(--chalk);border-radius:10px;padding:10px 2px}.pr-tiles b{display:block;font:800 22px var(--cond)}.pr-tiles div:last-child{background:#0b5d3b;color:#fff}.pr-tiles div:last-child small{color:#cfe5d8}
+.pr-tabs{display:grid;grid-template-columns:repeat(4,1fr);position:sticky;top:56px;z-index:2;background:#f2f5ef;margin-bottom:10px;border-bottom:1px solid var(--chalk)}.pr-tabs button{border:0;background:none;padding:10px 2px;font:800 13px var(--cond);text-transform:uppercase;color:#5c6b62;border-bottom:3px solid transparent}.pr-tabs button.on{color:var(--ink);border-bottom-color:#0b5d3b}
+.pr-chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.pr-chips button{flex:none;border:1px solid var(--chalk);background:#fff;color:var(--ink);border-radius:16px;padding:6px 12px;font-size:12px;font-weight:700}.pr-chips button.on{background:#0b5d3b;color:#fff;border-color:#0b5d3b}
+.pr-form{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.pr-form>div{display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:8px;padding:7px 2px;background:#fff8e1}.pr-form>.W{background:#e5f3ea}.pr-form>.L{background:#fde4e7}.pr-form b{font:800 13px var(--cond)}.pr-form small{font-size:10px}.pr-form>div>div{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;min-height:14px;align-items:center}
+.pr-tag{font:700 9px/15px Barlow,sans-serif;background:#cfd6cd;border-radius:4px;padding:0 5px}.pr-badge{font-size:11px;background:#fff;border:1px solid var(--chalk);border-radius:8px;padding:0 3px;white-space:nowrap}.pr-card-y,.pr-card-r{display:inline-block;width:9px;height:12px;border-radius:2px;background:#f2c200}.pr-card-r{background:#d7263d}
+.pr-match>div{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}.pr-match>div:first-child small{color:#5c6b62;font-size:11px}.pr-match b{font:800 17px var(--cond);min-width:0}.pr-match>div:nth-child(2){margin:4px 0 8px}.pr-match>div:last-child{border-top:1px solid var(--chalk);padding-top:8px}.pr-got{display:flex;align-items:center;gap:5px;flex:none}.pr-score{font:800 14px var(--cond);font-style:normal;border-radius:6px;padding:2px 9px;background:#fff1c9;white-space:nowrap}.pr-score.W{background:#d8eee0}.pr-score.L{background:#fbd5da}.pr-on{color:#0b7a3b;font-weight:700}.pr-off{color:#b3192f;font-weight:700}
+.pr-line{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eef1ec;font-size:13px}.pr-line b{font:800 15px var(--cond)}.pr-bar{margin-top:10px}.pr-bar>div{display:flex;justify-content:space-between;font-size:13px}.pr-bar small{color:#5c6b62}.pr-bar b{color:#0b5d3b}.pr-bar i{display:block;height:5px;border-radius:3px;background:#e9eee6;margin-top:4px}.pr-bar u{display:block;height:100%;border-radius:3px;background:#0b5d3b}
+.pr-traits{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:10px}.pr-traits small{width:100%;color:#5c6b62;font-size:11px}.pr-traits u{text-decoration:none;background:#e9eee6;border-radius:4px;padding:2px 6px;font-size:11px;font-weight:700}.pr-cup,.pr-move{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #eef1ec}.pr-cup div,.pr-move div{flex:1;min-width:0}.pr-cup b,.pr-move b{display:block;font-size:13px}.pr-cup small,.pr-move small{color:#5c6b62;font-size:11px}.pr-move img{width:28px;height:28px;object-fit:contain}.pr-move span{font-size:11px;font-weight:700;background:#e9eee6;border-radius:6px;padding:3px 8px}
+.pr-hit{display:flex;align-items:center;gap:10px;cursor:pointer}.pl-face{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:3px;flex:none}.pl-face small{font-size:9px;font-weight:700;color:#0b5d3b}
 .pl-foot{display:flex;gap:8px;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 10px);border-top:1px solid var(--chalk)}.pl-foot button{flex:1;padding:11px 0;border-radius:10px;border:1px solid var(--chalk);background:#f2f5ef;color:var(--ink);font-weight:700}.pl-foot button.on{border-color:#0b5d3b;color:#0b5d3b;background:#e5f3ea}
 [data-pl]{cursor:pointer}
 #preMatch{position:fixed;inset:0;z-index:90;background:var(--paper);overflow-y:auto;display:none}#preMatch.open{display:block}
@@ -217,6 +230,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 
   <div id="preMatch"></div>
   <div id="plSheet"><div class="pl-card"></div></div>
+  <div id="profile"></div>
 
   <!-- Search Modal -->
   <div id="searchModal" class="modal-backdrop">
@@ -1524,7 +1538,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 
       // Player card: opens over the match and updates along with it
       let sheet = null;
-      const tap = (side, name, number) => pm.live ? ' data-pl="' + side + '" data-name="' + escapeHtml(name) + '" data-num="' + escapeHtml(number || '') + '"' : '';
+      const tap = (side, name, number) => ' data-pl="' + side + '" data-name="' + escapeHtml(name) + '" data-num="' + escapeHtml(number || '') + '"';
       function tapPotm(p) {
         if (!pm.live) return '';
         const side = [fullName(0).displayName, teamName(0)].some(n => plain(n).includes(plain(p.team)) || plain(p.team).includes(plain(n))) ? 0 : 1;
@@ -1679,9 +1693,324 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         const c = pm.data.header && pm.data.header.competitions[0];
         const inPlay = c && c.status && c.status.type.state === 'in';
         if (inPlay && (d.r.starter || m.on) && !m.off && !m.red) chips.push(['On pitch', d.mins ? d.mins + "'" : '']);
-        return '<div class="pl-top">' + face(d.info, who_.name) + '<div><b>' + escapeHtml(who_.name) + (d.captain ? ' <i class="pl-cap" title="Captain">C</i>' : '') + '</b><small>' + escapeHtml([d.r.jersey ? '#' + d.r.jersey : '', d.pos, teamName(who_.side)].filter(Boolean).join(' · ')) + '</small>' + (tag ? '<mark>' + tag + '</mark>' : '') + '</div>' +
+        return '<div class="pl-top"><button type="button" class="pl-face" aria-label="Open player profile">' + face(d.info, who_.name) + '<small>Profile ›</small></button><div><b>' + escapeHtml(who_.name) + (d.captain ? ' <i class="pl-cap" title="Captain">C</i>' : '') + '</b><small>' + escapeHtml([d.r.jersey ? '#' + d.r.jersey : '', d.pos, teamName(who_.side)].filter(Boolean).join(' · ')) + '</small>' + (tag ? '<mark>' + tag + '</mark>' : '') + '</div>' +
           (rating ? '<strong style="background:' + ratingColour(rating, best) + '">' + rating.toFixed(1) + (best ? ' ★' : '') + '<small>RATING</small></strong>' : '') + '</div>' +
           (chips.length ? '<div class="pl-chips">' + chips.map(x => '<span>' + x[0] + ' <b>' + escapeHtml(x[1]) + '</b></span>').join('') + '</div>' : '');
+      }
+
+      // Market value and advanced stats (BSD), fetched through the Worker
+      const bsdMemo = Object.create(null);
+      function bsdGet(name, dob, from, to) {
+        const url = WORKER_URL + '/bsd/player?' + new URLSearchParams({ name, dob, from, to });
+        const hit = bsdMemo[url], mins = Date.parse(to) - Date.parse(from) <= 2 * 86400000 ? 1 : 360;
+        if (hit && Date.now() - hit.at < mins * 60000) return hit.p;
+        const p = fetch(url).then(r => r.json()).then(d => d && d.found ? d : null);
+        bsdMemo[url] = { at: Date.now(), p };
+        p.catch(() => { delete bsdMemo[url]; });
+        return p;
+      }
+
+      const euros = n => !n ? '' : n >= 1e6 ? '€' + +(n / 1e6).toFixed(1) + 'M' : '€' + Math.round(n / 1000) + 'K';
+
+      // Only the figures BSD actually sent are listed
+      function advancedRows(t, keeper) {
+        const has = k => t[k] !== undefined, n = k => Math.round(t[k] || 0);
+        const of = (label, won, total) => t[total] ? [label, n(won) + ' / ' + n(total)] : null;
+        const num = (label, k, dp) => has(k) ? [label, dp ? t[k].toFixed(dp) : n(k)] : null;
+        const shared = [num('Touches', 'touches'), of('Accurate passes', 'accurate_pass', 'total_pass'), of('Long balls', 'accurate_long_balls', 'total_long_balls')];
+        return (keeper ? [num('Goals prevented', 'goals_prevented', 2), num('High claims', 'high_claims'), num('Punches', 'punches'), of('Sweeper actions', 'accurate_keeper_sweeper', 'total_keeper_sweeper'), num('Saves from inside box', 'saved_shots_from_inside_the_box')].concat(shared, [num('Errors leading to goal', 'error_lead_to_a_goal')])
+          : [num('Expected goals (xG)', 'expected_goals', 2), num('Expected assists (xA)', 'expected_assists', 2), num('Big chances created', 'big_chance_created'), num('Big chances missed', 'big_chance_missed'), num('Hit the woodwork', 'hit_woodwork')].concat(shared, [of('Crosses', 'accurate_cross', 'total_cross'), num('Progressive carries', 'progressive_ball_carries_count'), num('Ball recoveries', 'ball_recovery'), num('Clearances', 'total_clearance'),
+            t.aerial_won + t.aerial_lost ? ['Aerial duels won', n('aerial_won') + ' / ' + (n('aerial_won') + n('aerial_lost'))] : null, num('Dispossessed', 'dispossessed'), num('Possession lost', 'possession_lost')])).filter(Boolean);
+      }
+
+      // The player card's advanced figures for this one match
+      const advanced = Object.create(null);
+      function matchAdvanced(d, who_) {
+        const id = d.info.id, comp = pm.comp;
+        if (!WORKER_URL || !id || !comp || !comp.season || !d.played) return '';
+        const key = pm.m.id + '_' + id, a = advanced[key] || (advanced[key] = { data: null, at: 0 });
+        if (Date.now() - a.at > (pm.post ? 600000 : 60000)) {
+          a.at = Date.now();
+          const from = new Date(pm.m.date), to = new Date(from.getTime() + 86400000);
+          afGet('players?id=' + id + '&season=' + comp.season).then(r => {
+            const dob = r[0] && r[0].player && r[0].player.birth && r[0].player.birth.date;
+            return dob ? bsdGet(who_.name, dob, from.toISOString().slice(0, 10), to.toISOString().slice(0, 10)) : null;
+          }).then(x => { if (x && x.games) { a.data = x.sums; drawSheet(); } }).catch(() => {});
+        }
+        return a.data ? plGroup('Advanced', advancedRows(a.data, d.keeper).map(r => plLine(r[0], r[1]))) : '';
+      }
+
+      // Player profile: its own screen, reached from search, a lineup or the face on a player card
+      let profile = null;
+      const profileMemo = Object.create(null);
+
+      function openProfile(id, hint) {
+        if (location.hash !== '#player=' + id) setUrl('#player=' + id, true);
+        showProfile(id, hint);
+      }
+
+      function openProfileFor(side, name, number) {
+        const id = person(side, name, number).id;
+        if (id) openProfile(id, { name, photo: person(side, name, number).photo });
+        else showToast(hasAf() ? 'Profile not loaded yet, try again in a moment' : 'Profiles aren’t available');
+      }
+
+      function showProfile(id, hint) {
+        if (profile && String(profile.id) === String(id)) return;
+        profile = { id, hint: hint || {}, tab: 'Overview', comp: '' };
+        document.getElementById('profile').classList.add('open');
+        drawProfile();
+        document.getElementById('profile').scrollTop = 0;
+        loadProfile(profile);
+      }
+
+      function hideProfile() {
+        profile = null;
+        document.getElementById('profile').classList.remove('open');
+      }
+
+      function closeProfile() {
+        if (history.state && history.state.pp) history.back();
+        else { setUrl(pm ? matchHash() : screenHash()); hideProfile(); }
+      }
+
+      // Each part arrives on its own, so the screen fills in as it goes
+      function loadProfile(p) {
+        const now = new Date(), season = now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
+        const ask = path => afGet(path);
+        const set = (key, value) => { p[key] = value; if (profile === p) drawProfile(); };
+        const year = y => ask('players?id=' + p.id + '&season=' + y);
+        const record = year(season)
+          // leagues that run over a calendar year are already in the next season
+          .then(r => r.length ? r : year(season + 1))
+          .then(r => r[0] || ask('players/profiles?player=' + p.id).then(x => x[0] || null));
+        const squads = ask('players/squads?player=' + p.id).catch(() => []);
+        const moves = ask('transfers?player=' + p.id).then(r => ((r[0] && r[0].transfers) || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date))), () => false);
+        ask('trophies?player=' + p.id).then(r => set('trophies', r), () => set('trophies', false));
+        moves.then(r => set('moves', r));
+        record.then(r => set('data', r || false), () => set('data', false));
+        record.then(r => {
+          const x = r && r.player, dob = x && x.birth && x.birth.date;
+          if (!WORKER_URL || !dob) return;
+          const name = p.hint.name || [x.firstname, x.lastname].filter(Boolean).join(' ') || x.name;
+          return bsdGet(name, dob, season + '-07-01', toIsoDate(now)).then(b => set('bsd', b));
+        }).catch(() => {});
+
+        Promise.all([record.catch(() => null), squads, moves]).then(([data, squad, transfers]) => {
+          const stats = (data && data.statistics) || [];
+          const clubStats = stats.filter(x => x.team && x.league && x.league.country !== 'World').sort((a, b) => ((b.games || {}).appearences || 0) - ((a.games || {}).appearences || 0));
+          const latest = transfers && transfers[0] && transfers[0].teams.in;
+          const club = (latest && squad.find(s => s.team.id === latest.id)) || (clubStats[0] && squad.find(s => s.team.id === clubStats[0].team.id));
+          const team = club ? club.team : (clubStats[0] && clubStats[0].team) || (squad[0] && squad[0].team) || null;
+          const shirt = club && club.players && club.players[0];
+          set('club', team); set('shirt', shirt || null);
+          if (!team) return set('matches', []);
+          return ask('fixtures?team=' + team.id + '&last=15').then(list => {
+            const done = list.filter(f => /^(FT|AET|PEN)$/.test(f.fixture.status.short)).map(f => f.fixture.id);
+            return done.length ? fixtureDetails(done) : [];
+          }).then(list => set('matches', list.map(f => playerMatch(f, p.id, team.id)).filter(Boolean).sort((a, b) => b.date - a.date)));
+        }).catch(() => set('matches', false));
+      }
+
+      // Full match reports are large, so they're kept while the page is open and not saved on the phone
+      function fixtureDetails(ids) {
+        const path = 'fixtures?ids=' + ids.join('-'), hit = profileMemo[path];
+        if (hit && Date.now() - hit.at < 1800000) return hit.p;
+        const p = afRaw(path);
+        profileMemo[path] = { at: Date.now(), p };
+        p.catch(() => { delete profileMemo[path]; });
+        return p;
+      }
+
+      // What one player did in one of their club's matches
+      function playerMatch(f, id, teamId) {
+        const mine = x => x && String(x.id) === String(id);
+        const lineup = (f.lineups || []).find(x => x.team.id === teamId);
+        const side = (f.players || []).find(x => x.team.id === teamId);
+        if (!lineup && !side) return null;
+        const row = side && side.players.find(x => mine(x.player));
+        const st = (row && row.statistics[0]) || {}, g = st.games || {};
+        const started = lineup && (lineup.startXI || []).some(x => mine(x.player));
+        const benched = lineup && (lineup.substitutes || []).some(x => mine(x.player));
+        const events = f.events || [], at = e => e.time.elapsed + (e.time.extra ? '+' + e.time.extra : '') + "'";
+        const subbed = events.find(e => /subst/i.test(e.type) && (mine(e.player) || mine(e.assist)));
+        const sentOff = events.find(e => /card/i.test(e.type) && /red|second yellow/i.test(e.detail) && mine(e.player));
+        const mins = Number(g.minutes) || 0, cameOn = !started && (mins > 0 || !!subbed);
+        const home = f.teams.home.id === teamId, us = home ? f.goals.home : f.goals.away, them = home ? f.goals.away : f.goals.home;
+        const goals = st.goals || {}, cards = st.cards || {};
+        const own = events.filter(e => /goal/i.test(e.type) && mine(e.player));
+        return {
+          id: f.fixture.id, date: new Date(f.fixture.date), comp: f.league.name, home,
+          opponent: (home ? f.teams.away : f.teams.home).name, score: us + '-' + them, result: us > them ? 'W' : us < them ? 'L' : 'D',
+          status: started || cameOn ? 'played' : benched ? 'bench' : 'out', mins,
+          on: cameOn && subbed ? at(subbed) : '', off: started && subbed ? at(subbed) : '',
+          rating: Number(g.rating) || 0,
+          goals: Number(goals.total) || own.filter(e => !/own|missed/i.test(e.detail)).length,
+          assists: Number(goals.assists) || events.filter(e => /goal/i.test(e.type) && !/own|missed/i.test(e.detail) && mine(e.assist)).length,
+          yellow: Number(cards.yellow) || 0, red: sentOff || Number(cards.red) ? 1 : 0
+        };
+      }
+
+      const age = d => d ? Math.floor((Date.now() - new Date(d)) / 31557600000) : '';
+      const fee = type => !type || /n\/a/i.test(type) ? 'Undisclosed' : type;
+      const addUp = (list, group, key) => list.reduce((n, x) => n + (Number(x[group] && x[group][key]) || 0), 0);
+
+      function seasonSummary(list) {
+        const n = (g, k) => addUp(list, g, k);
+        let rated = 0, sum = 0, accurate = 0, weighted = 0;
+        list.forEach(x => {
+          const g = x.games || {}, apps = Number(g.appearences) || 0, p = x.passes || {};
+          if (Number(g.rating) && apps) { rated += apps; sum += Number(g.rating) * apps; }
+          const acc = Number(p.accuracy), total = Number(p.total) || 0;
+          if (acc > 0 && acc <= 100 && total) { accurate += acc * total; weighted += total; }
+        });
+        return { n, apps: n('games', 'appearences'), rating: rated ? (sum / rated).toFixed(2) : '–', passAcc: weighted ? Math.round(accurate / weighted) : null };
+      }
+
+      const prBlock = (title, tag, body) => '<section class="pr-card"><h3>' + title + (tag ? '<small>' + escapeHtml(tag) + '</small>' : '') + '</h3>' + body + '</section>';
+      const prLine = (label, value) => '<div class="pr-line"><span>' + label + '</span><b>' + value + '</b></div>';
+      const prBar = (label, won, total) => total ? '<div class="pr-bar"><div><span>' + label + ' <small>' + won + ' of ' + total + '</small></span><b>' + Math.round(won / total * 100) + '%</b></div><i><u style="width:' + Math.min(100, Math.round(won / total * 100)) + '%"></u></i></div>' : '';
+      const badges = x => (x.goals ? '<span class="pr-badge" title="Goal">⚽' + (x.goals > 1 ? '×' + x.goals : '') + '</span>' : '') + (x.assists ? '<span class="pr-badge" title="Assist">👟' + (x.assists > 1 ? '×' + x.assists : '') + '</span>' : '') +
+        (x.yellow && !x.red ? '<i class="pr-card-y" title="Yellow card"></i>' : '') + (x.red ? '<i class="pr-card-r" title="Red card"></i>' : '');
+      const matchRating = x => x.rating ? '<em class="cm-rt" style="background:' + ratingColour(x.rating) + '">' + x.rating.toFixed(1) + '</em>' : '';
+      const chips = (list, current) => list.length > 1 ? '<div class="pr-chips">' + [''].concat(list).map(c => '<button type="button" data-comp="' + escapeHtml(c) + '" class="' + (c === current ? 'on' : '') + '">' + escapeHtml(c || 'All') + '</button>').join('') + '</div>' : '';
+
+      function profileOverview(p, all, keeper) {
+        const m = p.matches;
+        let html = prBlock('Recent form', 'LAST 5', m === undefined ? NA('Loading…') : !m || !m.length ? NA('No recent matches found.') :
+          '<div class="pr-form">' + m.slice(0, 5).map(x => '<div class="' + x.result + '"><b>' + escapeHtml(x.opponent.replace(/[^\p{L}]/gu, '').slice(0, 3).toUpperCase()) + '</b><small>' + x.result + ' ' + x.score + '</small>' +
+            (x.status !== 'played' ? '<span class="pr-tag">' + (x.status === 'bench' ? 'BENCH' : 'OUT') + '</span>' : matchRating(x) || '<span class="pr-tag">' + x.mins + "'</span>") + '<div>' + badges(x) + '</div></div>').join('') + '</div>');
+        if (all.apps) {
+          const n = all.n;
+          const bars = (keeper ? prBar('Save rate', n('goals', 'saves'), n('goals', 'saves') + n('goals', 'conceded')) : prBar('Shots on target', n('shots', 'on'), n('shots', 'total')) + prBar('Dribbles completed', n('dribbles', 'success'), n('dribbles', 'attempts'))) +
+            prBar('Duels won', n('duels', 'won'), n('duels', 'total')) + prBar('Games started', n('games', 'lineups'), all.apps);
+          html += prBlock('This season', 'ALL COMPETITIONS', bars);
+        }
+        const b = p.bsd;
+        if (b && b.attributes) {
+          const bar = (label, v) => '<div class="pr-bar"><div><span>' + label + '</span><b>' + Math.round(v) + '</b></div><i><u style="width:' + Math.min(100, v) + '%"></u></i></div>';
+          const skills = Object.entries(b.attributes).filter(([, v]) => typeof v === 'number').map(([k, v]) => bar(escapeHtml(k[0].toUpperCase() + k.slice(1).replace(/_/g, ' ')), v)).join('');
+          const tags = (title, list) => list && list.length ? '<div class="pr-traits"><small>' + title + '</small>' + list.map(x => '<u>' + escapeHtml(x) + '</u>').join('') + '</div>' : '';
+          if (skills) html += prBlock('Skill ratings', 'BSD · OUT OF 100', (b.overall ? bar('Overall', b.overall) : '') + skills + tags('Strengths', b.strengths) + tags('Weaknesses', b.weaknesses));
+        }
+        const won = new Map();
+        (p.trophies || []).filter(t => t.place === 'Winner').forEach(t => { if (!won.has(t.league)) won.set(t.league, []); won.get(t.league).push(t.season); });
+        html += prBlock('Trophies', 'CAREER', p.trophies === undefined ? NA('Loading…') : !won.size ? NA('No trophies listed.') :
+          Array.from(won, ([league, years]) => '<div class="pr-cup"><span>🏆</span><div><b>' + escapeHtml(league) + '</b><small>' + escapeHtml(years.filter(Boolean).join(', ')) + '</small></div><strong>×' + years.length + '</strong></div>').join(''));
+        return html;
+      }
+
+      function profileMatches(p) {
+        const m = p.matches;
+        if (m === undefined) return NA('Loading matches…');
+        if (!m || !m.length) return NA('No recent matches found.');
+        const comps = Array.from(new Set(m.map(x => x.comp)));
+        return chips(comps, p.comp) + m.filter(x => !p.comp || x.comp === p.comp).map(x => {
+          const how = x.status === 'bench' ? '<span class="pr-tag">BENCH</span> Unused substitute' : x.status === 'out' ? 'Not in the squad' :
+            (x.mins ? x.mins + "' played" : 'Played') + (x.on ? ' · <span class="pr-on">↑ On ' + x.on + '</span>' : '') + (x.off ? ' · <span class="pr-off">' + (x.red ? 'Sent off ' : '↓ Off ') + x.off + '</span>' : '');
+          return '<section class="pr-card pr-match"><div><small>' + escapeHtml(x.comp) + '</small><small>' + x.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + '</small></div><div><b>vs ' + escapeHtml(x.opponent) + ' (' + (x.home ? 'H' : 'A') + ')</b><em class="pr-score ' + x.result + '">' + x.score + '</em></div><div><span>' + how + '</span><span class="pr-got">' + badges(x) + matchRating(x) + '</span></div></section>';
+        }).join('');
+      }
+
+      function profileSeason(p, stats) {
+        if (p.data === undefined) return NA('Loading season stats…');
+        const used = stats.filter(x => (x.games || {}).appearences);
+        if (!used.length) return NA('No season stats yet.');
+        const comps = Array.from(new Set(used.map(x => x.league.name)));
+        const list = used.filter(x => !p.comp || x.league.name === p.comp), s = seasonSummary(list), n = s.n;
+        const keeper = list.some(x => x.games.position === 'Goalkeeper');
+        const lines = rows => rows.map(r => prLine(r[0], r[1])).join('');
+        const b = p.bsd, extra = !p.comp && b && b.games ? advancedRows(b.sums, keeper) : [];
+        return chips(comps, p.comp) +
+          (extra.length ? prBlock('Advanced', b.games + ' MATCHES · BSD', lines(extra)) : '') +
+          prBlock('Playing time', '', lines([['Appearances', s.apps], ['Starts', n('games', 'lineups')], ['Minutes', n('games', 'minutes')], ['Average rating', s.rating], ['Subbed on', n('substitutes', 'in')], ['Subbed off', n('substitutes', 'out')], ['On the bench', n('substitutes', 'bench')]])) +
+          (keeper ? prBlock('Goalkeeping', '', lines([['Saves', n('goals', 'saves')], ['Goals conceded', n('goals', 'conceded')], ['Penalties saved', n('penalty', 'saved')]]) + prBar('Save rate', n('goals', 'saves'), n('goals', 'saves') + n('goals', 'conceded'))) : '') +
+          prBlock('Attacking', '', lines([['Goals', n('goals', 'total')], ['Penalties scored', n('penalty', 'scored')], ['Shots', n('shots', 'total')], ['Shots on target', n('shots', 'on')], ['Successful dribbles', n('dribbles', 'success')]])) +
+          prBlock('Passing and creation', '', lines([['Assists', n('goals', 'assists')], ['Key passes', n('passes', 'key')], ['Passes', n('passes', 'total')]].concat(s.passAcc ? [['Pass accuracy', s.passAcc + '%']] : []))) +
+          prBlock('Defending', '', lines([['Tackles', n('tackles', 'total')], ['Interceptions', n('tackles', 'interceptions')], ['Blocks', n('tackles', 'blocks')]]) + prBar('Duels won', n('duels', 'won'), n('duels', 'total'))) +
+          prBlock('Discipline', '', lines([['Yellow cards', n('cards', 'yellow')], ['Red cards', n('cards', 'red') + n('cards', 'yellowred')], ['Fouls committed', n('fouls', 'committed')], ['Fouls won', n('fouls', 'drawn')]]));
+      }
+
+      function profileTransfers(p) {
+        const b = p.bsd || {};
+        const rows = [['Market value', euros(b.value)], ['Estimated yearly wage', euros(b.wage)], ['Contract until', b.contract && new Date(b.contract + 'T12:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })]].filter(x => x[1]);
+        const money = rows.length ? prBlock('Value and contract', 'BSD', rows.map(x => prLine(x[0], x[1])).join('')) : '';
+        return money + careerMoves(p);
+      }
+
+      function careerMoves(p) {
+        if (p.moves === undefined) return NA('Loading transfers…');
+        if (!p.moves || !p.moves.length) return NA('No transfers listed.');
+        return prBlock('Career moves', '', p.moves.map(t => '<div class="pr-move">' + (t.teams.in.logo ? '<img src="' + escapeHtml(t.teams.in.logo) + '" alt="" onerror="this.remove()">' : '') + '<div><b>' + escapeHtml(t.teams.in.name || 'Unknown') + '</b><small>' + escapeHtml('from ' + (t.teams.out.name || 'Unknown') + ' · ' + (t.date ? new Date(t.date).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : '')) + '</small></div><span>' + escapeHtml(fee(t.type)) + '</span></div>').join(''));
+      }
+
+      function drawProfile() {
+        const p = profile;
+        if (!p) return;
+        const box = document.getElementById('profile'), top = box.scrollTop;
+        const who_ = (p.data && p.data.player) || {}, stats = (p.data && p.data.statistics) || [];
+        const full = who_.firstname && who_.lastname ? who_.firstname.split(' ')[0] + ' ' + who_.lastname : who_.name;
+        const name = p.hint.name || full || 'Player';
+        const all = seasonSummary(stats);
+        const position = (p.shirt && p.shirt.position) || (stats.find(x => (x.games || {}).position) || { games: {} }).games.position || who_.position || '';
+        const keeper = position === 'Goalkeeper';
+        const number = (p.shirt && p.shirt.number) || who_.number;
+        const last = p.moves && p.moves.find(t => /\d/.test(t.type || ''));
+        const b = p.bsd || {};
+        const foot = { L: 'Left', R: 'Right', B: 'Both' }[b.foot];
+        const facts = [[age(who_.birth && who_.birth.date) || who_.age, 'Age'], [foot, 'Foot'], [who_.height, 'Height'], b.value ? [euros(b.value), 'Value'] : [last && last.type, 'Last fee'], b.contract ? [b.contract.slice(0, 4), 'Contract'] : [who_.weight, 'Weight']].filter(x => x[0]);
+        const hurt = b.availability === 'injured' ? '✚ ' + (b.injury || 'Injured') + (b.back ? ' · back ' + new Date(b.back + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '') : who_.injured ? '✚ Injured' : '';
+        const tiles = keeper ? [[all.apps, 'Apps'], [all.n('goals', 'saves'), 'Saves'], [all.n('goals', 'conceded'), 'Conceded'], [all.rating, 'Avg rating']] : [[all.apps, 'Apps'], [all.n('goals', 'total'), 'Goals'], [all.n('goals', 'assists'), 'Assists'], [all.rating, 'Avg rating']];
+        const following = savedPlayers().includes(name);
+        const tabs = { Overview: () => profileOverview(p, all, keeper), Matches: () => profileMatches(p), 'Season Stats': () => profileSeason(p, stats), Transfers: () => profileTransfers(p) };
+        box.innerHTML = '<div class="pr-wrap"><div class="pr-head"><button type="button" class="pr-back" aria-label="Back">‹</button><b>Player profile</b><button type="button" class="pr-share" aria-label="Share">↗</button><button type="button" class="pr-follow' + (following ? ' on' : '') + '">' + (following ? '★ Following' : '+ Follow') + '</button></div>' +
+          '<section class="pr-card"><div class="pr-id">' + faceImg({ photo: who_.photo || p.hint.photo || '' }, name) + '<div>' + (p.club ? '<small>' + (p.club.logo ? '<img src="' + escapeHtml(p.club.logo) + '" alt="" onerror="this.remove()">' : '') + escapeHtml(p.club.name) + '</small>' : '') + '<b>' + escapeHtml(name) + '</b><span>' + [number ? '#' + number : '', position, who_.nationality].filter(Boolean).map(x => '<u>' + escapeHtml(x) + '</u>').join('') + (hurt ? '<u class="hurt">' + escapeHtml(hurt) + '</u>' : '') + '</span></div></div>' +
+          (facts.length ? '<div class="pr-facts">' + facts.map(x => '<div><b>' + escapeHtml(x[0]) + '</b><small>' + x[1] + '</small></div>').join('') + '</div>' : '') + '</section>' +
+          (stats.length ? '<div class="pr-tiles">' + tiles.map(x => '<div><b>' + x[0] + '</b><small>' + x[1] + '</small></div>').join('') + '</div>' : '') +
+          '<nav class="pr-tabs">' + Object.keys(tabs).map(k => '<button type="button" data-prtab="' + k + '" class="' + (k === p.tab ? 'on' : '') + '">' + k + '</button>').join('') + '</nav>' +
+          (p.data === false ? NA('Couldn’t load this player. Go back and try again.') : tabs[p.tab]()) + '</div>';
+        box.scrollTop = top;
+        const on = (sel, fn) => box.querySelectorAll(sel).forEach(el => { el.onclick = () => fn(el); });
+        on('.pr-back', closeProfile);
+        on('[data-prtab]', b => { p.tab = b.dataset.prtab; p.comp = ''; drawProfile(); });
+        on('[data-comp]', b => { p.comp = b.dataset.comp; drawProfile(); });
+        on('.pr-follow', () => {
+          const list = savedPlayers(), i = list.indexOf(name);
+          if (i < 0) list.push(name); else list.splice(i, 1);
+          safeSet('pp_fav_players', JSON.stringify(list));
+          drawProfile();
+        });
+        on('.pr-share', () => {
+          if (navigator.share) navigator.share({ text: name, url: location.href }).catch(() => {});
+          else if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(() => showToast('Link copied')).catch(() => {});
+        });
+      }
+
+      // Player names in the search box
+      let searchTimer = null;
+      const playerHits = Object.create(null);
+      function searchPlayers(q, box) {
+        clearTimeout(searchTimer);
+        const words = plain(q).replace(/[^a-z ]/g, ' ').split(' ').filter(Boolean);
+        // the data service searches by surname, so ask for the last word and match the rest here
+        const term = words[words.length - 1] || '';
+        if (!hasAf() || term.length < 3) return;
+        searchTimer = setTimeout(async () => {
+          let found;
+          try { found = await afGet('players/profiles?search=' + term.slice(0, 20)); } catch (e) { return; }
+          if (document.getElementById('searchInput').value.trim().toLowerCase() !== q) return;
+          const hits = found.map(x => x.player).map(x => ({ x, text: plain([x.name, x.firstname, x.lastname].join(' ')) }))
+            .filter(h => words.every(w => h.text.includes(w)))
+            .sort((a, b) => Number(plain(b.x.lastname) === term) - Number(plain(a.x.lastname) === term)).slice(0, 8);
+          if (!hits.length) return;
+          const nothing = box.querySelector('.none');
+          if (nothing) nothing.remove();
+          box.insertAdjacentHTML('beforeend', hits.map(({ x }) => {
+            const name = x.firstname && x.lastname ? x.firstname.split(' ')[0] + ' ' + x.lastname : x.name;
+            playerHits[x.id] = { name, photo: x.photo };
+            return '<div class="banner pr-hit" data-player="' + x.id + '">' + faceImg({ photo: x.photo || '' }, name) + '<div><div class="banner-title">' + escapeHtml(name) + '</div><div class="banner-sub">' + escapeHtml([x.position, x.nationality, x.age ? 'Age ' + x.age : ''].filter(Boolean).join(' · ')) + '</div></div></div>';
+          }).join(''));
+        }, 500);
       }
 
       // Compare screen: two players side by side, the better figure in dark green
@@ -1769,7 +2098,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         else {
           const d = playerData(sheet), tiles = playerTiles(d);
           const moments = playerMoments(sheet.name);
-          const body = sheet.tab === 'Timeline' ? (moments.map(x => '<div class="pl-ev' + (x.big ? ' big' : '') + '"><b>' + escapeHtml(x.min) + '</b><div><strong>' + x.title + '</strong><small>' + escapeHtml(x.text) + '</small></div></div>').join('') || NA('Nothing in the commentary for this player yet.')) : playerStats(d) + playerSeason(d, sheet.side);
+          const body = sheet.tab === 'Timeline' ? (moments.map(x => '<div class="pl-ev' + (x.big ? ' big' : '') + '"><b>' + escapeHtml(x.min) + '</b><div><strong>' + x.title + '</strong><small>' + escapeHtml(x.text) + '</small></div></div>').join('') || NA('Nothing in the commentary for this player yet.')) : playerStats(d) + matchAdvanced(d, sheet) + playerSeason(d, sheet.side);
           const following = savedPlayers().includes(sheet.name);
           box.innerHTML = '<button type="button" class="pl-x" aria-label="Close">×</button><div class="pl-body">' + playerHead(d, sheet) + (d.st && d.played ? '<div class="pl-tiles' + (tiles.length > 4 ? ' many' : '') + '">' + tiles.map(x => '<div><b>' + x[0] + '</b><small>' + x[1] + '</small></div>').join('') + '</div>' : '') +
             '<div class="pl-tabs">' + ['Match Stats', 'Timeline'].map(t => '<button type="button" data-pltab="' + t + '" class="' + (t === sheet.tab ? 'on' : '') + '">' + t + '</button>').join('') + '</div>' + body + '</div>' +
@@ -1780,6 +2109,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         // a new screen starts at the top
         const show = () => { drawSheet(); box.querySelector('.pl-body').scrollTop = 0; };
         on('.pl-x', closePlayer);
+        on('.pl-face', () => openProfileFor(sheet.side, sheet.name, sheet.number));
         on('[data-pltab]', b => { sheet.tab = b.dataset.pltab; drawSheet(); });
         on('.pl-follow', () => {
           const list = savedPlayers(), i = list.indexOf(sheet.name);
@@ -2083,17 +2413,22 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         on('[data-fav]', el => { toggleFavorite(teamName(Number(el.dataset.fav))); drawPre(); });
         on('[data-tab2]', el => pickTab(el.dataset.tab2));
         on('[data-side]', el => { pm.side = Number(el.dataset.side); drawPre(); });
+        on('[data-pl]', el => openProfileFor(Number(el.dataset.pl), el.dataset.name, el.dataset.num));
         tick();
       }
 
       // Every match and screen has its own link, kept after the # so it works on GitHub Pages
       const PAGES = ['news', 'leagues', 'following'];
       const matchHash = () => '#match=' + pm.m.lid + '/' + pm.m.id + '/' + pm.tab.toLowerCase();
-      const setUrl = (hash, push) => history[push ? 'pushState' : 'replaceState'](push ? { pp: 1 } : history.state, '', location.pathname + location.search + hash);
+      const setUrl = (hash, push) => {
+        // a match updating underneath mustn't take over the profile's link
+        if (!push && profile && hash.startsWith('#match=') && location.hash.startsWith('#player=')) return;
+        history[push ? 'pushState' : 'replaceState'](push ? { pp: 1 } : history.state, '', location.pathname + location.search + hash);
+      };
       const screenHash = () => PAGES.includes(state.activeTab) ? '#' + state.activeTab : state.selectedDate === toIsoDate(new Date()) ? '' : '#date=' + state.selectedDate;
 
       function syncScreenUrl() {
-        if (pm || location.hash.startsWith('#match=')) return;
+        if (pm || /^#(match|player)=/.test(location.hash)) return;
         const hash = screenHash();
         if (hash === location.hash) return;
         // a new tab is a new step for the back button; flicking through dates is not
@@ -2145,6 +2480,9 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 
       let opening = '';
       async function route() {
+        const player = location.hash.match(/^#player=(\d+)$/);
+        if (player) { showProfile(player[1], playerHits[player[1]]); return; }
+        hideProfile();
         const found = location.hash.match(/^#match=([a-z0-9._]+)\/(\d+)(?:\/(\w+))?$/i);
         if (!found) {
           opening = '';
@@ -2620,7 +2958,15 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
           else { input.value = ''; document.getElementById('searchResults').innerHTML = ''; }
         };
         document.getElementById('searchFab').onclick = () => setSearch(!box.classList.contains('open'));
-        document.getElementById('searchResults').addEventListener('click', e => { if (e.target.closest('[data-sid]')) setSearch(false); });
+        document.getElementById('searchResults').addEventListener('click', e => {
+          const match = e.target.closest('[data-sid]'), player = e.target.closest('[data-player]');
+          if (!match && !player) return;
+          setSearch(false);
+          if (player) { openProfile(player.dataset.player, playerHits[player.dataset.player]); return; }
+          const entry = state.dateCache[state.selectedDate];
+          const found = entry && entry.matches.find(m => String(m.id) === match.dataset.sid);
+          if (found) openMatchCenter(found);
+        });
         document.getElementById('closeSearchBtn').onclick = () => document.getElementById('searchModal').classList.remove('open');
 
         document.getElementById('searchInput').oninput = (e) => {
@@ -2630,7 +2976,8 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
           const hits = q ? matches.filter(m => (m.home + ' ' + m.away + ' ' + m.league).toLowerCase().includes(q)) : [];
           document.getElementById('searchResults').innerHTML = hits.length
             ? hits.map(m => '<div class="banner" style="cursor:pointer;" data-sid="' + m.id + '"><div class="banner-title">' + m.home + ' vs ' + m.away + '</div><div class="banner-sub">' + m.league + ' • ' + m.time + '</div></div>').join('')
-            : '<div class="banner-sub">' + (q ? 'No matches found for this date.' : 'Start typing to search loaded matches.') + '</div>';
+            : '<div class="banner-sub none">' + (q ? 'No matches found for this date.' : 'Search for a match or a player.') + '</div>';
+          searchPlayers(q, document.getElementById('searchResults'));
         };
 
         document.getElementById('calendarBtn').onclick = openCalendar;
@@ -2669,7 +3016,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         document.getElementById('plSheet').onclick = e => { if (e.target.id === 'plSheet') closePlayer(); };
         window.addEventListener('popstate', route);
         window.addEventListener('hashchange', route);
-        if (!location.hash) render();
+        if (!location.hash || location.hash.startsWith('#player=')) render();
         route();
       });
     })();
