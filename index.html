@@ -412,8 +412,16 @@ body.on-news .top-header{display:none}
       function safeGet(k, d) {
         try { return localStorage.getItem(k) || d; } catch (_) { return d; }
       }
+      // things the user chose; everything else under pp_ is downloaded data that can be fetched again
+      const KEEP = ['pp_favs_v5', 'pp_fav_players', 'pp_fav_leagues', 'pp_saved_news', 'pp_muted', 'pp_provider_v4', 'pp_apif', 'pp_guardian', 'pp_apikey_v4', 'pp_proxy_v4'];
       function safeSet(k, v) {
-        try { localStorage.setItem(k, v); } catch (_) {}
+        try { localStorage.setItem(k, v); return; } catch (_) {}
+        if (!KEEP.includes(k)) return;
+        // storage is full: clear the downloaded data so the user's choice is saved
+        try {
+          Object.keys(localStorage).filter(x => x.startsWith('pp_') && !KEEP.includes(x)).forEach(x => localStorage.removeItem(x));
+          localStorage.setItem(k, v);
+        } catch (_) {}
       }
 
       function toIsoDate(date) {
@@ -1417,7 +1425,7 @@ body.on-news .top-header{display:none}
           if (c) {
             const mine = c.competitors.find(t => String(t.team.id) === String(fullName(s).id));
             const other = c.competitors.find(t => t !== mine);
-            if (other) text = (mine && mine.homeAway === 'home' ? 'vs ' : 'at ') + other.team.displayName;
+            if (other) text = 'vs ' + other.team.displayName;
             const d = new Date(e.date);
             when = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + '<br>' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
           }
@@ -3129,7 +3137,12 @@ body.on-news .top-header{display:none}
         const mine = m => state.favorites.some(f => sameClub(f, m.home) || sameClub(f, m.away));
         const next = state.statusFilter === 'ALL' ? filtered.filter(m => mine(m) && m.status === 'SCHEDULED' && m.time !== 'Off').sort((a, b) => rank(a.league) - rank(b.league) || a.time.localeCompare(b.time)).slice(0, 8) : [];
         if (next.length) {
-          html += '<div class="feat' + (next.length < 3 ? ' few' : '') + '">' + next.map(m => '<div class="feat-card" data-mid="' + escapeHtml(m.id) + '"><div>' + renderBadge(m.away, m.awayBadge) + '<b>' + escapeHtml(m.time) + '</b></div><strong>' + escapeHtml(m.away) + '</strong><small>at ' + escapeHtml(m.home) + '</small></div>').join('') + '</div>';
+          html += '<div class="feat' + (next.length < 3 ? ' few' : '') + '">' + next.map(m => {
+            // the club you follow is the one shown big
+            const away = !state.favorites.some(f => sameClub(f, m.home));
+            const us = away ? m.away : m.home, them = away ? m.home : m.away;
+            return '<div class="feat-card" data-mid="' + escapeHtml(m.id) + '"><div>' + renderBadge(us, away ? m.awayBadge : m.homeBadge) + '<b>' + escapeHtml(m.time) + '</b></div><strong>' + escapeHtml(us) + '</strong><small>vs ' + escapeHtml(them) + '</small></div>';
+          }).join('') + '</div>';
         }
 
         leagueNames.forEach(league => {
@@ -3270,7 +3283,9 @@ body.on-news .top-header{display:none}
         return !t ? '' : m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago';
       };
       const newsLink = (x, cls, body) => '<a class="' + cls + '" href="' + escapeHtml(x.url) + '" target="_blank" rel="noopener">' + body + '</a>';
-      const newsPic = x => '<span class="nw-pic"><small>PITCHPULSE</small>' + (/^https:/.test(x.image || '') ? '<img src="' + escapeHtml(x.image) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</span>';
+      // the BBC feed links a tiny 240px picture; the same address serves a sharp one
+      const sharp = url => String(url || '').replace(/(ichef\.bbci\.co\.uk\/(?:ace\/(?:standard|ws)|news)\/)(\d{2,3})\//, '$1976/');
+      const newsPic = x => '<span class="nw-pic"><small>PITCHPULSE</small>' + (/^https:/.test(x.image || '') ? '<img src="' + escapeHtml(sharp(x.image)) + '" alt="" loading="lazy" onerror="' + (sharp(x.image) === x.image ? 'this.remove()' : 'this.onerror=function(){this.remove()};this.src=this.dataset.small') + '" data-small="' + escapeHtml(x.image) + '">' : '') + '</span>';
       const newsBy = x => '<span class="nw-by"><i>' + (NEWS_BADGE[x.sources[0]] || 'FC') + '</i>' + escapeHtml(x.sources[0]) + (x.sources.length > 1 ? ' <em>+' + (x.sources.length - 1) + ' more</em>' : '') + '</span>';
       const newsMark = (x, saved) => '<button type="button" class="nw-save' + (saved.has(x.url) ? ' on' : '') + '" data-save="' + escapeHtml(x.url) + '" aria-label="Save story">' + NEWS_ICON.mark + '</button>';
       const newsChip = x => { const [text, cls] = newsLabel(x); return '<b class="nw-tag ' + cls + '">' + text + '</b>'; };
@@ -3770,10 +3785,10 @@ body.on-news .top-header{display:none}
         let strip;
         if (live) {
           const home = sameClub(name, live.home);
-          strip = '<div class="mc-strip live"><b>● LIVE ' + escapeHtml(String(live.statusText || '')) + '</b><span>' + (home ? 'vs ' : 'at ') + escapeHtml(home ? live.away : live.home) + ' · ' + (live.homeScore ?? 0) + '-' + (live.awayScore ?? 0) + '</span></div>';
+          strip = '<div class="mc-strip live"><b>● LIVE ' + escapeHtml(String(live.statusText || '')) + '</b><span>' + 'vs ' + escapeHtml(home ? live.away : live.home) + ' · ' + (live.homeScore ?? 0) + '-' + (live.awayScore ?? 0) + '</span></div>';
         } else if (c.next) {
           const home = c.next.teams.home.id === c.id;
-          strip = '<div class="mc-strip"><b>NEXT</b><span>' + (home ? 'vs ' : 'at ') + escapeHtml((home ? c.next.teams.away : c.next.teams.home).name) + ' · ' + whenShort(c.next) + '</span></div>';
+          strip = '<div class="mc-strip"><b>NEXT</b><span>' + 'vs ' + escapeHtml((home ? c.next.teams.away : c.next.teams.home).name) + ' · ' + whenShort(c.next) + '</span></div>';
         } else strip = '<div class="mc-strip"><b>NEXT</b><span>' + (!hasAf() ? 'Not available' : c.failed ? 'Couldn’t load. Try again shortly.' : c.busy || !c.at ? 'Loading…' : 'No match listed') + '</span></div>';
         return '<article class="mc-card"><div class="mc-top"' + (c.id ? ' data-team="' + c.id + '"' : '') + '>' + clubCrest(clubFace(name, c), name) + '<div><b>' + escapeHtml(name) + '</b><small>' + escapeHtml(c.league || '') + (c.rank ? ' · <u>' + nth_(c.rank) + '</u>' : '') + '</small></div><span>' + form + '</span></div>' + strip +
           '<div class="mc-acts"><button type="button" data-alert="' + escapeHtml(name) + '" class="' + (off ? '' : 'on') + '">' + (off ? '🔕 Muted' : '🔔 Alerts On') + '</button><button type="button" data-unfollow="' + escapeHtml(name) + '">★ Unfollow</button></div></article>';
