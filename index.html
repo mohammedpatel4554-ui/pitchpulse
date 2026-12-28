@@ -3779,24 +3779,40 @@ body.on-news .top-header{display:none}
           '<div class="mc-acts"><button type="button" data-alert="' + escapeHtml(name) + '" class="' + (off ? '' : 'on') + '">' + (off ? '🔕 Muted' : '🔔 Alerts On') + '</button><button type="button" data-unfollow="' + escapeHtml(name) + '">★ Unfollow</button></div></article>';
       }
 
+      // each suggested club is looked up once, even if the phone can't save the answer
+      const picks = Object.create(null);
+      function findPick(name) {
+        const p = picks[name];
+        if (p && (p.info || p.busy || Date.now() - p.at < 600000)) return;
+        const mine = picks[name] = { busy: true, at: Date.now() };
+        lookupBig('team', name).then(info => { mine.info = info; }, () => {}).then(() => {
+          mine.busy = false;
+          if (mine.info) redrawClubs();
+        });
+      }
+
       function suggested() {
         let saved = {};
         try { saved = JSON.parse(safeGet('pp_big', '{}')) || {}; } catch (_) {}
         const list = BIG_TEAMS.slice(0, 30).filter(n => !state.favorites.some(f => sameClub(f, n))).slice(0, 6);
         return list.map(n => {
-          const info = saved['team:' + n];
-          if (!info && hasAf()) lookupBig('team', n).then(got => { if (got) redrawClubs(); }).catch(() => {});
+          const info = saved['team:' + n] || (picks[n] && picks[n].info);
+          if (!info && hasAf()) findPick(n);
           return '<div class="mc-pick"><div' + (info ? ' data-team="' + info.id + '"' : '') + '>' + clubCrest(info && info.pic, n) + '<span><b>' + escapeHtml(n) + '</b><small>' + escapeHtml((info && info.sub) || '') + '</small></span></div><button type="button" data-follow-club="' + escapeHtml(n) + '">+ Follow</button></div>';
         }).join('');
       }
 
+      let clubsShown = '';
       function drawClubs() {
         const main = document.getElementById('appMain'), strip = main.querySelector('.mc-next'), left = strip ? strip.scrollLeft : 0;
         const fav = state.favorites, up = nextUp(), more = suggested();
-        main.innerHTML = '<div class="mc"><div class="mc-head"><b>Followed Teams</b><small>' + fav.length + (fav.length === 1 ? ' club' : ' clubs') + '</small><button type="button" data-add-club>+ Add Club</button></div>' +
+        const html = '<div class="mc"><div class="mc-head"><b>Followed Teams</b><small>' + fav.length + (fav.length === 1 ? ' club' : ' clubs') + '</small><button type="button" data-add-club>+ Add Club</button></div>' +
           (up ? '<div class="mc-h"><b>NEXT UP ACROSS YOUR CLUBS</b><small>Swipe →</small></div><div class="mc-next">' + up + '</div>' : '') +
           (fav.length ? fav.map(clubCard).join('') + '<p class="mc-note">Alerts show goals while PitchPulse is open.</p>' : '<div class="mc-card mc-none"><b>No clubs yet</b><p>Follow a club below, or tap Add Club to search.</p></div>') +
           (more ? '<div class="mc-h"><b>SUGGESTED CLUBS</b><small>Tap to follow</small></div><div class="mc-grid">' + more + '</div>' : '') + '</div>';
+        if (main.querySelector('.mc') && clubsShown === html) return;
+        clubsShown = html;
+        main.innerHTML = html;
         const now = main.querySelector('.mc-next');
         if (now) now.scrollLeft = left;
       }
