@@ -1472,7 +1472,11 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
           });
           return (s ? lines.reverse() : lines).join('');
         };
-        const pitchCard = card('Lineups', sides.some(x => x.note) ? 'NOT A PREDICTION' : '', header(0) + '<div class="xi">' + half(0) + '<hr>' + half(1) + '</div>' + header(1) + '<small>⚽P penalty · OG own goal · ✖P penalty missed or saved · 🧤 penalty save · ✚ injured off</small>' + (pm.faceNote ? '<small>Photos unavailable: ' + escapeHtml(pm.faceNote) + '</small>' : ''));
+        const pitch = half(0) + '<hr>' + half(1);
+        // the key only explains badges that are actually on the pitch
+        const legend = [['title="Penalty">P', '⚽P penalty'], ['class="og"', 'OG own goal'], ['bd miss', '✖P penalty missed or saved'], ['bd save', '🧤 penalty save'], ['title="Injured off"', '✚ injured off']]
+          .filter(x => pitch.includes(x[0])).map(x => x[1]).join(' · ');
+        const pitchCard = card('Lineups', sides.some(x => x.note) ? 'NOT A PREDICTION' : '', header(0) + '<div class="xi">' + pitch + '</div>' + header(1) + (legend ? '<small>' + legend + '</small>' : '') + (pm.faceNote ? '<small>Photos unavailable: ' + escapeHtml(pm.faceNote) + '</small>' : ''));
 
         const s = pm.side, r = sides[s].r;
         const toggle = '<div class="pm-toggle">' + [0, 1].map(i => '<button type="button" data-side="' + i + '" class="' + (i === s ? 'on' : '') + '">' + escapeHtml(teamName(i)) + '</button>').join('') + '</div>';
