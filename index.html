@@ -2096,7 +2096,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         const part = (key, promise) => promise.then(v => set(key, v), () => set(key, false));
         const info = afGet('teams?id=' + id).then(r => r[0] || false);
         part('info', info);
-        part('honours', info.then(x => x ? loadHonours(x.team.name, x.team.country) : null));
+        part('honours', info.then(x => x ? loadHonours(x.team.name, x.team.country) : null).catch(e => { t.honoursError = e.message; throw e; }));
         part('coach', afGet('coachs?team=' + id).then(r => r.find(c => (c.career || []).some(x => x.team && x.team.id === id && !x.end)) || r[0] || null));
         part('recent', afGet('fixtures?team=' + id + '&last=15'));
         part('next', afGet('fixtures?team=' + id + '&next=10').then(list => {
@@ -2149,25 +2149,35 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
       }
 
       async function loadHonours(name, country) {
-        const key = 'pp_hon_' + name;
+        const key = 'pp_hon2_' + name;
         try { const saved = JSON.parse(safeGet(key, 'null')); if (saved && Date.now() - saved.at < 7 * 86400000) return saved.d; } catch (_) {}
         const ask = async url => { const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
-        const found = (await ask('https://www.wikidata.org/w/api.php?' + new URLSearchParams({ action: 'wbsearchentities', search: name, language: 'en', type: 'item', limit: 20, format: 'json', origin: '*' }))).search || [];
-        const clubs_ = found.filter(x => /football (club|team)|soccer (club|team)|sports club/i.test(x.description || '') && !/women|reserve|youth|under-|american|rugby|australian|futsal|national/i.test((x.description || '') + ' ' + x.label));
-        const club_ = clubs_.find(x => country && x.description.includes(country)) || clubs_[0];
-        if (!club_) return null;
-        const query = 'SELECT ?compLabel ?sLabel WHERE { ?s wdt:P1346 wd:' + club_.id + '; wdt:P3450 ?comp. SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }';
+        const find = async term => {
+          const found = (await ask('https://www.wikidata.org/w/api.php?' + new URLSearchParams({ action: 'wbsearchentities', search: term, language: 'en', type: 'item', limit: 30, format: 'json', origin: '*' }))).search || [];
+          const list = found.filter(x => /(football|soccer|sports) (club|team)/i.test(x.description || '') && !/women|reserve|youth|under-|american|rugby|australian|gaelic|futsal|national/i.test((x.description || '') + ' ' + x.label));
+          return list.find(x => country && (x.description || '').includes(country)) || list[0];
+        };
+        // short names like a town's often find the town first
+        const club_ = await find(name) || await find(name + ' F.C.') || await find('FC ' + name);
+        if (!club_) return { found: false, list: [] };
+        const query = 'SELECT ?sLabel ?compLabel WHERE { ?s wdt:P1346 wd:' + club_.id + '. OPTIONAL { ?s wdt:P3450 ?comp. } SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }';
         const rows = (await ask('https://query.wikidata.org/sparql?' + new URLSearchParams({ format: 'json', query }))).results.bindings;
         const won = new Map();
         rows.forEach(r => {
-          const comp = r.compLabel.value, year = (r.sLabel.value.match(/\d{4}([–-]\d{2,4})?/) || [])[0];
-          if (!year || /women|reserve|youth|friendly|under-/i.test(comp)) return;
+          const title = r.sLabel.value, m = title.match(/(\d{4})(?:[–-](\d{2,4}))?/);
+          if (!m) return;
+          // a season and its final are the same trophy, so both are filed under the year it was won
+          let year = Number(m[1]);
+          if (m[2]) year = m[2].length === 4 ? Number(m[2]) : year + 1;
+          let comp = r.compLabel ? r.compLabel.value : title.replace(m[0], '').replace(/\bfinal\b/i, '').replace(/\s+/g, ' ').trim();
+          comp = comp.replace(/\s+final$/i, '');
+          if (!comp || /women|reserve|youth|friendly|under-|season|match/i.test(comp)) return;
           if (!won.has(comp)) won.set(comp, new Set());
           won.get(comp).add(year);
         });
-        const list = Array.from(won, ([comp, years]) => ({ comp, years: Array.from(years).sort().reverse() })).sort((a, b) => b.years.length - a.years.length);
-        safeSet(key, JSON.stringify({ at: Date.now(), d: list }));
-        return list;
+        const result = { found: true, as: club_.label, list: Array.from(won, ([comp, years]) => ({ comp, years: Array.from(years).sort((a, b) => b - a) })).sort((a, b) => b.years.length - a.years.length) };
+        if (result.list.length) safeSet(key, JSON.stringify({ at: Date.now(), d: result }));
+        return result;
       }
 
       const photoOf = id => 'https://media.api-sports.io/football/players/' + id + '.png';
@@ -2213,9 +2223,10 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
           const rows = [['Goals scored', v(n.goals.for.total.total) + ' (' + v(n.goals.for.average.total) + ' a game)'], ['Goals conceded', v(n.goals.against.total.total) + ' (' + v(n.goals.against.average.total) + ' a game)'], ['Clean sheets', v(n.clean_sheet.total)], ['Failed to score', v(n.failed_to_score.total)], ['Longest winning run', v(n.biggest.streak.wins)], ['Most used formation', shape ? shape.formation : '–']];
           html += prBlock('Season numbers', escapeHtml(t.league.name), rows.map(r => prLine(r[0], escapeHtml(r[1]))).join(''));
         }
-        const honours = t.honours;
-        html += prBlock('Trophies won', 'WIKIDATA · MAY MISS SOME', honours === undefined ? NA('Loading…') : !honours || !honours.length ? NA('No trophies found.') :
-          honours.map(h => '<div class="pr-cup"><span>🏆</span><div><b>' + escapeHtml(h.comp) + '</b><small>' + escapeHtml(h.years.join(', ')) + '</small></div><strong>×' + h.years.length + '</strong></div>').join(''));
+        const h = t.honours;
+        html += prBlock('Trophies won', 'WIKIDATA · MAY MISS SOME', h === undefined ? NA('Loading…') : h === false ? NA('Couldn’t reach Wikidata (' + (t.honoursError || 'unknown error') + ').') :
+          !h || !h.found ? NA('Couldn’t find this club on Wikidata.') : !h.list.length ? NA('Wikidata lists no trophies for ' + h.as + '.') :
+          h.list.map(c => '<div class="pr-cup"><span>🏆</span><div><b>' + escapeHtml(c.comp) + '</b><small>' + escapeHtml(c.years.join(', ')) + '</small></div><strong>×' + c.years.length + '</strong></div>').join(''));
         return html;
       }
 
