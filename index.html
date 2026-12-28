@@ -140,7 +140,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .rt{white-space:nowrap;font-size:13px;line-height:19px;border-radius:10px;padding:0 6px;box-shadow:0 1px 3px #0005}
 .av:has(.potm)~.rt{background:#1769e0!important}.av:has(.potm)~.rt::after{content:" ★"}
 .potm{justify-content:flex-start;gap:12px}.potm>span{flex:1;min-width:0}.potm>i{position:relative;width:64px;height:64px;flex:none;border-radius:50%;background:#fff;color:var(--ink);border:2px solid var(--chalk);display:flex;align-items:center;justify-content:center;font:800 18px var(--cond);font-style:normal}.potm>i img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#fff}
-.rc{display:inline-flex;align-items:center;justify-content:center;flex:none;width:11px;height:15px;border-radius:2px;background:#e0112b;border:1px solid #fff;color:#fff;font:800 10px/1 Barlow,sans-serif;font-style:normal}.crest-wrap{position:relative;display:inline-flex}.crest-wrap .rc{position:absolute;top:-2px;right:-16px;width:13px;height:18px}
+.rc{display:inline-flex;align-items:center;justify-content:center;flex:none;width:11px;height:15px;border-radius:2px;background:#e0112b;border:1px solid #fff;color:#fff;font:800 10px/1 Barlow,sans-serif;font-style:normal}.match-row .home .rcs+.team-name,.match-row .away .team-name:has(+.rcs){flex:0 1 auto}.match-row .home:has(.rcs){justify-content:flex-end}.match-row .away:has(.rcs){justify-content:flex-start}.rcs{display:inline-flex;flex:none;gap:1px}.match-row .rcs .rc{width:8px;height:13px}.crest-wrap{position:relative;display:inline-flex}.crest-wrap .rcs{position:absolute;top:-2px;left:100%;margin-left:3px;display:flex;gap:2px}.crest-wrap .rc{width:13px;height:18px}
 .sub .av{margin:6px 14px 6px 12px}
 </style>
 </head>
@@ -642,7 +642,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         }
       }
 
-      const redBadge = n => n ? '<em class="rc" title="Red card">' + (n > 1 ? n : '') + '</em>' : '';
+      const redBadge = n => n ? '<span class="rcs" title="Red card">' + '<em class="rc"></em>'.repeat(n) + '</span>' : '';
 
       function initials(name) {
         return String(name || 'FC').replace(/[^A-Za-z ]/g, '').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase();
@@ -1630,9 +1630,9 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         const pill = live ? String(m.statusText || 'LIVE') : done ? 'FT' : m.time === 'Off' ? 'PP' : '';
         const center = m.status === 'SCHEDULED' ? '<div class="kickoff-time">' + escapeHtml(m.time) + '</div>' : '<div class="score-line">' + (m.homeScore ?? 0) + ' - ' + (m.awayScore ?? 0) + '</div>';
         return '<div class="match-row" data-mid="' + escapeHtml(m.id) + '"><div>' + (pill ? '<span class="pill' + (live ? ' on' : '') + '">' + escapeHtml(pill) + '</span>' : '') + '</div>' +
-          '<div class="team home"><span class="team-name">' + escapeHtml(m.home) + '</span>' + redBadge(m.homeRed) + renderBadge(m.home, m.homeBadge) + '</div>' +
+          '<div class="team home">' + redBadge(m.homeRed) + '<span class="team-name">' + escapeHtml(m.home) + '</span>' + renderBadge(m.home, m.homeBadge) + '</div>' +
           '<div class="match-center">' + center + '</div>' +
-          '<div class="team away">' + renderBadge(m.away, m.awayBadge) + redBadge(m.awayRed) + '<span class="team-name">' + escapeHtml(m.away) + '</span></div></div>';
+          '<div class="team away">' + renderBadge(m.away, m.awayBadge) + '<span class="team-name">' + escapeHtml(m.away) + '</span>' + redBadge(m.awayRed) + '</div></div>';
       }
 
       function renderMatchesTab(main) {
