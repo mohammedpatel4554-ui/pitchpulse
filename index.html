@@ -69,6 +69,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .cal-day{height:42px;border:2px solid transparent;border-radius:8px;background:none;font:600 18px var(--cond)}
 .cal-day.today{border-color:var(--pitch)}.cal-day.sel{background:var(--pitch);color:#fff}
 #calendarBtn{font:800 17px var(--cond);min-width:40px}
+.mv{display:inline-block;width:11px;margin-left:3px;font-style:normal;font-size:9px;text-align:center}.mv.up{color:#178a45}.mv.dn{color:#d7263d}.mv.eq{color:#9aa59d}
 #preMatch{position:fixed;inset:0;z-index:90;background:var(--paper);overflow-y:auto;display:none}#preMatch.open{display:block}
 .pm-wrap{max-width:680px;margin:0 auto;padding-bottom:40px}.pm-top{background:var(--pitch);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 16px;text-align:center}
 .pm-top button{background:none;border:1px solid #ffffff55;border-radius:8px;padding:6px 10px}.pm-bar1{display:flex;gap:10px;align-items:center;font:800 19px var(--cond)}
@@ -460,6 +461,39 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
       }
       const compIcon = (id, flag) => logos[id] ? '<img class="comp" src="' + escapeHtml(logos[id]) + '" alt="">' : '<span>' + (flag || '⚽') + '</span>';
 
+      function toMatch(ev) {
+        const comp = ev.competitions && ev.competitions[0] || {};
+        const teams = comp.competitors || [];
+        const home = teams.find(t => t.homeAway === 'home') || teams[0] || {};
+        const away = teams.find(t => t.homeAway === 'away') || teams[1] || {};
+        const stateType = ev.status && ev.status.type && ev.status.type.state || 'pre';
+        const notPlayed = stateType === 'post' && ev.status.type.completed === false;
+        const status = stateType === 'in' ? 'LIVE' : (stateType === 'post' && !notPlayed) ? 'FINISHED' : 'SCHEDULED';
+        const dt = ev.date ? new Date(ev.date) : null;
+        const timeStr = dt ? dt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '--:--';
+        const redsFor = t => (comp.details || []).filter(d => d.redCard && d.team && t.team && String(d.team.id) === String(t.team.id)).length;
+        return {
+          homeRed: redsFor(home),
+          awayRed: redsFor(away),
+          id: ev.id,
+          league: ev.ppLeague.name,
+          lid: ev.ppLeague.id,
+          date: ev.date,
+          flag: ev.ppLeague.flag,
+          home: (home.team && (home.team.shortDisplayName || home.team.name)) || 'Home',
+          away: (away.team && (away.team.shortDisplayName || away.team.name)) || 'Away',
+          homeBadge: (home.team && home.team.logo) || '',
+          awayBadge: (away.team && away.team.logo) || '',
+          homeScore: home.score !== undefined && status !== 'SCHEDULED' ? Number(home.score) : null,
+          awayScore: away.score !== undefined && status !== 'SCHEDULED' ? Number(away.score) : null,
+          status,
+          statusText: (ev.status && ev.status.type && ev.status.type.shortDetail) || timeStr,
+          time: notPlayed ? 'Off' : timeStr,
+          venue: (comp.venue && comp.venue.fullName) || '',
+          isSample: false
+        };
+      }
+
       async function fetchFromEspn(iso, onPart) {
         const yyyymmdd = iso.replace(/-/g, '');
         // One request per major league, so each match gets the right league name
@@ -508,38 +542,6 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         const list = events.map(toMatch);
         list.incomplete = results.length < MAJOR_LEAGUES.length || results.some(r => r.status === 'rejected');
         return list;
-        function toMatch(ev) {
-          const comp = ev.competitions && ev.competitions[0] || {};
-          const teams = comp.competitors || [];
-          const home = teams.find(t => t.homeAway === 'home') || teams[0] || {};
-          const away = teams.find(t => t.homeAway === 'away') || teams[1] || {};
-          const stateType = ev.status && ev.status.type && ev.status.type.state || 'pre';
-          const notPlayed = stateType === 'post' && ev.status.type.completed === false;
-          const status = stateType === 'in' ? 'LIVE' : (stateType === 'post' && !notPlayed) ? 'FINISHED' : 'SCHEDULED';
-          const dt = ev.date ? new Date(ev.date) : null;
-          const timeStr = dt ? dt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '--:--';
-          const redsFor = t => (comp.details || []).filter(d => d.redCard && d.team && t.team && String(d.team.id) === String(t.team.id)).length;
-          return {
-            homeRed: redsFor(home),
-            awayRed: redsFor(away),
-            id: ev.id,
-            league: ev.ppLeague.name,
-            lid: ev.ppLeague.id,
-            date: ev.date,
-            flag: ev.ppLeague.flag,
-            home: (home.team && (home.team.shortDisplayName || home.team.name)) || 'Home',
-            away: (away.team && (away.team.shortDisplayName || away.team.name)) || 'Away',
-            homeBadge: (home.team && home.team.logo) || '',
-            awayBadge: (away.team && away.team.logo) || '',
-            homeScore: home.score !== undefined && status !== 'SCHEDULED' ? Number(home.score) : null,
-            awayScore: away.score !== undefined && status !== 'SCHEDULED' ? Number(away.score) : null,
-            status,
-            statusText: (ev.status && ev.status.type && ev.status.type.shortDetail) || timeStr,
-            time: notPlayed ? 'Off' : timeStr,
-            venue: (comp.venue && comp.venue.fullName) || '',
-            isSample: false
-          };
-        }
       }
 
       async function fetchFromFootballData(iso) {
@@ -662,6 +664,66 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         }
       }
 
+
+      // Keep scores moving without a refresh. Only leagues with a game on, or due to start, are asked.
+      let refreshing = false;
+      async function refreshScores() {
+        const iso = state.selectedDate, day = state.dateCache[iso];
+        if (refreshing || document.hidden || state.provider !== 'espn' || !day || day.isSample || day.partial || state.loadingDate === iso) return;
+        const due = m => m.status === 'LIVE' || (m.status === 'SCHEDULED' && m.time !== 'Off' && Date.now() - new Date(m.date) > 0 && Date.now() - new Date(m.date) < 4 * 3600000);
+        const lids = Array.from(new Set(day.matches.filter(due).map(m => m.lid)));
+        if (!lids.length) return;
+        refreshing = true;
+        const yyyymmdd = iso.replace(/-/g, ''), got = Object.create(null);
+        try {
+          if (WORKER_URL && !state.noWorkerScores) {
+            try {
+              const res = await fetch(WORKER_URL + '/scores?date=' + yyyymmdd + '&leagues=' + lids.join(','), { signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined });
+              if (res.ok) Object.assign(got, (await res.json()).data);
+            } catch (e) { /* ask ESPN directly */ }
+          }
+          for (const lid of lids.filter(l => !got[l])) {
+            try { got[lid] = await fetchJsonWithFallback(ESPN + lid + '/scoreboard?dates=' + yyyymmdd); } catch (e) { /* try again next time */ }
+          }
+          const fresh = new Map();
+          lids.forEach(lid => {
+            const league = MAJOR_LEAGUES.find(l => l.id === lid);
+            ((got[lid] && got[lid].events) || []).forEach(ev => { const m = toMatch(Object.assign(ev, { ppLeague: league })); fresh.set(String(m.id), m); });
+          });
+          const now = state.dateCache[iso];
+          const matches = now.matches.map(m => fresh.get(String(m.id)) || m);
+          if (JSON.stringify(matches) === JSON.stringify(now.matches)) return;
+          now.matches = matches;
+          now.fetchedAt = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+          saveDay(iso, { matches, fetchedAt: now.fetchedAt, complete: false });
+          if (!pm && state.selectedDate === iso && state.activeTab === 'matches') render();
+        } finally {
+          refreshing = false;
+        }
+      }
+
+      // Once kick-off time passes, an open preview turns into the live page by itself
+      let checking = false;
+      async function checkKickoff() {
+        const me = pm;
+        if (checking || document.hidden || !me || me.live || Date.now() < new Date(me.m.date)) return;
+        checking = true;
+        try {
+          const d = await fetchJsonWithFallback(ESPN + me.m.lid + '/summary?event=' + me.m.id);
+          const c = d && d.header && d.header.competitions[0], type = c && c.status && c.status.type;
+          if (pm !== me || !type || !(type.state === 'in' || (type.state === 'post' && type.completed !== false))) return;
+          const score = side => Number((c.competitors.find(t => t.homeAway === side) || {}).score) || 0;
+          const tab = me.tab === 'Table' ? 'Standings' : me.tab;
+          openLive(Object.assign({}, me.m, { status: type.state === 'in' ? 'LIVE' : 'FINISHED', statusText: type.shortDetail || '', homeScore: score('home'), awayScore: score('away') }));
+          if (tab !== 'Preview') pm.tab = tab;
+          setUrl(matchHash());
+          drawPre();
+        } catch (e) { /* try again next time */ } finally {
+          checking = false;
+        }
+      }
+
+      function keepFresh() { checkKickoff(); refreshScores(); }
 
       function loadSamplePreview() {
         state.dateCache[state.selectedDate] = {
@@ -1018,7 +1080,9 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         try {
           const res = await fetch(WORKER_URL ? WORKER_URL + '/guardian?q=' + encodeURIComponent(q) : 'https://content.guardianapis.com/search?section=football&order-by=newest&page-size=5&q=' + encodeURIComponent(q) + '&api-key=' + encodeURIComponent(key));
           if (!res.ok) throw new Error(res.status);
-          me.guardian = (await res.json()).response.results;
+          const found = (await res.json()).response.results;
+          // anything but a list counts as a failure, or it would be asked for again and again
+          me.guardian = Array.isArray(found) ? found : false;
         } catch (_) { me.guardian = false; }
         if (pm === me) drawPre();
       }
@@ -1146,7 +1210,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
           if (c && c.status && c.status.type.state === 'post') clearInterval(pmTimer);
         };
         drawPre();
-        pmTimer = setInterval(refresh, 30000);
+        pmTimer = setInterval(refresh, 15000);
         refresh();
       }
 
@@ -1411,8 +1475,9 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 
       function shareResult() {
         const text = pm.m.home + ' ' + pm.m.homeScore + ' - ' + pm.m.awayScore + ' ' + pm.m.away + ' (FT)';
-        if (navigator.share) navigator.share({ text }).catch(() => {});
-        else if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+        const url = location.href.replace(/\/[a-z0-9]+$/i, '');
+        if (navigator.share) navigator.share({ text, url }).catch(() => {});
+        else if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + url).then(() => showToast('Link copied')).catch(() => {});
       }
 
       function drawLive() {
@@ -1440,9 +1505,9 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
           (pm.error ? NA('Couldn’t update. Trying again shortly.') : '') + (pm.data ? tabs[pm.tab]() : NA('Loading live match…')) + '</div>';
         box.scrollTop = top;
         const on = (sel, fn) => box.querySelectorAll(sel).forEach(el => { el.onclick = () => fn(el); });
-        on('#pmBack', () => { box.classList.remove('open'); clearInterval(pmTimer); pm = null; });
+        on('#pmBack', closeMatch);
         on('[data-fav]', el => { toggleFavorite(teamName(Number(el.dataset.fav))); drawPre(); });
-        on('[data-tab2]', el => { pm.tab = el.dataset.tab2; drawPre(); });
+        on('[data-tab2]', el => pickTab(el.dataset.tab2));
         on('[data-side]', el => { pm.side = Number(el.dataset.side); drawPre(); });
         on('#pmShare', shareResult);
         on('[data-key]', el => { pm.key = el.dataset.key === '1'; drawPre(); });
@@ -1687,17 +1752,117 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
           (pm.data ? (pm.error ? NA('Couldn’t load match details. Go back and try again.') : tabs[pm.tab]()) : NA('Loading match details…')) + '</div>';
         box.scrollTop = top;
         const on = (sel, fn) => box.querySelectorAll(sel).forEach(el => { el.onclick = () => fn(el); });
-        on('#pmBack', () => { box.classList.remove('open'); clearInterval(pmTimer); pm = null; });
+        on('#pmBack', closeMatch);
         on('#pmRemind', remind);
         on('[data-fav]', el => { toggleFavorite(teamName(Number(el.dataset.fav))); drawPre(); });
-        on('[data-tab2]', el => { pm.tab = el.dataset.tab2; drawPre(); });
+        on('[data-tab2]', el => pickTab(el.dataset.tab2));
         on('[data-side]', el => { pm.side = Number(el.dataset.side); drawPre(); });
         tick();
       }
 
-      function openMatchCenter(match) {
-        if (match.lid && (match.status === 'LIVE' || match.status === 'FINISHED')) { openLive(match); return; }
-        if (match.lid && match.status === 'SCHEDULED' && match.time !== 'Off') { openPreMatch(match); return; }
+      // Every match and screen has its own link, kept after the # so it works on GitHub Pages
+      const PAGES = ['news', 'leagues', 'following'];
+      const matchHash = () => '#match=' + pm.m.lid + '/' + pm.m.id + '/' + pm.tab.toLowerCase();
+      const setUrl = (hash, push) => history[push ? 'pushState' : 'replaceState'](push ? { pp: 1 } : history.state, '', location.pathname + location.search + hash);
+      const screenHash = () => PAGES.includes(state.activeTab) ? '#' + state.activeTab : state.selectedDate === toIsoDate(new Date()) ? '' : '#date=' + state.selectedDate;
+
+      function syncScreenUrl() {
+        if (pm || location.hash.startsWith('#match=')) return;
+        const hash = screenHash();
+        if (hash === location.hash) return;
+        // a new tab is a new step for the back button; flicking through dates is not
+        setUrl(hash, PAGES.includes(state.activeTab) || PAGES.includes(location.hash.slice(1)));
+      }
+
+      function hideMatch() {
+        document.getElementById('preMatch').classList.remove('open');
+        clearInterval(pmTimer);
+        pm = null;
+      }
+
+      function closeMatch() {
+        // opened from inside the app: step back. Opened from a shared link: go to the fixtures
+        if (history.state && history.state.pp) { history.back(); return; }
+        hideMatch();
+        setUrl(screenHash());
+        showFixtures();
+      }
+
+      function pickTab(name) {
+        pm.tab = name;
+        setUrl(matchHash());
+        drawPre();
+      }
+
+      async function findMatch(league, id) {
+        const same = x => String(x.id) === id && x.lid === league.id;
+        const days = Object.values(state.dateCache);
+        try { Object.keys(localStorage).filter(k => k.startsWith('pp_fx_')).forEach(k => days.push(JSON.parse(localStorage.getItem(k)))); } catch (e) { /* nothing saved */ }
+        for (const d of days) { const m = d && d.matches && d.matches.find(same); if (m && m.status === 'FINISHED') return m; }
+        const summary = await fetchJsonWithFallback(ESPN + league.id + '/summary?event=' + id);
+        const head = summary.header.competitions[0];
+        // the scoreboard gives the same details as the fixtures list; ESPN may file a late game under the day before
+        for (const back of [0, 1]) {
+          const d = new Date(new Date(head.date) - back * 864e5).toISOString().slice(0, 10).replace(/-/g, '');
+          const data = await fetchJsonWithFallback(ESPN + league.id + '/scoreboard?dates=' + d);
+          keepLogo(league.id, data);
+          const ev = (data.events || []).find(e => String(e.id) === id);
+          if (ev) return toMatch(Object.assign(ev, { ppLeague: league }));
+        }
+        throw new Error('Match not found');
+      }
+
+      function showFixtures() {
+        if (state.loadingDate === state.selectedDate) render(); else loadDate(state.selectedDate, false);
+      }
+
+      let opening = '';
+      async function route() {
+        const found = location.hash.match(/^#match=([a-z0-9._]+)\/(\d+)(?:\/(\w+))?$/i);
+        if (!found) {
+          opening = '';
+          if (pm) hideMatch();
+          const page = location.hash.slice(1), date = (location.hash.match(/^#date=(\d{4}-\d{2}-\d{2})$/) || [])[1];
+          state.activeTab = PAGES.includes(page) ? page : 'matches';
+          document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === state.activeTab));
+          // other pages keep whichever date you were on
+          if (!PAGES.includes(page)) state.selectedDate = date || toIsoDate(new Date());
+          showFixtures();
+          return;
+        }
+        const [, lid, id, tab] = found;
+        // have the fixtures ready for when a shared match is closed
+        if (!state.dateCache[state.selectedDate] && state.loadingDate !== state.selectedDate) loadDate(state.selectedDate, false);
+        if (pm && String(pm.m.id) === id) return;
+        const league = MAJOR_LEAGUES.find(l => l.id === lid);
+        if (opening === id) return;
+        opening = id;
+        try {
+          if (!league) throw new Error('Unknown league');
+          const match = await findMatch(league, id);
+          if (opening !== id) return;
+          openMatchCenter(match, tab);
+          if (!pm) setUrl(screenHash());
+        } catch (e) {
+          if (opening !== id) return;
+          showToast('Couldn’t open that match');
+          setUrl(screenHash());
+          render();
+        }
+        opening = '';
+      }
+
+      function openMatchCenter(match, tab) {
+        const live = match.lid && (match.status === 'LIVE' || match.status === 'FINISHED');
+        if (live || (match.lid && match.status === 'SCHEDULED' && match.time !== 'Off')) {
+          if (live) openLive(match); else openPreMatch(match);
+          const names = live ? [match.status === 'FINISHED' ? 'Summary' : 'Timeline', 'Commentary', 'Stats', 'Lineups', 'H2H', 'Standings'] : ['Preview', 'Lineups', 'H2H', 'Table'];
+          const wanted = tab && names.find(n => n.toLowerCase() === tab.toLowerCase());
+          if (wanted) { pm.tab = wanted; drawPre(); }
+          // a link that was opened directly is already in the address bar
+          if (location.hash.startsWith('#match=')) setUrl(matchHash()); else setUrl(matchHash(), true);
+          return;
+        }
         document.getElementById('matchModalLeague').textContent = match.league;
         const scoreDisplay = match.status === 'SCHEDULED'
           ? '<div style="font-size:28px;font-weight:900;">' + match.time + '</div><div style="font-size:12px;color:#5C6B62;">Scheduled</div>'
@@ -1829,6 +1994,9 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 
       // ESPN's table lags behind, so live and just-finished scores are added on top
       const standings = Object.create(null);
+      // drop saved results from before knock-out games were told apart
+      try { Object.keys(localStorage).filter(k => k.startsWith('pp_month_')).forEach(k => localStorage.removeItem(k)); } catch (e) { /* storage off */ }
+
       function loadStandings(lid, done) {
         const old = standings[lid];
         if (old && (old.busy || Date.now() - old.at < 30000)) return;
@@ -1842,11 +2010,11 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         }
         // a month that ended over three days ago won't change, so it is only fetched once
         const month = m => {
-          const key = 'pp_month_' + lid + '_' + m, end = m.slice(9);
+          const key = 'pp_month2_' + lid + '_' + m, end = m.slice(9);
           const done = Date.now() - new Date(end.slice(0, 4) + '-' + end.slice(4, 6) + '-' + end.slice(6) + 'T23:59') > 3 * 864e5;
           try { const kept = done && JSON.parse(localStorage.getItem(key)); if (kept) return Promise.resolve(kept); } catch (e) { /* fetch it */ }
           return fetchJsonWithFallback(base + 'site/v2/sports/soccer/' + lid + '/scoreboard?limit=500&dates=' + m).then(d => {
-            const small = { events: (d.events || []).map(e => ({ id: e.id, date: e.date, status: e.status && { type: { state: e.status.type.state, completed: e.status.type.completed } }, competitions: [{ competitors: ((e.competitions && e.competitions[0] && e.competitions[0].competitors) || []).map(c => ({ homeAway: c.homeAway, score: c.score, team: { id: c.team && c.team.id } })) }] })) };
+            const small = { events: (d.events || []).map(e => ({ id: e.id, date: e.date, season: { slug: e.season && e.season.slug }, status: e.status && { type: { state: e.status.type.state, completed: e.status.type.completed } }, competitions: [{ competitors: ((e.competitions && e.competitions[0] && e.competitions[0].competitors) || []).map(c => ({ homeAway: c.homeAway, score: c.score, team: { id: c.team && c.team.id } })) }] })) };
             if (done) try { localStorage.setItem(key, JSON.stringify(small)); } catch (e) { /* storage full */ }
             return small;
           });
@@ -1855,8 +2023,24 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         Promise.all([fetchJsonWithFallback(base + 'v2/sports/soccer/' + lid + '/standings'), results]).then(([d, list]) => {
           const byId = new Map();
           list.forEach(r => ((r.status === 'fulfilled' && r.value.events) || []).forEach(e => byId.set(e.id, e)));
-          standings[lid] = { at: Date.now(), groups: (d.children || []).filter(g => g.standings && g.standings.entries.length), events: Array.from(byId.values()), partial: list.some(r => r.status === 'rejected') };
+          standings[lid] = { lid, at: Date.now(), groups: (d.children || []).filter(g => g.standings && g.standings.entries.length), events: Array.from(byId.values()), partial: list.some(r => r.status === 'rejected') };
         }).catch(() => { standings[lid] = old && old.groups ? Object.assign(old, { at: Date.now(), busy: false, partial: true }) : { at: 0, error: true }; }).then(done);
+      }
+
+      function leagueGames(t) {
+        const named = t.events.filter(ev => !/knockout|round-of|quarter-?final|semi-?final|(^|-)finals?$|play-?off/i.test((ev.season && ev.season.slug) || ''));
+        // second check: a team can't play more league games than the season has
+        const size = PLACES[t.lid] && PLACES[t.lid][0];
+        const full = { 'uefa.champions': 8, 'uefa.europa': 8, 'uefa.europa.conf': 6 }[t.lid] || (size ? 2 * (size - 1) : Infinity);
+        const played = Object.create(null);
+        return named.slice().sort((a, b) => String(a.date).localeCompare(String(b.date))).filter(ev => {
+          const ids = ((ev.competitions && ev.competitions[0] && ev.competitions[0].competitors) || []).map(c => c.team && c.team.id);
+          const state = ev.status && ev.status.type;
+          if (!state || !(state.state === 'in' || (state.state === 'post' && state.completed !== false))) return true;
+          if (ids.some(id => (played[id] || 0) >= full)) return false;
+          ids.forEach(id => { played[id] = (played[id] || 0) + 1; });
+          return true;
+        });
       }
 
       function liveTable(t) {
@@ -1865,7 +2049,8 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
           const v = n => { const s = e.stats.find(x => x.name === n); return s ? Number(s.value ?? s.displayValue) || 0 : 0; };
           rows[e.team.id] = { e, P: v('gamesPlayed'), W: v('wins'), D: v('ties'), L: v('losses'), GD: v('pointDifferential'), GF: v('pointsFor'), Pts: v('points'), rank: v('rank') };
         }));
-        const games = t.events.map(ev => {
+        // only league games count: knock-out ties and play-offs never go into a table
+        const games = leagueGames(t).map(ev => {
           const c = ev.competitions && ev.competitions[0];
           const h = c && c.competitors.find(x => x.homeAway === 'home'), a = c && c.competitors.find(x => x.homeAway === 'away');
           return h && a && ev.status ? { h, a, date: ev.date, state: ev.status.type.state, over: ev.status.type.state === 'post' && ev.status.type.completed !== false } : null;
@@ -1888,7 +2073,45 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
           const f = Number(me.score) || 0, x = Number(them.score) || 0;
           playing[me.team.id] = f > x ? '#178a45' : f < x ? '#d7263d' : '#9aa59d';
         }));
-        return { rows, live, playing, changed: add.length > 0 };
+        return { rows, live, playing, changed: add.length > 0, ...movement(t, rows, finished, add, live) };
+      }
+
+      // Places gained or lost: since kick-off while games are on, otherwise since the last round
+      function movement(t, rows, finished, add, live) {
+        let since = add.filter(g => live.includes(g)), label = 'since kick-off';
+        if (!live.length) {
+          // the last round: newest results first, until a team would appear twice
+          const seen = new Set(), round = [];
+          const results = Array.from(new Set([].concat(...Object.values(finished)))).sort((x, y) => String(y.date).localeCompare(String(x.date)));
+          for (const g of results) {
+            const ids = [g.h.team.id, g.a.team.id];
+            if (ids.some(id => seen.has(id))) break;
+            ids.forEach(id => seen.add(id));
+            round.push(g);
+          }
+          // no arrows after one game, with results missing, or once knock-out ties have started
+          const usable = !t.partial && Object.values(rows).some(r => r.P > 1) &&
+            round.every(g => [g.h, g.a].every(s => rows[s.team.id] && finished[s.team.id].length <= rows[s.team.id].P));
+          since = usable ? round : [];
+          label = 'since the last round';
+        }
+        const move = Object.create(null);
+        if (!since.length) return { move, label: '' };
+        const before = Object.create(null);
+        Object.keys(rows).forEach(id => { before[id] = Object.assign({}, rows[id]); });
+        since.forEach(g => [[g.h, g.a], [g.a, g.h]].forEach(([me, them]) => {
+          const r = before[me.team.id], f = Number(me.score) || 0, x = Number(them.score) || 0;
+          r.GF -= f; r.GD -= f - x;
+          if (f > x) r.Pts -= 3; else if (f === x) r.Pts--;
+        }));
+        t.groups.forEach(g => {
+          const ids = g.standings.entries.map(e => e.team.id);
+          // both orders use the same tie-break, so level teams don't show false moves
+          const order = set => ids.slice().sort((a, b) => set[b].Pts - set[a].Pts || set[b].GD - set[a].GD || set[b].GF - set[a].GF || rows[a].rank - rows[b].rank);
+          const was = order(before), now = order(rows);
+          ids.forEach(id => { move[id] = was.indexOf(id) - now.indexOf(id); });
+        });
+        return { move, label };
       }
 
       // League places by position. ESPN only marks some of them, so the main leagues are listed here.
@@ -1915,6 +2138,12 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         return key ? ZONE[key] : hex ? [d, '#' + hex[1]] : null;
       }
 
+      function arrow(n) {
+        if (n === undefined) return '';
+        const [kind, sign, word] = n > 0 ? ['up', '▲', 'Up ' + n] : n < 0 ? ['dn', '▼', 'Down ' + -n] : ['eq', '–', 'No change'];
+        return '<i class="mv ' + kind + '" title="' + word + '">' + sign + '</i>';
+      }
+
       function standingsHtml(lid, mine) {
         const t = standings[lid];
         const msg = x => '<div class="st-msg">' + x + '</div>';
@@ -1931,12 +2160,12 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
             const zone = zoneAt(lid, list.length, i + 1, notes[i]), colour = zone ? zone[1] : '';
             if (zone) zones.set(zone[0], colour);
             const dot = L.playing[r.e.team.id];
-            return '<tr class="' + ((mine || []).includes(String(r.e.team.id)) ? 'lv-mine' : '') + '"><td style="border-left:6px solid ' + (colour || 'transparent') + '">' + (i + 1) + '</td><td>' + escapeHtml(r.e.team.shortDisplayName || r.e.team.displayName) + (dot ? '<i class="dot" style="background:' + dot + '"></i>' : '') + '</td><td>' + r.P + '</td><td>' + r.W + '</td><td>' + r.D + '</td><td>' + r.L + '</td><td>' + (r.GD > 0 ? '+' : '') + r.GD + '</td><td><b>' + r.Pts + '</b></td></tr>';
+            return '<tr class="' + ((mine || []).includes(String(r.e.team.id)) ? 'lv-mine' : '') + '"><td style="border-left:6px solid ' + (colour || 'transparent') + '">' + (i + 1) + arrow(L.move[r.e.team.id]) + '</td><td>' + escapeHtml(r.e.team.shortDisplayName || r.e.team.displayName) + (dot ? '<i class="dot" style="background:' + dot + '"></i>' : '') + '</td><td>' + r.P + '</td><td>' + r.W + '</td><td>' + r.D + '</td><td>' + r.L + '</td><td>' + (r.GD > 0 ? '+' : '') + r.GD + '</td><td><b>' + r.Pts + '</b></td></tr>';
           }).join('');
           return (t.groups.length > 1 ? msg(escapeHtml(group.name)) : '') + '<div class="table-wrap"><table class="st"><tr><th>#</th><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr>' + body + '</table></div>';
         }).join('');
         const stamp = new Date(t.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-        return '<div class="st-msg">' + (t.partial ? '' : 'Updated ' + stamp) + '</div>' + tables + '<div class="st-key">' + Array.from(zones, ([name, c]) => '<span><i style="background:' + c + '"></i>' + escapeHtml(name) + '</span>').join('') + '</div>' +
+        return '<div class="st-msg">' + (t.partial ? '' : 'Updated ' + stamp) + '</div>' + tables + (L.label ? '<div class="st-msg">▲▼ Places moved ' + L.label + '</div>' : '') + '<div class="st-key">' + Array.from(zones, ([name, c]) => '<span><i style="background:' + c + '"></i>' + escapeHtml(name) + '</span>').join('') + '</div>' +
           (zones.has(ZONE.el[0]) && PLACES[lid] ? '<div class="st-msg">European places can move depending on cup winners and bonus places.</div>' : '');
       }
 
@@ -1991,6 +2220,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         else if (state.activeTab === 'news') renderNewsTab(main);
         else if (state.activeTab === 'leagues') renderLeaguesTab(main);
         else renderFollowingTab(main);
+        syncScreenUrl();
       }
 
       function pickDate(iso) {
@@ -2106,8 +2336,13 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
           };
         });
 
-        render();
-        loadDate(state.selectedDate, false);
+        setInterval(keepFresh, 15000);
+        // coming back to the tab or unlocking the phone catches up straight away
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) keepFresh(); });
+        window.addEventListener('popstate', route);
+        window.addEventListener('hashchange', route);
+        if (!location.hash) render();
+        route();
       });
     })();
   </script>
