@@ -934,7 +934,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 
       // Direct requests only, so the key is never sent through a proxy
       async function afRaw(path) {
-        const res = WORKER_URL ? await fetch(WORKER_URL + '/af/' + path) : await fetch('https://v3.football.api-sports.io/' + path, { headers: { 'x-apisports-key': safeGet('pp_apif', '') } });
+        const res = WORKER_URL && !safeGet('pp_apif', '') ? await fetch(WORKER_URL + '/af/' + path) : await fetch('https://v3.football.api-sports.io/' + path, { headers: { 'x-apisports-key': safeGet('pp_apif', '') } });
         const data = await res.json();
         const errors = Object.values(data.errors || {});
         if (!res.ok || errors.length) throw new Error(errors.join(' ') || 'HTTP ' + res.status);
