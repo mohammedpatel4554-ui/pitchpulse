@@ -131,7 +131,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .lv-min{border:1px solid var(--chalk);border-radius:6px;padding:2px 7px}.lv-min.goal{background:var(--pitch);color:#fff}.lv-min.away{background:var(--flare);color:#fff}
 .lv-stat{margin-bottom:12px}.lv-stat div{display:flex;justify-content:space-between}.lv-stat p{display:flex;justify-content:space-between;gap:4px;height:8px}.lv-stat i{background:var(--pitch)}.lv-stat i+i{background:var(--flare)}
 .lv-mom{display:flex;gap:3px;margin:6px 0}.lv-mom>div{flex:1;max-width:20px}.lv-mom span{display:flex;height:60px;align-items:flex-end}.lv-mom span+span{align-items:flex-start;border-top:1px solid var(--muted)}.lv-mom i{width:100%;background:var(--pitch)}.lv-mom span+span i{background:var(--flare)}
-.league-meta{white-space:nowrap}.st{font-size:12px}.st th,.st td{padding:8px 4px}.st-msg{padding:12px;text-align:center;color:var(--muted)}
+.st-crest{display:inline-block;width:18px;height:18px;margin-right:6px;vertical-align:-4px}.st-crest img{width:100%;height:100%;object-fit:contain}.sr-h{font-size:11px;font-weight:700;color:#fff;margin:4px 2px 0;text-transform:uppercase}.sr-logo{width:36px;height:36px;object-fit:contain;flex:none}#srTop,#srFix{display:flex;flex-direction:column;gap:6px}#searchResults .banner.pr-hit{flex-direction:row;justify-content:flex-start;align-items:center;gap:12px;text-align:left;padding:8px 12px;flex:none}.league-meta{white-space:nowrap}.st{font-size:12px}.st th,.st td{padding:8px 4px}.st-msg{padding:12px;text-align:center;color:var(--muted)}
 .st-key{display:flex;flex-direction:column;gap:6px;padding:12px;font-size:12px}.st-key i{display:inline-block;width:10px;height:10px;margin-right:6px}
 .inj-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.inj-cols>div{min-width:0}.inj-cols>div+div{text-align:right}.inj-cols h4{font:800 18px var(--cond);border-bottom:3px solid var(--pitch);padding-bottom:4px}
 .inj{padding:8px 0;border-bottom:1px solid var(--chalk);overflow-wrap:anywhere}.inj b,.inj small,.inj em{display:block}.inj small{color:var(--muted)}.inj em{font:700 11px Barlow,sans-serif;color:var(--flare)}
@@ -195,7 +195,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
   <header class="top-header">
     <div class="header-row">
       <div class="brand-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M12 5v14"/><circle cx="12" cy="12" r="3"/></svg><span class="brand">PITCHPULSE</span><span id="statusBadge" class="hidden"></span></div>
-      <div id="searchBox"><input id="searchInput" type="search" placeholder="Search club or league" aria-label="Search" /><button id="searchFab" type="button" aria-label="Open search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button></div>
+      <div id="searchBox"><input id="searchInput" type="search" placeholder="Search team or player" aria-label="Search" /><button id="searchFab" type="button" aria-label="Open search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button></div>
       <button id="settingsBtn" class="circle-btn" type="button" title="Settings">☰</button>
     </div>
     <div id="searchResults" class="hidden"></div>
@@ -2255,11 +2255,13 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         }).join('');
       }
 
+      const crest = url => '<i class="st-crest">' + (/^https:/.test(url || '') ? '<img src="' + escapeHtml(url) + '" alt="" onerror="this.remove()">' : '') + '</i>';
+
       function teamTable(t) {
         if (t.table === undefined) return NA('Loading table…');
         if (!t.table || !t.table.length) return NA('No league table for this team.');
         return t.table.map(group => prBlock(escapeHtml((group[0] && group[0].group) || (t.league && t.league.name) || 'Table'), '', '<div class="table-wrap"><table class="st"><tr><th>#</th><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr>' +
-          group.map(r => '<tr class="' + (r.team.id === t.id ? 'lv-mine' : '') + '" data-team="' + r.team.id + '"><td>' + r.rank + '</td><td>' + escapeHtml(r.team.name) + '</td><td>' + r.all.played + '</td><td>' + r.all.win + '</td><td>' + r.all.draw + '</td><td>' + r.all.lose + '</td><td>' + (r.goalsDiff > 0 ? '+' : '') + r.goalsDiff + '</td><td><b>' + r.points + '</b></td></tr>').join('') + '</table></div>')).join('');
+          group.map(r => '<tr class="' + (r.team.id === t.id ? 'lv-mine' : '') + '" data-team="' + r.team.id + '"><td>' + r.rank + '</td><td>' + crest(r.team.logo) + escapeHtml(r.team.name) + '</td><td>' + r.all.played + '</td><td>' + r.all.win + '</td><td>' + r.all.draw + '</td><td>' + r.all.lose + '</td><td>' + (r.goalsDiff > 0 ? '+' : '') + r.goalsDiff + '</td><td><b>' + r.points + '</b></td></tr>').join('') + '</table></div>')).join('');
       }
 
       function teamTransfers(t) {
@@ -2322,27 +2324,50 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
       // Player names in the search box
       let searchTimer = null;
       const playerHits = Object.create(null);
-      function searchPlayers(q, box) {
+      // best known first: the data has no popularity figure, so this list is the order
+      const BIG_TEAMS = ['real madrid', 'barcelona', 'manchester united', 'liverpool', 'manchester city', 'arsenal', 'chelsea', 'bayern munchen', 'paris saint germain', 'juventus', 'tottenham', 'inter', 'ac milan', 'atletico madrid', 'borussia dortmund', 'napoli', 'as roma', 'newcastle', 'aston villa', 'west ham', 'everton', 'leeds', 'celtic', 'rangers', 'ajax', 'benfica', 'fc porto', 'sporting cp', 'al nassr', 'inter miami', 'england', 'brazil', 'argentina', 'france', 'spain', 'germany', 'portugal', 'netherlands', 'italy', 'scotland'];
+      const BIG_PLAYERS = ['lionel messi', 'cristiano ronaldo', 'kylian mbappe', 'erling haaland', 'jude bellingham', 'lamine yamal', 'mohamed salah', 'harry kane', 'vinicius junior', 'neymar', 'bukayo saka', 'kevin de bruyne', 'robert lewandowski', 'pedri', 'rodrigo hernandez', 'ousmane dembele', 'cole palmer', 'florian wirtz', 'jamal musiala', 'phil foden', 'declan rice', 'martin odegaard', 'bruno fernandes', 'virgil van dijk', 'son heung', 'raphinha', 'federico valverde', 'antoine griezmann', 'luka modric', 'thibaut courtois', 'alexander isak', 'marcus rashford', 'william saliba', 'alisson becker', 'julian alvarez', 'lautaro martinez', 'victor osimhen', 'khvicha kvaratskhelia', 'achraf hakimi', 'trent alexander arnold'];
+      const SHORT_NAMES = { 'man utd': 'manchester united', 'man united': 'manchester united', 'man city': 'manchester city', 'spurs': 'tottenham', 'psg': 'paris saint germain', 'barca': 'barcelona' };
+      const bare = n => plain(n).replace(/[^a-z0-9]+/g, ' ').trim();
+
+      function search(q) {
         clearTimeout(searchTimer);
-        const words = plain(q).replace(/[^a-z ]/g, ' ').split(' ').filter(Boolean);
-        // the data service searches by surname, so ask for the last word and match the rest here
-        const term = words[words.length - 1] || '';
-        if (!hasAf() || term.length < 3) return;
+        const box = document.getElementById('searchResults');
+        const entry = state.dateCache[state.selectedDate];
+        const hits = q ? ((entry && entry.matches) || []).filter(m => (m.home + ' ' + m.away + ' ' + m.league).toLowerCase().includes(q)) : [];
+        const fixtures = hits.length ? '<div class="sr-h">Fixtures</div>' + hits.map(m => '<div class="banner" style="cursor:pointer;" data-sid="' + m.id + '"><div class="banner-title">' + escapeHtml(m.home + ' vs ' + m.away) + '</div><div class="banner-sub">' + escapeHtml(m.league + ' • ' + m.time) + '</div></div>').join('') : '';
+        const words = bare(SHORT_NAMES[bare(q)] || q).split(' ').filter(Boolean);
+        const all = words.join(' ').slice(0, 20).trim(), term = (words[words.length - 1] || '').slice(0, 20);
+        const asking = hasAf() && all.length >= 3;
+        const note = text => '<div class="banner-sub none">' + text + '</div>';
+        box.innerHTML = '<div id="srTop">' + (asking ? note('Searching…') : !q ? note('Search for a team or a player.') : hits.length ? '' : note('Type at least 3 letters.')) + '</div><div id="srFix">' + fixtures + '</div>';
+        if (!asking) return;
         searchTimer = setTimeout(async () => {
-          let found;
-          try { found = await afGet('players/profiles?search=' + term.slice(0, 20)); } catch (e) { return; }
+          const [clubs_, people] = await Promise.allSettled([
+            afGet('teams?search=' + encodeURIComponent(all)),
+            term.length >= 3 ? afGet('players/profiles?search=' + term) : Promise.resolve([])]);
           if (document.getElementById('searchInput').value.trim().toLowerCase() !== q) return;
-          const hits = found.map(x => x.player).map(x => ({ x, text: plain([x.name, x.firstname, x.lastname].join(' ')) }))
+          // women's and youth sides after the first team
+          const side = x => / w$|\bu ?\d\d\b|\bii\b|women|reserve/.test(bare(x.name)) ? 1 : 0;
+          const rank = (list, ok) => { const i = list.findIndex(ok); return i < 0 ? Infinity : i; };
+          const teams = (clubs_.value || []).map(x => x.team).map(t => ({ t, big: side(t) ? Infinity : rank(BIG_TEAMS, n => bare(t.name) === n) }))
+            .sort((a, b) => a.big - b.big || side(a.t) - side(b.t) || Number(bare(b.t.name) === all) - Number(bare(a.t.name) === all) || Number(bare(b.t.name).startsWith(all)) - Number(bare(a.t.name).startsWith(all)));
+          const players = (people.value || []).map(x => x.player).map(x => ({ x, text: bare([x.name, x.firstname, x.lastname].join(' ')) }))
             .filter(h => words.every(w => h.text.includes(w)))
-            .sort((a, b) => Number(plain(b.x.lastname) === term) - Number(plain(a.x.lastname) === term)).slice(0, 8);
-          if (!hits.length) return;
-          const nothing = box.querySelector('.none');
-          if (nothing) nothing.remove();
-          box.insertAdjacentHTML('beforeend', hits.map(({ x }) => {
+            .map(h => Object.assign(h, { big: rank(BIG_PLAYERS, n => n.split(' ').every(w => (' ' + h.text + ' ').includes(' ' + w + ' '))) }))
+            .sort((a, b) => a.big - b.big || Number(bare(b.x.lastname) === term) - Number(bare(a.x.lastname) === term));
+          const teamRow = ({ t }) => '<div class="banner pr-hit" data-club="' + t.id + '">' + (/^https:/.test(t.logo || '') ? '<img class="sr-logo" src="' + escapeHtml(t.logo) + '" alt="">' : '') + '<div><div class="banner-title">' + escapeHtml(t.name) + '</div><div class="banner-sub">' + escapeHtml(t.country || '') + '</div></div></div>';
+          const playerRow = ({ x }) => {
             const name = x.firstname && x.lastname ? x.firstname.split(' ')[0] + ' ' + x.lastname : x.name;
             playerHits[x.id] = { name, photo: x.photo };
             return '<div class="banner pr-hit" data-player="' + x.id + '">' + faceImg({ photo: x.photo || '' }, name) + '<div><div class="banner-title">' + escapeHtml(name) + '</div><div class="banner-sub">' + escapeHtml([x.position, x.nationality, x.age ? 'Age ' + x.age : ''].filter(Boolean).join(' · ')) + '</div></div></div>';
-          }).join(''));
+          };
+          const group = (title, rows) => rows.length ? '<div class="sr-h">' + title + '</div>' + rows.join('') : '';
+          const isBig = h => h.big < Infinity;
+          const html = group('Popular', teams.filter(isBig).slice(0, 4).map(teamRow).concat(players.filter(isBig).slice(0, 4).map(playerRow))) +
+            group('Teams', teams.filter(h => !isBig(h)).slice(0, 5).map(teamRow)) + group('Players', players.filter(h => !isBig(h)).slice(0, 8).map(playerRow));
+          const failed = clubs_.status === 'rejected' || people.status === 'rejected';
+          document.getElementById('srTop').innerHTML = html + (failed ? note('Some results couldn’t load. Try again.') : !html && !fixtures ? note('Nothing found.') : '');
         }, 500);
       }
 
@@ -3167,7 +3192,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
             const zone = zoneAt(lid, list.length, i + 1, notes[i]), colour = zone ? zone[1] : '';
             if (zone) zones.set(zone[0], colour);
             const dot = L.playing[r.e.team.id];
-            return '<tr class="' + ((mine || []).includes(String(r.e.team.id)) ? 'lv-mine' : '') + '"><td style="border-left:6px solid ' + (colour || 'transparent') + '">' + (i + 1) + arrow(L.move[r.e.team.id]) + '</td><td class="tm-link" data-tname="' + escapeHtml(r.e.team.displayName) + '" data-tl="' + lid + '">' + escapeHtml(r.e.team.shortDisplayName || r.e.team.displayName) + (dot ? '<i class="dot" style="background:' + dot + '"></i>' : '') + '</td><td>' + r.P + '</td><td>' + r.W + '</td><td>' + r.D + '</td><td>' + r.L + '</td><td>' + (r.GD > 0 ? '+' : '') + r.GD + '</td><td><b>' + r.Pts + '</b></td></tr>';
+            return '<tr class="' + ((mine || []).includes(String(r.e.team.id)) ? 'lv-mine' : '') + '"><td style="border-left:6px solid ' + (colour || 'transparent') + '">' + (i + 1) + arrow(L.move[r.e.team.id]) + '</td><td class="tm-link" data-tname="' + escapeHtml(r.e.team.displayName) + '" data-tl="' + lid + '">' + crest((r.e.team.logos && r.e.team.logos[0] && r.e.team.logos[0].href) || r.e.team.logo) + escapeHtml(r.e.team.shortDisplayName || r.e.team.displayName) + (dot ? '<i class="dot" style="background:' + dot + '"></i>' : '') + '</td><td>' + r.P + '</td><td>' + r.W + '</td><td>' + r.D + '</td><td>' + r.L + '</td><td>' + (r.GD > 0 ? '+' : '') + r.GD + '</td><td><b>' + r.Pts + '</b></td></tr>';
           }).join('');
           return (t.groups.length > 1 ? msg(escapeHtml(group.name)) : '') + '<div class="table-wrap"><table class="st"><tr><th>#</th><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr>' + body + '</table></div>';
         }).join('');
@@ -3301,9 +3326,11 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         };
         document.getElementById('searchFab').onclick = () => setSearch(!box.classList.contains('open'));
         document.getElementById('searchResults').addEventListener('click', e => {
-          const match = e.target.closest('[data-sid]'), player = e.target.closest('[data-player]');
-          if (!match && !player) return;
+          const match = e.target.closest('[data-sid]'), player = e.target.closest('[data-player]'), team = e.target.closest('[data-club]');
+          if (!match && !player && !team) return;
+          const teamHint = team && { name: team.querySelector('.banner-title').textContent, logo: (team.querySelector('img') || {}).src };
           setSearch(false);
+          if (team) { openTeam(team.dataset.club, teamHint); return; }
           if (player) { openProfile(player.dataset.player, playerHits[player.dataset.player]); return; }
           const entry = state.dateCache[state.selectedDate];
           const found = entry && entry.matches.find(m => String(m.id) === match.dataset.sid);
@@ -3311,16 +3338,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         });
         document.getElementById('closeSearchBtn').onclick = () => document.getElementById('searchModal').classList.remove('open');
 
-        document.getElementById('searchInput').oninput = (e) => {
-          const q = e.target.value.trim().toLowerCase();
-          const entry = state.dateCache[state.selectedDate];
-          const matches = (entry && entry.matches) || [];
-          const hits = q ? matches.filter(m => (m.home + ' ' + m.away + ' ' + m.league).toLowerCase().includes(q)) : [];
-          document.getElementById('searchResults').innerHTML = hits.length
-            ? hits.map(m => '<div class="banner" style="cursor:pointer;" data-sid="' + m.id + '"><div class="banner-title">' + m.home + ' vs ' + m.away + '</div><div class="banner-sub">' + m.league + ' • ' + m.time + '</div></div>').join('')
-            : '<div class="banner-sub none">' + (q ? 'No matches found for this date.' : 'Search for a match or a player.') + '</div>';
-          searchPlayers(q, document.getElementById('searchResults'));
-        };
+        document.getElementById('searchInput').oninput = e => search(e.target.value.trim().toLowerCase());
 
         document.getElementById('calendarBtn').onclick = openCalendar;
         const step = n => { const d = new Date(state.selectedDate + 'T12:00'); d.setDate(d.getDate() + n); state.selectedDate = toIsoDate(d); loadDate(state.selectedDate, false); };
