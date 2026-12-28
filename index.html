@@ -130,6 +130,11 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .sub{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--chalk)}.sub i{border:1px solid var(--chalk)}.sub span{flex:1;min-width:0}.sub small{display:block;color:var(--muted)}
 .ks b:not(.hi){color:var(--ink)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:5px}.st-live{display:grid;grid-template-columns:1fr 60px 1fr;gap:8px;padding:6px 12px;font-weight:700;border-bottom:1px solid var(--chalk)}.st-live span:first-child{text-align:right}.st-live b{text-align:center;color:var(--flare)}
 .mo{position:relative;height:130px;margin-bottom:8px}.mo svg{width:100%;height:100%}.mo-mark{position:absolute;transform:translateX(-50%);font-size:11px;font-weight:700;line-height:1}
+.av{position:relative;flex:none;margin:0 6px}.bd{position:absolute;z-index:2;font:700 10px/14px Barlow,sans-serif;font-style:normal;white-space:nowrap;border-radius:7px}
+.bd.cards{top:-3px;left:-6px;display:flex;gap:1px}.cd{width:8px;height:11px;border-radius:1px;border:1px solid #fff}.cd.y{background:#ffd21f}.cd.r{background:#e0112b}
+.bd.off{top:-5px;right:-14px;background:#fff;color:#d7263d;padding:0 3px}.bd.potm{bottom:-2px;left:-8px;width:15px;height:15px;text-align:center;line-height:15px;background:#1769e0;color:#fff}
+.bd.miss{top:13px;left:-14px;background:#d7263d;color:#fff;padding:0 3px}.bd.save{top:13px;left:-14px;background:#fff;padding:0 2px}.bd .og{color:#d7263d}.bd.goal{bottom:5px;right:-10px;background:#fff;color:#10231A;padding:0 2px}.bd.assist{top:13px;right:-14px;background:#fff;color:#10231A;padding:0 2px}
+.sub .av{margin:2px 10px 2px 6px}
 </style>
 </head>
 <body>
@@ -1053,7 +1058,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
       }
 
       const who = (e, i) => { const p = (e.participants || [])[i || 0]; return p && p.athlete ? p.athlete.displayName : ''; };
-      const icon = t => /own goal|^goal|penalty - scored/i.test(t) ? '⚽' : /yellow/i.test(t) ? '🟨' : /red/i.test(t) ? '🟥' : /substitution/i.test(t) ? '🔄' : /penalty/i.test(t) ? '❌' : '';
+      const icon = t => /own goal|^goal|penalty - scored/i.test(t) ? '⚽' : /yellow/i.test(t) ? '🟨' : /\bred\b/i.test(t) ? '🟥' : /substitution/i.test(t) ? '🔄' : /penalty.*save/i.test(t) ? '🧤' : /penalty/i.test(t) ? '❌' : '';
       const events = () => (pm.data.keyEvents || []).filter(e => e.type && (icon(e.type.text) || e.scoringPlay));
 
       // Each side's kit colour from ESPN, swapped if too pale to see or too alike
@@ -1100,7 +1105,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         };
         const marks = (pm.data.keyEvents || []).filter(e => e.type && !e.shootout).map(e => {
           const t = e.type.text, min = minuteOf(e.clock);
-          const mark = e.scoringPlay ? '⚽' : /red/i.test(t) ? '🟥' : /substitution/i.test(t) ? '⇄' : '';
+          const mark = e.scoringPlay ? '⚽' : /\bred\b/i.test(t) ? '🟥' : /substitution/i.test(t) ? '⇄' : '';
           const side = isSide(e.team, 0) ? 0 : isSide(e.team, 1) ? 1 : -1;
           if (!mark || side < 0 || isNaN(min)) return '';
           return '<span class="mo-mark" title="' + escapeHtml(min + "' " + t) + '" style="left:' + (Math.min(min, end) / end * 100).toFixed(1) + '%;' + (side ? 'bottom:0' : 'top:0') + (mark === '⇄' ? ';color:' + colours[side] : '') + '">' + mark + '</span>';
@@ -1363,11 +1368,16 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         if (pm === me) drawPre();
       }
 
+      // Full name first, then surname with the same number or initial, then shirt number
       function person(side, name, number) {
         const list = (pm.people && pm.people[side]) || [];
-        const last = n => plain(n).trim().split(' ').pop();
-        const named = list.filter(x => last(x.name) === last(name));
-        return (named.length === 1 ? named[0] : named.find(x => String(x.number) === String(number)) || list.find(x => String(x.number) === String(number))) || {};
+        const words = n => plain(n).replace(/\./g, ' ').trim().split(/\s+/);
+        const want = words(name), same = x => String(x.number) === String(number);
+        const full = list.find(x => words(x.name).join(' ') === want.join(' '));
+        if (full) return full;
+        const named = list.filter(x => words(x.name).pop() === want[want.length - 1]);
+        const initial = named.filter(x => words(x.name)[0][0] === want[0][0]);
+        return named.find(same) || (initial.length === 1 ? initial[0] : null) || list.find(same) || {};
       }
 
       const rate = r => r ? '<em class="rt" style="background:' + (r >= 7 ? '#178a45' : r >= 6.5 ? '#b58900' : '#d2691e') + '">' + r.toFixed(1) + '</em>' : '';
@@ -1388,6 +1398,47 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         return lines.map(l => l.sort((x, y) => across(x) - across(y)));
       }
 
+      // Everything that happened to one player, from the match events
+      // ESPN doesn't always name the keeper, so take whoever was in goal for the other side
+      function keeperFor(taker, minute) {
+        const rosters = [0, 1].map(s => (rosterFrom(pm.data, s) || {}).roster || []);
+        const side = rosters.findIndex(r => r.some(p => plain(p.athlete.displayName) === taker));
+        if (side < 0) return '';
+        const keepers = rosters[1 - side].filter(p => p.position && p.position.abbreviation === 'G');
+        const subs = events().filter(e => /substitution/i.test(e.type.text) && parseInt(e.clock && e.clock.displayValue, 10) <= minute);
+        const came = subs.find(e => keepers.some(k => plain(k.athlete.displayName) === plain(who(e, 1))));
+        const keeper = came ? who(came) : ((keepers[0] || rosters[1 - side].find(p => p.starter && p.position && /^(g|gk)$/i.test(p.position.abbreviation)) || {}).athlete || {}).displayName;
+        return keeper ? plain(keeper) : '';
+      }
+      function marksFor(name) {
+        const m = { yellow: 0, red: 0, goals: 0, og: 0, assists: 0, pens: 0, missed: 0, saved: 0, saves: 0, hurt: false, on: '', off: '' }, n = plain(name);
+        events().filter(e => !e.shootout).forEach(e => {
+          const t = e.type.text, first = plain(who(e)) === n, second = plain(who(e, 1)) === n;
+          const min = (e.clock && e.clock.displayValue) || '';
+          if (/substitution/i.test(t)) { if (first) m.on = min; if (second) { m.off = min; m.hurt = /injur/i.test((e.text || '') + ' ' + (e.shortText || '') + ' ' + t); } return; }
+          if (e.scoringPlay) { if (first) { if (/own/i.test(t)) m.og++; else { m.goals++; if (/penalty/i.test(t)) m.pens++; } } if (second && !/own/i.test(t)) m.assists++; return; }
+          if (/penalty/i.test(t) && /miss|save|post|bar/i.test(t)) {
+            const saved = /save/i.test(t);
+            if (first) { if (saved) m.saved++; else m.missed++; }
+            if (saved && keeperFor(plain(who(e)), parseInt(min, 10)) === n) m.saves++;
+            return;
+          }
+          if (first && /\bred\b/i.test(t)) m.red = 1; else if (first && /yellow/i.test(t)) m.yellow = 1;
+        });
+        return m;
+      }
+      const times = (icon, n) => n ? icon + (n > 1 ? '×' + n : '') : '';
+      function avatar(info, name, m, best) {
+        return '<div class="av">' + face(info, name) +
+          (m.yellow || m.red ? '<div class="bd cards">' + (m.yellow ? '<div class="cd y" title="Yellow card"></div>' : '') + (m.red ? '<div class="cd r" title="Red card"></div>' : '') + '</div>' : '') +
+          (m.off ? '<div class="bd off" title="' + (m.hurt ? 'Injured off' : 'Subbed off') + '">' + (m.hurt ? '✚' : '↓') + escapeHtml(m.off) + '</div>' : '') +
+          (best ? '<div class="bd potm" title="Player of the match">★</div>' : '') +
+          (m.goals || m.og ? '<div class="bd goal">' + times('⚽', m.goals) + (m.pens ? '<b title="Penalty">P</b>' : '') + (m.og ? '<b class="og" title="Own goal">' + times('⚽', m.og) + 'OG</b>' : '') + '</div>' : '') +
+          (m.missed || m.saved ? '<div class="bd miss" title="Penalty ' + (m.saved ? 'saved' : 'missed') + '">✖P</div>' : '') +
+          (m.saves ? '<div class="bd save" title="Penalty save">' + times('🧤', m.saves) + '</div>' : '') +
+          (m.assists ? '<div class="bd assist" title="Assist">' + times('👟', m.assists) + '</div>' : '') + '</div>';
+      }
+
       function lineupsAll() {
         loadPeople(pm);
         if (!pm.error) loadApiFootball(pm);
@@ -1405,24 +1456,34 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
           const avg = all.length ? all.reduce((n, p) => n + p.rating, 0) / all.length : 0;
           return '<div class="xi-head"><span>' + escapeHtml(teamName(s)) + ' ' + rate(avg) + '</span><span>' + escapeHtml((sides[s].r && sides[s].r.formation) || '') + (sides[s].note ? ' · ' + escapeHtml(sides[s].note) : '') + '</span></div>';
         };
+        const top = Math.max(0, ...[0, 1].flatMap(s => ((pm.people && pm.people[s]) || []).map(p => p.rating || 0)));
+        const best = i => !!top && i.rating === top;
         const half = s => {
           if (!sides[s].r) return NA('No lineup yet for ' + teamName(s));
           const lines = formationLines(sides[s].r).map((line, n) => {
             // the home side faces down the pitch, so its left and right swap
             const row = s ? line : line.slice().reverse();
-            return '<div>' + row.map(p => { const i = person(s, p.athlete.displayName, p.jersey); return '<span>' + face(i, p.athlete.displayName) + rate(i.rating) + '<u><b>' + escapeHtml(p.jersey) + '</b> ' + escapeHtml(p.athlete.shortName || p.athlete.displayName) + '</u></span>'; }).join('') + '</div>';
+            return '<div>' + row.map(p => { const i = person(s, p.athlete.displayName, p.jersey); return '<span>' + avatar(i, p.athlete.displayName, marksFor(p.athlete.displayName), best(i)) + rate(i.rating) + '<u><b>' + escapeHtml(p.jersey) + '</b> ' + escapeHtml(p.athlete.shortName || p.athlete.displayName) + '</u></span>'; }).join('') + '</div>';
           });
           return (s ? lines.reverse() : lines).join('');
         };
-        const pitchCard = card('Lineups', sides.some(x => x.note) ? 'NOT A PREDICTION' : '', header(0) + '<div class="xi">' + half(0) + '<hr>' + half(1) + '</div>' + header(1) + (pm.faceNote ? '<small>Photos unavailable: ' + escapeHtml(pm.faceNote) + '</small>' : ''));
+        const pitchCard = card('Lineups', sides.some(x => x.note) ? 'NOT A PREDICTION' : '', header(0) + '<div class="xi">' + half(0) + '<hr>' + half(1) + '</div>' + header(1) + '<small>⚽P penalty · OG own goal · ✖P penalty missed or saved · 🧤 penalty save · ✚ injured off</small>' + (pm.faceNote ? '<small>Photos unavailable: ' + escapeHtml(pm.faceNote) + '</small>' : ''));
 
         const s = pm.side, r = sides[s].r;
         const toggle = '<div class="pm-toggle">' + [0, 1].map(i => '<button type="button" data-side="' + i + '" class="' + (i === s ? 'on' : '') + '">' + escapeHtml(teamName(i)) + '</button>').join('') + '</div>';
         const bench = r && !sides[s].note ? r.roster.filter(p => !p.starter) : r ? r.roster.filter(p => !p.starter) : [];
-        const subs = bench.map(p => {
+        // used subs first, in the order they came on
+        const list = bench.map(p => ({ p, m: marksFor(p.athlete.displayName) }));
+        const order = x => x.m.on ? parseInt(x.m.on, 10) : 999;
+        list.sort((a, b) => order(a) - order(b));
+        const subs = list.map(({ p, m }) => {
           const name = p.athlete.displayName, i = person(s, name, p.jersey);
-          const came = (pm.data.keyEvents || []).find(e => e.type && /substitution/i.test(e.type.text) && who(e) === name);
-          return '<div class="sub">' + face(i, name) + '<span><b>' + escapeHtml((p.jersey || '') + ' ' + name) + '</b>' + (came ? '<small>⬆ ' + escapeHtml((came.clock && came.clock.displayValue) || '') + (who(came, 1) ? ' for ' + escapeHtml(who(came, 1)) : '') + '</small>' : '') + '</span>' + rate(i.rating) + '</div>';
+          const came = events().find(e => /substitution/i.test(e.type.text) && plain(who(e)) === plain(name));
+          return '<div class="sub">' + avatar(i, name, Object.assign({}, m, { off: '' }), best(i)) + '<span><b>' + escapeHtml((p.jersey || '') + ' ' + name) + '</b>' +
+            (m.on ? '<small>↑ ' + escapeHtml(m.on) + (came && who(came, 1) ? ' for ' + escapeHtml(who(came, 1)) : '') + '</small>' : '') +
+            (m.off ? '<small>' + (m.hurt ? '✚ Injured off ' : '↓ Subbed off ') + escapeHtml(m.off) + '</small>' : '') +
+            [[m.pens, 'Penalty scored'], [m.og, 'Own goal'], [m.missed, 'Penalty missed'], [m.saved, 'Had penalty saved'], [m.saves, 'Saved a penalty']].filter(x => x[0]).map(x => '<small>' + x[1] + '</small>').join('') +
+            (best(i) ? '<small>★ Player of the match</small>' : '') + '</span>' + rate(i.rating) + '</div>';
         }).join('');
         return pitchCard + card('Substitutes', '', toggle + (subs || NA('No substitutes listed.'))) + injuryCard('');
       }
@@ -1456,7 +1517,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         const on = get('shotsOnTarget'), shots = get('totalShots'), poss = get('possessionPct'), corners = get('wonCorners');
         let twist = '';
         if (!draw) {
-          const red = events().some(e => /red/i.test(e.type.text) && isSide(e.team, l));
+          const red = events().some(e => /\bred\b/i.test(e.type.text) && isSide(e.team, l));
           if (red) twist = name(l) + "'s task was made harder by a red card.";
           else if (has(on) && on[l] > on[w]) twist = name(l) + ' actually tested the keeper more (' + on[l] + ' on target to ' + on[w] + '), but ' + name(w) + ' took their chances.';
           else if (has(poss) && poss[l] >= 55) twist = name(l) + ' had more of the ball (' + poss[l] + '%) but could not turn it into a result.';
