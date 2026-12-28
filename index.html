@@ -220,6 +220,18 @@ body.on-news .top-header{display:none}
 .tb{font-size:12px;width:100%}.tb th{font-size:10px;text-transform:uppercase;color:#5c6b62;background:#f7f8f5}.tb th,.tb td{padding:9px 3px;text-align:center;border-bottom:1px solid #eef1ec;white-space:nowrap}.tb th:first-child,.tb td:first-child{padding-left:9px;text-align:left}.tb th:last-child,.tb td:last-child{padding-right:8px}
 .tb th.tb-club,.tb td.tb-club{text-align:left;width:100%;max-width:0}.tb td.tb-club div{display:flex;align-items:center;font-weight:600}.tb td.tb-club span{overflow:hidden;text-overflow:ellipsis}.tb em{font-style:normal;color:#0b5d3b;margin-left:4px}.tb tr.tb-mine{background:#eef7f1}
 .tb .tb-form .tm-res{width:17px;height:17px;border-radius:4px;font-size:9px;margin-right:2px}.tb-msg{padding:10px;text-align:center;font-size:11px;color:#5c6b62}
+
+.mc button{cursor:pointer;color:var(--ink)}
+.mc-head,.mc-card,.mc-pick,.mc-up{background:#fff;border:1px solid #dde3da;border-radius:14px}
+.mc-head{display:flex;align-items:center;gap:8px;padding:12px}.mc-head b{font:800 19px var(--cond);white-space:nowrap}.mc-head small{white-space:nowrap;background:#eef1ec;border-radius:999px;padding:3px 8px;font-size:11px}.mc .mc-head button{white-space:nowrap;margin-left:auto;background:#0b5d3b;color:#fff;border:0;border-radius:8px;padding:8px 12px;font-weight:700;font-size:12px}
+.mc-h{display:flex;justify-content:space-between;margin:14px 2px 8px}.mc-h b{font:800 13px var(--cond);letter-spacing:.5px;color:#5c6b62}.mc-h small{font-size:11px;color:#5c6b62}
+.mc-next{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.mc-up{flex:none;min-width:190px;padding:8px 10px}.mc-up.live{border-color:#f0a5b0;background:#fff6f7}.mc-up>div{display:flex;align-items:center;gap:6px}.mc-up>div:first-child{justify-content:space-between;margin-bottom:6px}.mc-up small{font-size:10px;font-weight:700;color:#5c6b62}.mc-up b{font-size:11px}.mc-up.live b{color:#c0102b}.mc-up span{font-size:12px;font-weight:700;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mc-up strong{font:800 15px var(--cond);margin:0 auto;padding:0 4px}.mc-up .mc-crest{width:20px;height:20px;font-size:7px}
+.mc-card{padding:12px;margin-top:10px}.mc-top{display:flex;align-items:center;gap:10px}.mc-top>div{flex:1;min-width:0}.mc-top>div b{display:block;font:800 18px var(--cond)}.mc-top small{font-size:11px;color:#5c6b62}.mc-top u{text-decoration:none;background:#eef7f1;border-radius:4px;padding:1px 5px;font-weight:700;color:#0b5d3b}.mc-top>span{display:flex;gap:2px}.mc-top .tm-res{width:18px;height:18px;font-size:9px;border-radius:4px}
+.mc-crest{position:relative;flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;font:800 11px var(--cond);font-style:normal;color:#5c6b62}.mc-crest img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.mc-strip{display:flex;justify-content:space-between;gap:8px;margin-top:10px;border:1px solid #e3e8e0;background:#f7f8f5;border-radius:8px;padding:8px 10px;font-size:12px}.mc-strip b{font-size:10px;color:#5c6b62;white-space:nowrap}.mc-strip span{font-weight:700;text-align:right}.mc-strip.live{border-color:#f0a5b0;background:#fde8eb;color:#a3122a}.mc-strip.live b{color:#c0102b}
+.mc-acts{display:flex;justify-content:space-between;border-top:1px dashed #dde3da;margin-top:10px;padding-top:10px}.mc-acts button{border:0;background:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700}.mc .mc-acts button.on{background:#d8eee0;color:#0b5d3b}
+.mc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mc-pick{padding:10px;min-width:0}.mc-pick>div{display:flex;align-items:center;gap:8px}.mc-pick .mc-crest{width:28px;height:28px;font-size:9px}.mc-pick span{min-width:0}.mc-pick b{display:block;font:800 14px var(--cond);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mc-pick small{font-size:10px;color:#5c6b62}.mc .mc-pick button{width:100%;margin-top:8px;border:1px solid #0b5d3b;background:#fff;border-radius:8px;padding:5px;font-size:12px;font-weight:700}
+.mc-note{text-align:center;font-size:11px;color:#5c6b62}.mc-none{text-align:center}.mc-none p{font-size:13px;color:#5c6b62}
 </style>
 </head>
 <body>
@@ -3114,7 +3126,7 @@ body.on-news .top-header{display:none}
         const isCollapsed = n => n in state.collapsedLeagues ? state.collapsedLeagues[n] : !OPEN_LEAGUES.includes(n) && !loved.includes(n);
         const anyOpen = leagueNames.some(n => !isCollapsed(n));
         html += '<div class="hide-all-wrap"><button id="hideAllBtn" class="hide-all-btn" type="button">' + (anyOpen ? 'Hide all ▴' : 'Show all ▾') + '</button></div>';
-        const mine = m => state.favorites.includes(m.home) || state.favorites.includes(m.away);
+        const mine = m => state.favorites.some(f => sameClub(f, m.home) || sameClub(f, m.away));
         const next = state.statusFilter === 'ALL' ? filtered.filter(m => mine(m) && m.status === 'SCHEDULED' && m.time !== 'Off').sort((a, b) => rank(a.league) - rank(b.league) || a.time.localeCompare(b.time)).slice(0, 8) : [];
         if (next.length) {
           html += '<div class="feat' + (next.length < 3 ? ' few' : '') + '">' + next.map(m => '<div class="feat-card" data-mid="' + escapeHtml(m.id) + '"><div>' + renderBadge(m.away, m.awayBadge) + '<b>' + escapeHtml(m.time) + '</b></div><strong>' + escapeHtml(m.away) + '</strong><small>at ' + escapeHtml(m.home) + '</small></div>').join('') + '</div>';
@@ -3686,9 +3698,138 @@ body.on-news .top-header{display:none}
         return card('Standings', 'LATEST', standingsHtml(me.m.lid, [0, 1].map(s => String(fullName(s).id))));
       }
 
-      function renderFollowingTab(main) {
-        main.innerHTML = '<div class="banner"><div class="banner-title">Followed Teams</div><div class="banner-sub">' + state.favorites.join(' • ') + '</div></div>';
+      // My Clubs: each followed team's place, form and next game
+      const myClubs = Object.create(null);
+      const muted = () => { try { return JSON.parse(safeGet('pp_muted', '[]')) || []; } catch (_) { return []; } };
+      const clubKeys = name => { const k = bare(name); return CLUB_NAMES.find(g => g.includes(k)) || [k]; };
+      const sameClub = (a, b) => clubKeys(a).includes(bare(b));
+      const todaysGames = () => { const e = state.dateCache[toIsoDate(new Date())]; return (e && e.matches) || []; };
+      const liveGame = name => todaysGames().find(m => m.status === 'LIVE' && (sameClub(name, m.home) || sameClub(name, m.away)));
+      const redrawClubs = () => { if (state.activeTab === 'following') drawClubs(); };
+
+      async function loadMyClub(name) {
+        const old = myClubs[name];
+        if (old && (old.busy || Date.now() - old.at < (old.failed ? 60000 : 600000))) return;
+        const c = myClubs[name] = Object.assign({}, old, { busy: true, failed: false });
+        try {
+          let ids = {};
+          try { ids = JSON.parse(safeGet('pp_club_ids', '{}')) || {}; } catch (_) {}
+          if (!ids[name]) {
+            const game = todaysGames().find(m => sameClub(name, m.home) || sameClub(name, m.away));
+            const keys = clubKeys(name), id = await findTeamId(keys.length > 1 ? keys[1] : name, game && game.lid);
+            if (!id) throw new Error('not found');
+            ids[name] = id;
+            safeSet('pp_club_ids', JSON.stringify(ids));
+          }
+          const id = c.id = ids[name];
+          const soft = p => p.catch(() => []);
+          const [recent, next, leagues] = await Promise.all([soft(afGet('fixtures?team=' + id + '&last=15')), soft(afGet('fixtures?team=' + id + '&next=10')), soft(afGet('leagues?team=' + id + '&current=true'))]);
+          c.recent = byDate(recent.filter(played), -1).slice(0, 5);
+          c.next = byDate(next, 1)[0] || null;
+          const found = leagues.find(x => x.league.type === 'League' && x.country.name !== 'World') || leagues.find(x => x.league.type === 'League');
+          if (found) {
+            c.league = found.league.name;
+            const table = await soft(afGet('standings?league=' + found.league.id + '&season=' + found.seasons[0].year));
+            const row = ((table[0] && table[0].league.standings) || []).flat().find(r => r.team.id === id);
+            c.rank = row && row.rank;
+          }
+          c.failed = !recent.length && !next.length;
+        } catch (_) { c.failed = true; }
+        c.busy = false;
+        c.at = Date.now();
+        redrawClubs();
       }
+
+      const clubCrest = (url, name) => '<i class="mc-crest">' + escapeHtml(initials(name)) + (/^https:/.test(url || '') ? '<img src="' + escapeHtml(url) + '" alt="" onerror="this.remove()">' : '') + '</i>';
+      const nth_ = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+      const whenShort = f => new Date(f.fixture.date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + fxTime(f);
+
+      // crest and name as they are known so far
+      function clubFace(name, c) {
+        const sides = c && c.next ? [c.next.teams.home, c.next.teams.away] : [];
+        ((c && c.recent) || []).forEach(f => sides.push(f.teams.home, f.teams.away));
+        const mine = sides.find(t => t.id === c.id);
+        const game = todaysGames().find(m => sameClub(name, m.home) || sameClub(name, m.away));
+        return (mine && mine.logo) || (game && (sameClub(name, game.home) ? game.homeBadge : game.awayBadge)) || '';
+      }
+
+      function nextUp() {
+        const list = [], seen = new Set();
+        state.favorites.forEach(name => {
+          const live = liveGame(name), c = myClubs[name];
+          const item = live ? { key: live.id, live: true, at: 0, league: live.league.replace(/^.* - /, ''), when: String(live.statusText || 'LIVE'), h: live.home, a: live.away, hl: live.homeBadge, al: live.awayBadge, score: (live.homeScore ?? 0) + ' - ' + (live.awayScore ?? 0) } :
+            c && c.next ? { key: 'af' + c.next.fixture.id, at: Date.parse(c.next.fixture.date), league: c.next.league.name, when: whenShort(c.next), h: c.next.teams.home.name, a: c.next.teams.away.name, hl: c.next.teams.home.logo, al: c.next.teams.away.logo, score: 'vs' } : null;
+          if (item && !seen.has(item.key)) { seen.add(item.key); list.push(item); }
+        });
+        return list.sort((a, b) => a.at - b.at).map(x => '<div class="mc-up' + (x.live ? ' live' : '') + '"><div><small>' + escapeHtml(x.league) + '</small><b>' + (x.live ? '● ' : '') + escapeHtml(x.when) + '</b></div><div>' + clubCrest(x.hl, x.h) + '<span>' + escapeHtml(x.h) + '</span><strong>' + escapeHtml(x.score) + '</strong><span>' + escapeHtml(x.a) + '</span>' + clubCrest(x.al, x.a) + '</div></div>').join('');
+      }
+
+      function clubCard(name) {
+        const c = myClubs[name] || {}, live = liveGame(name), off = muted().includes(name);
+        const form = (c.recent || []).slice().reverse().map(f => { const r = outcome(f, c.id).result; return '<i class="tm-res ' + r + '">' + r + '</i>'; }).join('');
+        let strip;
+        if (live) {
+          const home = sameClub(name, live.home);
+          strip = '<div class="mc-strip live"><b>● LIVE ' + escapeHtml(String(live.statusText || '')) + '</b><span>' + (home ? 'vs ' : 'at ') + escapeHtml(home ? live.away : live.home) + ' · ' + (live.homeScore ?? 0) + '-' + (live.awayScore ?? 0) + '</span></div>';
+        } else if (c.next) {
+          const home = c.next.teams.home.id === c.id;
+          strip = '<div class="mc-strip"><b>NEXT</b><span>' + (home ? 'vs ' : 'at ') + escapeHtml((home ? c.next.teams.away : c.next.teams.home).name) + ' · ' + whenShort(c.next) + '</span></div>';
+        } else strip = '<div class="mc-strip"><b>NEXT</b><span>' + (!hasAf() ? 'Not available' : c.failed ? 'Couldn’t load. Try again shortly.' : c.busy || !c.at ? 'Loading…' : 'No match listed') + '</span></div>';
+        return '<article class="mc-card"><div class="mc-top"' + (c.id ? ' data-team="' + c.id + '"' : '') + '>' + clubCrest(clubFace(name, c), name) + '<div><b>' + escapeHtml(name) + '</b><small>' + escapeHtml(c.league || '') + (c.rank ? ' · <u>' + nth_(c.rank) + '</u>' : '') + '</small></div><span>' + form + '</span></div>' + strip +
+          '<div class="mc-acts"><button type="button" data-alert="' + escapeHtml(name) + '" class="' + (off ? '' : 'on') + '">' + (off ? '🔕 Muted' : '🔔 Alerts On') + '</button><button type="button" data-unfollow="' + escapeHtml(name) + '">★ Unfollow</button></div></article>';
+      }
+
+      function suggested() {
+        let saved = {};
+        try { saved = JSON.parse(safeGet('pp_big', '{}')) || {}; } catch (_) {}
+        const list = BIG_TEAMS.slice(0, 30).filter(n => !state.favorites.some(f => sameClub(f, n))).slice(0, 6);
+        return list.map(n => {
+          const info = saved['team:' + n];
+          if (!info && hasAf()) lookupBig('team', n).then(got => { if (got) redrawClubs(); }).catch(() => {});
+          return '<div class="mc-pick"><div' + (info ? ' data-team="' + info.id + '"' : '') + '>' + clubCrest(info && info.pic, n) + '<span><b>' + escapeHtml(n) + '</b><small>' + escapeHtml((info && info.sub) || '') + '</small></span></div><button type="button" data-follow-club="' + escapeHtml(n) + '">+ Follow</button></div>';
+        }).join('');
+      }
+
+      function drawClubs() {
+        const main = document.getElementById('appMain'), strip = main.querySelector('.mc-next'), left = strip ? strip.scrollLeft : 0;
+        const fav = state.favorites, up = nextUp(), more = suggested();
+        main.innerHTML = '<div class="mc"><div class="mc-head"><b>Followed Teams</b><small>' + fav.length + (fav.length === 1 ? ' club' : ' clubs') + '</small><button type="button" data-add-club>+ Add Club</button></div>' +
+          (up ? '<div class="mc-h"><b>NEXT UP ACROSS YOUR CLUBS</b><small>Swipe →</small></div><div class="mc-next">' + up + '</div>' : '') +
+          (fav.length ? fav.map(clubCard).join('') + '<p class="mc-note">Alerts show goals while PitchPulse is open.</p>' : '<div class="mc-card mc-none"><b>No clubs yet</b><p>Follow a club below, or tap Add Club to search.</p></div>') +
+          (more ? '<div class="mc-h"><b>SUGGESTED CLUBS</b><small>Tap to follow</small></div><div class="mc-grid">' + more + '</div>' : '') + '</div>';
+        const now = main.querySelector('.mc-next');
+        if (now) now.scrollLeft = left;
+      }
+
+      function renderFollowingTab(main) {
+        drawClubs();
+        if (hasAf()) state.favorites.forEach(loadMyClub);
+      }
+
+      document.addEventListener('click', e => {
+        if (state.activeTab !== 'following' || !e.target.closest) return;
+        const add = e.target.closest('[data-add-club]'), alert_ = e.target.closest('[data-alert]'), drop = e.target.closest('[data-unfollow]'), take = e.target.closest('[data-follow-club]');
+        if (add) { window.scrollTo(0, 0); if (!document.getElementById('searchBox').classList.contains('open')) document.getElementById('searchFab').click(); }
+        else if (alert_) {
+          const name = alert_.dataset.alert, list = muted();
+          safeSet('pp_muted', JSON.stringify(list.includes(name) ? list.filter(x => x !== name) : list.concat(name)));
+          drawClubs();
+        } else if (drop) toggleFavorite(drop.dataset.unfollow);
+        else if (take) toggleFavorite(take.dataset.followClub);
+      });
+
+      // a goal for a followed club pops up while the app is open
+      const lastScores = Object.create(null);
+      setInterval(() => {
+        const off = muted();
+        todaysGames().filter(m => m.status === 'LIVE').forEach(m => {
+          const now = (m.homeScore ?? 0) + ' - ' + (m.awayScore ?? 0), before = lastScores[m.id];
+          lastScores[m.id] = now;
+          if (before === undefined || before === now) return;
+          if (state.favorites.some(f => !off.includes(f) && (sameClub(f, m.home) || sameClub(f, m.away)))) showToast('⚽ ' + m.home + ' ' + now + ' ' + m.away);
+        });
+        if (state.activeTab === 'following' && state.favorites.some(liveGame)) drawClubs();
+      }, 20000);
 
       function wireBannerButtons() {
         const retry = document.getElementById('retryFetchBtn');
