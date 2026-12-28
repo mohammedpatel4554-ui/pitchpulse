@@ -80,7 +80,14 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .pl-tabs{display:flex;border-bottom:1px solid var(--chalk);margin:10px 0}.pl-tabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:9px 0;font:800 14px var(--cond);color:#5c6b62}.pl-tabs button.on{color:#0b5d3b;border-bottom-color:#0b5d3b}
 .pl-body h4{margin:14px 0 4px;border-left:3px solid #0b5d3b;padding-left:7px;font:800 12px var(--cond);text-transform:uppercase;color:#5c6b62}.pl-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--chalk);font-size:13px}.pl-row b{font:800 15px var(--cond)}.pl-bar{height:4px;background:var(--chalk);border-radius:2px;margin:2px 0 4px}.pl-bar i{display:block;height:100%;background:#0b5d3b;border-radius:2px}
 .pl-ev{display:flex;gap:10px;background:#f2f5ef;border-left:3px solid #0b5d3b;border-radius:8px;padding:9px 10px;margin-bottom:8px;font-size:13px}.pl-ev.big{border-left-color:#d7263d}.pl-ev>b{flex:none;width:38px}.pl-ev small{display:block;color:#5c6b62}
-.pl-vs{display:grid;grid-template-columns:1fr 110px 1fr;text-align:center;gap:6px;padding:9px 0;border-bottom:1px solid var(--chalk);font-size:13px}.pl-vs span{color:#5c6b62}.pl-vs.head{margin-top:22px;font:800 15px var(--cond)}
+.pl-card.full{height:92vh;height:92dvh;max-height:92dvh;background:#f2f5ef}
+.cm-head{position:relative;text-align:center;padding:12px 44px;background:#fff;border-bottom:1px solid var(--chalk)}.cm-head b{display:block;font:800 18px var(--cond);text-transform:uppercase}.cm-head small{color:#5c6b62;font-size:11px}.cm-back{position:absolute;left:12px;top:12px;width:32px;height:32px;border-radius:8px;border:1px solid var(--chalk);background:#fff;font-size:20px;line-height:1;color:var(--ink)}
+.cm-players{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.cm-player{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border:1px solid var(--chalk);border-top:3px solid #0b5d3b;border-radius:12px;padding:14px 8px;color:var(--ink);min-width:0}.cm-player.empty{border-style:dashed;justify-content:center}.cm-player b{font-size:14px;text-align:center}.cm-player small{color:#5c6b62;font-size:11px}.cm-player u{text-decoration:none;background:#f2f5ef;border-radius:4px;padding:1px 5px;font-weight:700}.cm-chev{position:absolute;top:6px;right:8px;color:#5c6b62}
+.cm-pic{position:relative}.cm-face{position:relative;flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;background:#e5ebe3;font:800 13px var(--cond);font-style:normal;display:flex;align-items:center;justify-content:center}.cm-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cm-player .cm-face{width:66px;height:66px;font-size:20px;border:2px solid var(--chalk)}.cm-rt{flex:none;font:700 11px/17px Barlow,sans-serif;font-style:normal;color:#fff;border-radius:4px;padding:0 6px}.cm-pic .cm-rt{position:absolute;right:-12px;bottom:-4px}
+.cm-stats{background:#fff;border-radius:12px;overflow:hidden}.cm-stats h4{margin:0;border:0;padding:8px 12px;background:#e9eee6}.cm-row{padding:9px 12px;border-bottom:1px solid var(--chalk)}.cm-row>div:first-child{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;font-size:13px}.cm-row>div:first-child span{text-align:center;font-weight:600}.cm-row b{font:700 14px var(--cond);color:#5c6b62}.cm-row b:last-child{text-align:right}.cm-row b.win{color:#0b5d3b;font-weight:800;font-size:16px}
+.cm-bars{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px}.cm-bars span{display:flex;height:4px;border-radius:2px;background:#e9eee6}.cm-bars span:first-child{justify-content:flex-end}.cm-bars i{height:100%;border-radius:2px;background:#aebfb3}.cm-bars i.win{background:#0b5d3b}
+.cm-slots{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 12px 0}.cm-slot{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--chalk);border-radius:10px;padding:8px;min-width:0}.cm-slot.on{border-color:#0b5d3b;background:#e5f3ea}.cm-slot span{min-width:0}.cm-slot b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cm-slot small{color:#5c6b62;font-size:11px}
+.cm-pick{display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:0;border-bottom:1px solid var(--chalk);padding:9px 4px;text-align:left;color:var(--ink)}.cm-pick span{flex:1;min-width:0}.cm-pick b{display:block;font-size:14px}.cm-pick small{color:#5c6b62;font-size:11px}.cm-pick:disabled{opacity:.35}.cm-cancel{margin:8px auto calc(env(safe-area-inset-bottom,0px) + 10px);border:0;border-radius:20px;background:var(--ink);color:#fff;padding:10px 28px;font-weight:700}
 .pl-foot{display:flex;gap:8px;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 10px);border-top:1px solid var(--chalk)}.pl-foot button{flex:1;padding:11px 0;border-radius:10px;border:1px solid var(--chalk);background:#f2f5ef;color:var(--ink);font-weight:700}.pl-foot button.on{border-color:#0b5d3b;color:#0b5d3b;background:#e5f3ea}
 [data-pl]{cursor:pointer}
 #preMatch{position:fixed;inset:0;z-index:90;background:var(--paper);overflow-y:auto;display:none}#preMatch.open{display:block}
@@ -1440,10 +1447,26 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         return !hasAf() ? 'Add your API-Football key in ☰ settings to see ratings.' : pm.ratings == null ? 'Loading…' : pm.rateNote || 'No ratings published for this match.';
       }
 
+      // Exactly one player of the match. Level ratings are split by goals, assists, key passes, then minutes.
+      function potm() {
+        const stat = (p, group, key) => Number(p.stats && p.stats[group] && p.stats[group][key]) || 0;
+        const all = [0, 1].flatMap(side => ((pm.people && pm.people[side]) || []).filter(p => p.rating).map(p => ({ p, side })));
+        all.sort((a, b) => b.p.rating - a.p.rating || stat(b.p, 'goals', 'total') - stat(a.p, 'goals', 'total') || stat(b.p, 'goals', 'assists') - stat(a.p, 'goals', 'assists') ||
+          stat(b.p, 'passes', 'key') - stat(a.p, 'passes', 'key') || stat(b.p, 'games', 'minutes') - stat(a.p, 'games', 'minutes') || String(a.p.name).localeCompare(String(b.p.name)));
+        return all[0] || null;
+      }
+
+      // Same source as the lineup, so both always name the same player
       function potmCard() {
-        loadRatings(pm);
-        const p = pm.ratings && pm.ratings[0];
-        return card('★ Player of the Match', pm.live && !pm.post ? 'SO FAR' : 'HIGHEST RATING', p ? '<div class="pm-row potm"' + tapPotm(p) + '><i>' + escapeHtml(initials(p.name)) + (/^https:/.test(p.photo || '') ? '<img src="' + escapeHtml(p.photo) + '" alt="" onerror="this.remove()">' : '') + '</i><span><b>' + escapeHtml(p.name) + '</b><br><small>' + escapeHtml(p.team) + ' · ' + p.mins + ' mins · ' + p.goals + ' goals · ' + p.assists + ' assists · ' + p.key + ' key passes</small></span><b class="lv-rate" style="background:' + ratingColour(p.rating, true) + '">' + p.rating.toFixed(1) + ' ★</b></div>' : NA(ratingNote()));
+        loadPeople(pm);
+        const top = potm();
+        let body = NA(!hasAf() ? 'Add your API-Football key in ☰ settings to see ratings.' : pm.peopleBusy || !pm.peopleAt ? 'Loading…' : pm.faceNote || 'No ratings published for this match.');
+        if (top) {
+          const p = top.p, x = p.stats || {}, team = teamName(top.side);
+          body = '<div class="pm-row potm"' + tapPotm({ name: p.name, team }) + '><i>' + escapeHtml(initials(p.name)) + (/^https:/.test(p.photo || '') ? '<img src="' + escapeHtml(p.photo) + '" alt="" onerror="this.remove()">' : '') + '</i><span><b>' + escapeHtml(p.name) + '</b><br><small>' + escapeHtml(team) + ' · ' +
+            (Number(x.games && x.games.minutes) || 0) + ' mins · ' + (Number(x.goals && x.goals.total) || 0) + ' goals · ' + (Number(x.goals && x.goals.assists) || 0) + ' assists · ' + (Number(x.passes && x.passes.key) || 0) + ' key passes</small></span><b class="lv-rate" style="background:' + ratingColour(p.rating, true) + '">' + p.rating.toFixed(1) + ' ★</b></div>';
+        }
+        return card('★ Player of the Match', pm.live && !pm.post ? 'SO FAR' : 'HIGHEST RATING', body);
       }
 
       // Shown only when an official channel has put a video up
@@ -1474,7 +1497,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
       function ratingsCard() {
         loadRatings(pm);
         const list = pm.ratings || [];
-        return card('Player Ratings', 'FROM API-FOOTBALL', list.length ? list.map(p => '<div class="pm-row"><span>' + escapeHtml(p.name) + '<br><small>' + escapeHtml(p.team) + '</small></span><b class="lv-rate" style="background:' + ratingColour(p.rating, p.rating === list[0].rating) + '">' + p.rating.toFixed(1) + '</b></div>').join('') : NA(ratingNote()));
+        return card('Player Ratings', 'FROM API-FOOTBALL', list.length ? list.map(p => '<div class="pm-row"><span>' + escapeHtml(p.name) + '<br><small>' + escapeHtml(p.team) + '</small></span><b class="lv-rate" style="background:' + ratingColour(p.rating, p === list[0]) + '">' + p.rating.toFixed(1) + '</b></div>').join('') : NA(ratingNote()));
       }
 
       // Recap and half-time score come only from the match data
@@ -1500,7 +1523,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
       }
 
       // Player card: opens over the match and updates along with it
-      let sheet = null, comparing = null;
+      let sheet = null;
       const tap = (side, name, number) => pm.live ? ' data-pl="' + side + '" data-name="' + escapeHtml(name) + '" data-num="' + escapeHtml(number || '') + '"' : '';
       function tapPotm(p) {
         if (!pm.live) return '';
@@ -1513,10 +1536,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
       const savedPlayers = () => { try { return JSON.parse(safeGet('pp_fav_players', '[]')); } catch (e) { return []; } };
 
       function openPlayer(side, name, number) {
-        const picked = { me: pm, side, name, number, tab: 'Match Stats' };
-        if (comparing && comparing.me === pm && comparing.name !== name) sheet = Object.assign({}, comparing, { other: picked });
-        else sheet = picked;
-        comparing = null;
+        sheet = { me: pm, side, name, number, tab: 'Match Stats' };
         document.getElementById('plSheet').classList.add('open');
         drawSheet();
         document.querySelector('#plSheet .pl-body').scrollTop = 0;
@@ -1586,9 +1606,9 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 
       // Season record, asked for only when a card is opened
       const seasons = Object.create(null);
-      function playerSeason(d, side) {
+      function seasonTotals(d, side) {
         const id = d.info.id, comp = pm.comp;
-        if (!hasAf() || !id || !comp || !comp.season) return '';
+        if (!hasAf() || !id || !comp || !comp.season) return false;
         const key = id + '_' + comp.season;
         if (seasons[key] === undefined) {
           seasons[key] = null;
@@ -1597,8 +1617,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
             .then(drawSheet);
         }
         const all = seasons[key];
-        if (all === null) return '<h4>This season</h4>' + NA('Loading…');
-        if (!all) return '';
+        if (!all) return all;
         const total = list => {
           const t = { apps: 0, goals: 0, assists: 0, saves: 0, conceded: 0, yellow: 0, red: 0, rated: 0, sum: 0 };
           list.forEach(x => {
@@ -1607,13 +1626,21 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
             t.yellow += Number(cards.yellow) || 0; t.red += (Number(cards.red) || 0) + (Number(cards.yellowred) || 0);
             if (Number(g.rating) && apps) { t.rated += apps; t.sum += Number(g.rating) * apps; }
           });
+          t.rating = t.rated ? (t.sum / t.rated).toFixed(2) : '–';
           return t;
         };
+        const club = all.filter(x => x.team && x.team.id === comp.teams[side]);
+        return { name: comp.name || 'this competition', league: total(club.filter(x => x.league && x.league.id === comp.id)), club: total(club) };
+      }
+
+      function playerSeason(d, side) {
+        const t = seasonTotals(d, side);
+        if (t === null) return '<h4>This season</h4>' + NA('Loading…');
+        if (!t) return '';
         const block_ = (title, t) => !t.apps ? '' : plGroup(title, [plLine('Appearances', t.apps)].concat(
           d.keeper ? [plLine('Saves', t.saves), plLine('Goals conceded', t.conceded), t.goals ? plLine('Goals', t.goals) : '', t.assists ? plLine('Assists', t.assists) : ''] : [plLine('Goals', t.goals), plLine('Assists', t.assists)],
-          [plLine('Average rating', t.rated ? (t.sum / t.rated).toFixed(2) : '–'), plLine('Yellow / red cards', t.yellow + ' / ' + t.red)]).filter(Boolean));
-        const club = all.filter(x => x.team && x.team.id === comp.teams[side]);
-        return block_('This season · ' + escapeHtml(comp.name || 'this competition'), total(club.filter(x => x.league && x.league.id === comp.id))) + block_('This season · all club competitions', total(club));
+          [plLine('Average rating', t.rating), plLine('Yellow / red cards', t.yellow + ' / ' + t.red)]).filter(Boolean));
+        return block_('This season · ' + escapeHtml(t.name), t.league) + block_('This season · all club competitions', t.club);
       }
 
       function playerStats(d) {
@@ -1640,7 +1667,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 
       function playerHead(d, who_) {
         const m = d.m, rating = d.info.rating;
-        const best = rating && rating === Math.max(0, ...[0, 1].flatMap(s => ((pm.people && pm.people[s]) || []).map(p => p.rating || 0)));
+        const top = potm(), best = !!top && d.info === top.p;
         const tag = m.goals >= 3 ? 'HAT-TRICK' : m.goals && m.assists ? 'GOAL &amp; ASSIST' : m.red ? 'SENT OFF' : best ? (pm.post ? 'PLAYER OF THE MATCH' : 'TOP RATED') : m.goals > 1 ? m.goals + ' GOALS' : m.goals ? 'GOALSCORER' : m.assists ? 'ASSIST' : '';
         const chips = [];
         events().filter(e => !e.shootout).forEach(e => {
@@ -1657,20 +1684,78 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
           (chips.length ? '<div class="pl-chips">' + chips.map(x => '<span>' + x[0] + ' <b>' + escapeHtml(x[1]) + '</b></span>').join('') + '</div>' : '');
       }
 
-      function playerCompare(a, b) {
-        const da = playerData(a), db = playerData(b);
-        const col = (d, f) => d.st && d.played ? f(d) : '–';
-        const stat = (group, key) => d => d.num(group, key);
-        const keepers = da.keeper && db.keeper, roles = da.role + db.role;
-        // only compare what makes sense for the two positions
-        const rows = [['Rating', d => d.info.rating ? d.info.rating.toFixed(1) : '–'], ['Minutes', d => d.mins]].concat(
-          keepers ? [['Saves', stat('goals', 'saves')], ['Conceded', stat('goals', 'conceded')], ['Save rate', savePct]] : [],
-          !keepers || da.m.goals + db.m.goals ? [['Goals', d => d.m.goals]] : [],
-          !keepers || da.m.assists + db.m.assists ? [['Assists', d => d.m.assists]] : [],
-          /F|M/.test(roles) ? [['Shots', stat('shots', 'total')], ['On target', stat('shots', 'on')]] : [],
-          [['Pass accuracy', passPct]],
-          keepers ? [] : [['Key passes', stat('passes', 'key')], ['Duel win rate', duelPct], ['Tackles', stat('tackles', 'total')], ['Interceptions', stat('tackles', 'interceptions')]]);
-        return '<div class="pl-vs head"><b>' + escapeHtml(a.name) + '</b><span></span><b>' + escapeHtml(b.name) + '</b></div>' + rows.map(x => '<div class="pl-vs"><b>' + col(da, x[1]) + '</b><span>' + x[0] + '</span><b>' + col(db, x[1]) + '</b></div>').join('');
+      // Compare screen: two players side by side, the better figure in dark green
+      const faceImg = (info, name) => '<i class="cm-face">' + escapeHtml(initials(name)) + (/^https:/.test(info.photo || '') ? '<img src="' + escapeHtml(info.photo) + '" alt="" onerror="this.remove()">' : '') + '</i>';
+      const shortPos = d => { const a = (d.r.position && d.r.position.abbreviation) || ''; return a && a !== 'SUB' ? a.replace(/-.*/, '') : { G: 'GK', D: 'DEF', M: 'MID', F: 'FWD' }[d.role]; };
+      const code = side => fullName(side).abbreviation || teamName(side);
+      const ratePill = (info, top) => info.rating ? '<em class="cm-rt" style="background:' + ratingColour(info.rating, !!top && info === top.p) + '">' + info.rating.toFixed(1) + (top && info === top.p ? '★' : '') + '</em>' : '';
+
+      function compareCard(who_, slot, top) {
+        if (!who_) return '<button type="button" class="cm-player empty" data-slot="' + slot + '"><i class="cm-face">+</i><b>Select a player</b><small>Tap to pick</small></button>';
+        const d = playerData(who_);
+        return '<button type="button" class="cm-player" data-slot="' + slot + '"><span class="cm-chev">▾</span><span class="cm-pic">' + faceImg(d.info, who_.name) + ratePill(d.info, top) + '</span><b>' + escapeHtml(who_.name) + '</b><small><u>' + escapeHtml(shortPos(d)) + '</u> ' + escapeHtml(code(who_.side)) + '</small></button>';
+      }
+
+      // value is a number to compare, or null for no figure; less = true when a lower number is better
+      function compareRow(label, a, b, show, less) {
+        const max = Math.max(a || 0, b || 0);
+        const wins = (x, y) => x !== null && y !== null && x !== y && (less ? x < y : x > y);
+        const bar = (x, y) => '<span><i class="' + (wins(x, y) ? 'win' : '') + '" style="width:' + (x && max ? Math.round(x / max * 100) : 0) + '%"></i></span>';
+        return '<div class="cm-row"><div><b class="' + (wins(a, b) ? 'win' : '') + '">' + show[0] + '</b><span>' + label + '</span><b class="' + (wins(b, a) ? 'win' : '') + '">' + show[1] + '</b></div><div class="cm-bars">' + bar(a, b) + bar(b, a) + '</div></div>';
+      }
+
+      function compareStats(a, b) {
+        const data = [a, b].map(w => w && playerData(w));
+        const has = d => !!(d && d.st && d.played);
+        const row = (label, value, text, less) => {
+          const v = data.map(d => has(d) ? value(d) : null);
+          return compareRow(label, v[0], v[1], data.map((d, i) => v[i] === null ? '–' : text ? text(d) : v[i]), less);
+        };
+        const n = (group, key) => d => d.num(group, key);
+        const ratio = (x, y) => y ? Math.round(x / y * 100) : null, pct = v => v === null ? '–' : v + '%';
+        const rate = (label, fn) => row(label, fn, d => pct(fn(d)));
+        const any = fn => data.some(d => has(d) && fn(d));
+        const group = (title, rows) => rows.length ? '<h4>' + title + '</h4>' + rows.join('') : '';
+        const keeper = data.some(d => d && d.keeper), outfield = data.some(d => d && !d.keeper);
+
+        let html = group('Summary', [row('Minutes', d => d.mins, d => d.mins + "'"), row('Goals', d => d.m.goals), row('Assists', d => d.m.assists)]);
+        if (keeper) html += group('Goalkeeping', [row('Saves', n('goals', 'saves')), row('Goals conceded', n('goals', 'conceded'), null, true), rate('Save rate', d => ratio(d.num('goals', 'saves'), d.num('goals', 'saves') + d.num('goals', 'conceded')))].concat(any(n('penalty', 'saved')) ? [row('Penalties saved', n('penalty', 'saved'))] : []));
+        if (outfield) html += group('Attacking', [row('Shots (on target)', n('shots', 'total'), d => d.num('shots', 'total') + ' (' + d.num('shots', 'on') + ')'), row('Successful dribbles', n('dribbles', 'success'), d => d.num('dribbles', 'success') + ' / ' + d.num('dribbles', 'attempts')), row('Offsides', d => Number(d.st.offsides) || 0, null, true)]);
+        html += group('Passing', [row('Passes', d => d.total), rate('Pass accuracy', d => d.pct), row('Key passes', n('passes', 'key'))]);
+        if (outfield) html += group('Defending', [row('Defensive actions', d => d.num('tackles', 'total') + d.num('tackles', 'interceptions') + d.num('tackles', 'blocks')), row('Tackles', n('tackles', 'total')), row('Interceptions', n('tackles', 'interceptions')), row('Blocks', n('tackles', 'blocks')), row('Times dribbled past', n('dribbles', 'past'), null, true)]);
+        html += group('Duels', [row('Duels won', n('duels', 'won'), d => d.num('duels', 'won') + ' / ' + d.num('duels', 'total')), rate('Duel win rate', d => ratio(d.num('duels', 'won'), d.num('duels', 'total'))), row('Fouls won', n('fouls', 'drawn')), row('Fouls committed', n('fouls', 'committed'), null, true)]);
+        const yellow = d => d.m.yellow || d.num('cards', 'yellow'), red = d => d.m.red || d.num('cards', 'red');
+        if (any(yellow) || any(red)) html += group('Discipline', [row('Yellow cards', yellow, null, true), row('Red cards', red, null, true)]);
+
+        const year = [a, b].map((w, i) => w && seasonTotals(data[i], w.side));
+        if (year.some(t => t && t.club.apps)) {
+          const line = (label, key, less) => {
+            const v = year.map(t => t && t.club.apps ? (key === 'rating' ? parseFloat(t.club.rating) || null : t.club[key]) : null);
+            return compareRow(label, v[0], v[1], v.map((x, i) => x === null ? '–' : key === 'rating' ? year[i].club.rating : x), less);
+          };
+          html += group('This season · all club competitions', [line('Appearances', 'apps'), line('Goals', 'goals'), line('Assists', 'assists'), line('Average rating', 'rating')]);
+        }
+        return html;
+      }
+
+      function comparePicker() {
+        const top = potm(), side = sheet.pickSide, roster = (rosterFrom(pm.data, side) || {}).roster || [];
+        const slot = i => { const w = sheet.compare[i]; return '<div class="cm-slot' + (sheet.pick === i ? ' on' : '') + '">' + (w ? faceImg(person(w.side, w.name, w.number), w.name) + '<span><b>' + escapeHtml(w.name) + '</b><small>' + escapeHtml(code(w.side)) + '</small></span>' : '<i class="cm-face">+</i><span><b>Select player</b><small>Slot ' + 'AB'[i] + '</small></span>') + '</div>'; };
+        const other = sheet.compare[1 - sheet.pick];
+        const line = p => {
+          const name = p.athlete.displayName, d = playerData({ side, name, number: p.jersey }), taken = other && other.side === side && other.name === name;
+          return '<button type="button" class="cm-pick" data-name="' + escapeHtml(name) + '" data-num="' + escapeHtml(p.jersey || '') + '"' + (taken ? ' disabled' : '') + '>' + faceImg(d.info, name) + '<span><b>' + escapeHtml(name) + '</b><small>' + escapeHtml([p.jersey ? '#' + p.jersey : '', shortPos(d), top && d.info === top.p ? 'MOTM' : ''].filter(Boolean).join(' · ')) + '</small></span>' + ratePill(d.info, top) + '</button>';
+        };
+        const list = (title, players) => players.length ? '<h4>' + title + '</h4>' + players.map(line).join('') : '';
+        return '<div class="cm-slots">' + slot(0) + slot(1) + '</div><div class="pl-tabs">' + [0, 1].map(i => '<button type="button" data-pickside="' + i + '" class="' + (i === side ? 'on' : '') + '">' + escapeHtml(teamName(i)) + '</button>').join('') + '</div><div class="pl-body">' +
+          (list('Starting XI', roster.filter(p => p.starter)) + list('Substitutes', roster.filter(p => !p.starter)) || NA('No lineup for this team yet.')) + '</div><button type="button" class="cm-cancel">Cancel</button>';
+      }
+
+      function compareScreen() {
+        const top = potm(), c = pm.data.header && pm.data.header.competitions[0];
+        const state_ = (c && c.status && c.status.type) || {};
+        return '<div class="cm-head"><button type="button" class="cm-back" aria-label="Back">‹</button><b>Compare</b><small>' + escapeHtml(teamName(0) + ' vs ' + teamName(1) + ' · ' + (state_.state === 'post' ? 'Full-time' : state_.shortDetail || 'Live')) + '</small></div>' +
+          '<div class="pl-body"><div class="cm-players">' + compareCard(sheet.compare[0], 0, top) + compareCard(sheet.compare[1], 1, top) + '</div><div class="cm-stats">' + compareStats(sheet.compare[0], sheet.compare[1]) + '</div></div>';
       }
 
       function drawSheet() {
@@ -1678,29 +1763,42 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         if (!pm || sheet.me !== pm || !pm.data) { closePlayer(); return; }
         loadPeople(pm);
         const box = document.querySelector('#plSheet .pl-card'), old = box.querySelector('.pl-body'), top = old ? old.scrollTop : 0;
-        const close = '<button type="button" class="pl-x" aria-label="Close">×</button>';
-        if (sheet.other) {
-          box.innerHTML = close + '<div class="pl-body">' + playerCompare(sheet, sheet.other) + '</div>';
-        } else {
+        const picking = sheet.compare && sheet.pick !== null;
+        box.classList.toggle('full', !!sheet.compare);
+        if (sheet.compare) box.innerHTML = picking ? comparePicker() : compareScreen();
+        else {
           const d = playerData(sheet), tiles = playerTiles(d);
           const moments = playerMoments(sheet.name);
           const body = sheet.tab === 'Timeline' ? (moments.map(x => '<div class="pl-ev' + (x.big ? ' big' : '') + '"><b>' + escapeHtml(x.min) + '</b><div><strong>' + x.title + '</strong><small>' + escapeHtml(x.text) + '</small></div></div>').join('') || NA('Nothing in the commentary for this player yet.')) : playerStats(d) + playerSeason(d, sheet.side);
           const following = savedPlayers().includes(sheet.name);
-          box.innerHTML = close + '<div class="pl-body">' + playerHead(d, sheet) + (d.st && d.played ? '<div class="pl-tiles' + (tiles.length > 4 ? ' many' : '') + '">' + tiles.map(x => '<div><b>' + x[0] + '</b><small>' + x[1] + '</small></div>').join('') + '</div>' : '') +
+          box.innerHTML = '<button type="button" class="pl-x" aria-label="Close">×</button><div class="pl-body">' + playerHead(d, sheet) + (d.st && d.played ? '<div class="pl-tiles' + (tiles.length > 4 ? ' many' : '') + '">' + tiles.map(x => '<div><b>' + x[0] + '</b><small>' + x[1] + '</small></div>').join('') + '</div>' : '') +
             '<div class="pl-tabs">' + ['Match Stats', 'Timeline'].map(t => '<button type="button" data-pltab="' + t + '" class="' + (t === sheet.tab ? 'on' : '') + '">' + t + '</button>').join('') + '</div>' + body + '</div>' +
             '<div class="pl-foot"><button type="button" class="pl-follow' + (following ? ' on' : '') + '">' + (following ? '★ Following' : '☆ Follow') + '</button><button type="button" class="pl-compare">⇄ Compare</button></div>';
         }
         box.querySelector('.pl-body').scrollTop = top;
-        box.querySelector('.pl-x').onclick = closePlayer;
-        box.querySelectorAll('[data-pltab]').forEach(b => { b.onclick = () => { sheet.tab = b.dataset.pltab; drawSheet(); }; });
-        const follow = box.querySelector('.pl-follow'), compare = box.querySelector('.pl-compare');
-        if (follow) follow.onclick = () => {
+        const on = (sel, fn) => box.querySelectorAll(sel).forEach(el => { el.onclick = () => fn(el); });
+        // a new screen starts at the top
+        const show = () => { drawSheet(); box.querySelector('.pl-body').scrollTop = 0; };
+        on('.pl-x', closePlayer);
+        on('[data-pltab]', b => { sheet.tab = b.dataset.pltab; drawSheet(); });
+        on('.pl-follow', () => {
           const list = savedPlayers(), i = list.indexOf(sheet.name);
           if (i < 0) list.push(sheet.name); else list.splice(i, 1);
           safeSet('pp_fav_players', JSON.stringify(list));
           drawSheet();
-        };
-        if (compare) compare.onclick = () => { comparing = sheet; closePlayer(); showToast('Now tap a second player'); };
+        });
+        on('.pl-compare', () => { Object.assign(sheet, { compare: [{ side: sheet.side, name: sheet.name, number: sheet.number }, null], pick: null }); show(); });
+        on('.cm-back', () => { const a = sheet.compare[0] || sheet; Object.assign(sheet, { side: a.side, name: a.name, number: a.number, compare: null }); show(); });
+        on('[data-slot]', el => {
+          const i = Number(el.dataset.slot), other = sheet.compare[1 - i];
+          // an empty slot opens on the other team
+          sheet.pickSide = sheet.compare[i] ? sheet.compare[i].side : other ? 1 - other.side : 0;
+          sheet.pick = i;
+          show();
+        });
+        on('[data-pickside]', el => { sheet.pickSide = Number(el.dataset.pickside); show(); });
+        on('.cm-pick', el => { sheet.compare[sheet.pick] = { side: sheet.pickSide, name: el.dataset.name, number: el.dataset.num }; sheet.pick = null; show(); });
+        on('.cm-cancel', () => { sheet.pick = null; show(); });
       }
 
       function drawLive() {
@@ -1876,8 +1974,8 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
           const avg = all.length ? all.reduce((n, p) => n + p.rating, 0) / all.length : 0;
           return '<div class="xi-head"><span>' + escapeHtml(teamName(s)) + ' ' + rate(avg) + '</span><span>' + escapeHtml((sides[s].r && sides[s].r.formation) || '') + (sides[s].note ? ' · ' + escapeHtml(sides[s].note) : '') + '</span></div>';
         };
-        const top = Math.max(0, ...[0, 1].flatMap(s => ((pm.people && pm.people[s]) || []).map(p => p.rating || 0)));
-        const best = i => !!top && i.rating === top;
+        const top = potm();
+        const best = i => !!top && i === top.p;
         const half = s => {
           if (!sides[s].r) return NA('No lineup yet for ' + teamName(s));
           const lines = formationLines(sides[s].r).map((line, n) => {
@@ -2006,7 +2104,6 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         document.getElementById('preMatch').classList.remove('open');
         clearInterval(pmTimer);
         pm = null;
-        comparing = null;
         closePlayer();
       }
 
