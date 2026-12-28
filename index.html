@@ -3561,13 +3561,59 @@ body.on-news .top-header{display:none}
         return state.favorites.some(f => { const k = bare(f), group = CLUB_NAMES.find(g => g.includes(k)) || [k]; return group.some(n => names.includes(n)); });
       }
 
+      // API-Football's table already carries home, away and form, so those views come from it
+      const AF_LEAGUES = { 'eng.1': 39, 'eng.2': 40, 'eng.3': 41, 'eng.4': 42, 'uefa.champions': 2, 'uefa.europa': 3, 'uefa.europa.conf': 848, 'esp.1': 140, 'esp.2': 141, 'ita.1': 135, 'ita.2': 136, 'ger.1': 78, 'ger.2': 79, 'fra.1': 61, 'fra.2': 62, 'por.1': 94, 'ned.1': 88, 'bel.1': 144, 'tur.1': 203, 'sco.1': 179, 'ksa.1': 307, 'usa.1': 253, 'mex.1': 262, 'bra.1': 71, 'arg.1': 128, 'ind.1': 323, 'jpn.1': 98, 'aus.1': 188, 'conmebol.libertadores': 13 };
+      const afTables = Object.create(null);
+      const seasonYear = lid => { const now = new Date(); return /^(usa|bra|arg|jpn)\.|libertadores/.test(lid) || now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1; };
+
+      function loadAfTable(lid) {
+        const old = afTables[lid];
+        if (old && (old.busy || Date.now() - old.at < (old.groups ? 600000 : 60000))) return;
+        const mine = afTables[lid] = Object.assign({}, old, { busy: true });
+        afGet('standings?league=' + AF_LEAGUES[lid] + '&season=' + seasonYear(lid)).then(r => (r[0] && r[0].league && r[0].league.standings) || null, () => null).then(groups => {
+          Object.assign(mine, { busy: false, at: Date.now(), groups: groups && groups.length ? groups : mine.groups || null });
+          if (state.activeTab === 'leagues') drawTables();
+        });
+      }
+
+      function afView(lid, groups, view) {
+        const zones = new Map(), form = view === 'Form';
+        const tables = groups.map(group => {
+          const list = group.map(r => {
+            const side = form ? r.all : r[view.toLowerCase()], last = (r.form || '').slice(-5).split('').filter(Boolean);
+            const W = side.win || 0, D = side.draw || 0, GF = (side.goals && side.goals.for) || 0, against = (side.goals && side.goals.against) || 0;
+            return { r, P: side.played || 0, W, D, L: side.lose || 0, GF, GD: GF - against, form: last, Pts: form ? last.filter(x => x === 'W').length * 3 + last.filter(x => x === 'D').length : W * 3 + D };
+          });
+          if (!form) list.sort((a, b) => b.Pts - a.Pts || b.GD - a.GD || b.GF - a.GF || a.r.rank - b.r.rank);
+          const body = list.map((n, i) => {
+            const r = n.r, zone = zoneAt(lid, group.length, r.rank, { description: r.description }), colour = zone ? zone[1] : '', mine = followsTeam({ displayName: r.team.name });
+            if (zone) zones.set(zone[0], colour);
+            const name = '<td class="tb-club tm-link" data-team="' + r.team.id + '"><div>' + crest(r.team.logo) + '<span>' + escapeHtml(r.team.name) + '</span>' + (mine ? '<em>★</em>' : '') + '</div></td>';
+            const figures = form ? '<td>' + r.all.played + '</td><td class="tb-form">' + n.form.map(x => '<i class="tm-res ' + x + '">' + x + '</i>').join('') + '</td>' : '<td>' + n.P + '</td><td>' + n.W + '</td><td>' + n.D + '</td><td>' + n.L + '</td><td>' + (n.GD > 0 ? '+' : '') + n.GD + '</td>';
+            return '<tr class="' + (mine ? 'tb-mine' : '') + '"><td style="box-shadow:inset 4px 0 0 ' + (colour || 'transparent') + '">' + (i + 1) + '</td>' + name + figures + '<td><b>' + n.Pts + '</b></td></tr>';
+          }).join('');
+          const head = form ? '<th>P</th><th class="tb-form">Last 5</th>' : '<th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th>';
+          const title = groups.length > 1 && group[0].group ? '<div class="tb-msg">' + escapeHtml(group[0].group) + '</div>' : '';
+          return title + '<div class="tb-box"><table class="tb"><tr><th>#</th><th class="tb-club">Club</th>' + head + '<th>Pts</th></tr>' + body + '</table></div>';
+        }).join('');
+        return tables + '<div class="tb-msg">From API-Football · may lag a little behind live games' + (form ? ' · oldest to newest' : '') + '</div>' +
+          (zones.size ? '<div class="st-key">' + Array.from(zones, ([name, c]) => '<span><i style="background:' + c + '"></i>' + escapeHtml(name) + '</span>').join('') + '</div>' : '');
+      }
+
       function tableView(lid) {
+        if (tables_.view !== 'All' && hasAf() && AF_LEAGUES[lid]) {
+          loadAfTable(lid);
+          const got = afTables[lid];
+          if (got && got.groups) return afView(lid, got.groups, tables_.view);
+          if (got && got.busy) return '<div class="tb-msg">Loading ' + tables_.view.toLowerCase() + ' table…</div>';
+        }
         const t = standings[lid];
         const msg = x => '<div class="tb-msg">' + x + '</div>';
         if (t && t.error) { delete standings[lid]; return msg('Couldn’t load the table. Tap the league again to retry.'); }
         if (!t || !t.groups) return msg('Loading table…');
         if (!t.groups.length) return msg('No table for this competition.');
         const view = tables_.view, L = liveTable(t), split = view === 'All' ? null : splitRows(t, view), zones = new Map();
+        if (split && !t.groups.some(g => g.standings.entries.some(e => split(e.team.id).P))) return msg('Couldn’t load the ' + view.toLowerCase() + ' table. Try again in a minute.');
         const form = view === 'Form';
         const tables = t.groups.map(group => {
           const list = group.standings.entries.map(e => L.rows[e.team.id]);
