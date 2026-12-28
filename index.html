@@ -306,6 +306,7 @@ body.on-news .top-header{display:none}
 .mc-acts{display:flex;justify-content:space-between;border-top:1px dashed #dde3da;margin-top:10px;padding-top:10px}.mc-acts button{border:0;background:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700}.mc .mc-acts button.on{background:#d8eee0;color:#0b5d3b}
 .mc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mc-pick{padding:10px;min-width:0}.mc-pick>div{display:flex;align-items:center;gap:8px}.mc-pick .mc-crest{width:28px;height:28px;font-size:9px}.mc-pick span{min-width:0}.mc-pick b{display:block;font:800 14px var(--cond);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mc-pick small{font-size:10px;color:#5c6b62}.mc .mc-pick button{width:100%;margin-top:8px;border:1px solid #0b5d3b;background:#fff;border-radius:8px;padding:5px;font-size:12px;font-weight:700}
 .mc-note{text-align:center;font-size:11px;color:#5c6b62}.mc-none{text-align:center}.mc-none p{font-size:13px;color:#5c6b62}
+.pp-load{display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px 16px;color:var(--muted);font-weight:700;text-align:center}.pp-load i{width:72px;height:72px;border-radius:50%;background:#10231a;animation:pp-beat 1.2s ease-in-out infinite}.pp-load svg{display:block;width:100%;height:100%;border-radius:50%}.pp-load path[stroke]{stroke-dasharray:100 100;animation:pp-line 1.2s linear infinite}@keyframes pp-beat{0%,45%,100%{transform:scale(1);box-shadow:0 0 0 0 #0b5d3b66}15%{transform:scale(1.12)}30%{transform:scale(.98)}70%{box-shadow:0 0 0 14px #0b5d3b00}}@keyframes pp-line{0%{stroke-dashoffset:100}55%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}@media (prefers-reduced-motion:reduce){.pp-load i,.pp-load path[stroke]{animation:none}}
 </style>
 </head>
 <body>
@@ -904,7 +905,12 @@ body.on-news .top-header{display:none}
         render();
       }
       let pm = null, pmTimer = null;
-      const NA = t => '<div class="pm-na">' + escapeHtml(t) + '</div>';
+      // the badge from the bottom bar, beating while something loads
+      function loader(text) {
+        const mark = document.querySelector('.fab-logo').outerHTML.replace('class="fab-logo"', 'class="pp-mark"').replace(/<path d=/g, '<path pathLength="100" d=');
+        return '<div class="pp-load" role="status"><i>' + mark + '</i><span>' + escapeHtml(text) + '</span></div>';
+      }
+      const NA = t => /^Loading/.test(t) ? loader(t) : '<div class="pm-na">' + escapeHtml(t) + '</div>';
       const card = (title, tag, body) => '<section class="pm-card"><div class="pm-h"><b>' + title + '</b><small>' + tag + '</small></div>' + body + '</section>';
       const sameTeam = (t, name) => t && [t.displayName, t.shortDisplayName, t.name].includes(name);
       const day = d => d ? new Date(d).toLocaleDateString(LOC, { day: 'numeric', month: 'short', year: '2-digit' }) : '';
@@ -3279,7 +3285,7 @@ body.on-news .top-header{display:none}
       function drawMatches(main, top) {
         const entry = state.dateCache[state.selectedDate];
         if (state.loadingDate === state.selectedDate && !(entry && entry.matches && entry.matches.length)) {
-          main.innerHTML = top + '<div class="empty-card"><div class="empty-title">Loading fixtures for ' + state.selectedDate + '...</div><div class="empty-sub">Fetching from ' + state.provider + '</div></div>';
+          main.innerHTML = top + '<div class="empty-card">' + loader('Loading fixtures…') + '</div>';
           return;
         }
 
@@ -3487,7 +3493,7 @@ body.on-news .top-header{display:none}
 
       function newsList() {
         const kept = savedNews(), saved = new Set(kept.map(x => x.url));
-        if (news.cat !== 'Saved' && !news.items) return '<div class="nw-empty">' + (news.failed ? '<b>Couldn’t load the news</b><p>Check your connection and tap refresh.</p>' : '<p>Loading news…</p>') + '</div>';
+        if (news.cat !== 'Saved' && !news.items) return '<div class="nw-empty">' + (news.failed ? '<b>Couldn’t load the news</b><p>Check your connection and tap refresh.</p>' : loader('Loading news…')) + '</div>';
         const q = bare(news.q);
         const list = (news.cat === 'Saved' ? kept : news.items).filter(x => (news.cat === 'All' || news.cat === 'Saved' || newsTags(x).includes(news.cat)) &&
           (!news.club || newsAbout(x, news.club)) && (!q || bare(x.title + ' ' + x.summary + ' ' + x.sources.join(' ')).includes(q)));
@@ -3683,7 +3689,7 @@ body.on-news .top-header{display:none}
         const t = standings[lid];
         const msg = x => '<div class="st-msg">' + x + '</div>';
         if (t && t.error) { delete standings[lid]; return msg('Couldn’t load the table. Tap again to retry.'); }
-        if (!t || !t.groups) return msg('Loading table…');
+        if (!t || !t.groups) return loader('Loading table…');
         if (!t.groups.length) return msg('No table for this competition.');
         const L = liveTable(t), zones = new Map();
         const tables = t.groups.map(group => {
@@ -3805,7 +3811,7 @@ body.on-news .top-header{display:none}
         const t = standings[lid];
         const msg = x => '<div class="tb-msg">' + x + '</div>';
         if (t && t.error) { delete standings[lid]; return msg('Couldn’t load the table. Tap the league again to retry.'); }
-        if (!t || !t.groups) return msg('Loading table…');
+        if (!t || !t.groups) return loader('Loading table…');
         if (!t.groups.length) return msg('No table for this competition.');
         const view = tables_.view, L = liveTable(t), split = view === 'All' ? null : splitRows(t, view), zones = new Map();
         if (split && !t.groups.some(g => g.standings.entries.some(e => split(e.team.id).P))) return msg('Couldn’t load the ' + view.toLowerCase() + ' table. Try again in a minute.');
