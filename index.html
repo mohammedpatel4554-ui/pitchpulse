@@ -101,6 +101,14 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .pr-line{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eef1ec;font-size:13px}.pr-line b{font:800 15px var(--cond)}.pr-bar{margin-top:10px}.pr-bar>div{display:flex;justify-content:space-between;font-size:13px}.pr-bar small{color:#5c6b62}.pr-bar b{color:#0b5d3b}.pr-bar i{display:block;height:5px;border-radius:3px;background:#e9eee6;margin-top:4px}.pr-bar u{display:block;height:100%;border-radius:3px;background:#0b5d3b}
 .pr-traits{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:10px}.pr-traits small{width:100%;color:#5c6b62;font-size:11px}.pr-traits u{text-decoration:none;background:#e9eee6;border-radius:4px;padding:2px 6px;font-size:11px;font-weight:700}.pr-cup,.pr-move{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #eef1ec}.pr-cup div,.pr-move div{flex:1;min-width:0}.pr-cup b,.pr-move b{display:block;font-size:13px}.pr-cup small,.pr-move small{color:#5c6b62;font-size:11px}.pr-move img{width:28px;height:28px;object-fit:contain}.pr-move span{font-size:11px;font-weight:700;background:#e9eee6;border-radius:6px;padding:3px 8px}
 .pr-hit{display:flex;align-items:center;gap:10px;cursor:pointer}.pl-face{border:0;background:none;padding:0;flex:none;border-radius:50%;cursor:pointer}.pl-face i{position:relative;width:60px;height:60px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-style:normal}.pl-name{cursor:pointer}.pr-out{background:#fde4e7;color:#a3122a;border:1px solid #f3b6bf;border-radius:12px;padding:11px 12px;margin-bottom:10px;font-size:13px;font-weight:700}.pr-out small{display:block;font-weight:600}
+.tm-link{cursor:pointer}#team{position:fixed;inset:0;z-index:96;background:#f2f5ef;overflow-y:auto;display:none;color:var(--ink)}#team.open{display:block}#team .pr-head>b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm-tabs{grid-template-columns:repeat(5,1fr)}.tm-tabs button{font-size:12px;padding:10px 0;letter-spacing:0}
+.tm-crest{width:64px;height:64px;object-fit:contain;flex:none}#team .pr-id>div>small.tm-meta{display:block;color:#5c6b62;font-weight:600;margin-bottom:4px}.tm-form{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--chalk);margin-top:12px;padding-top:10px}.tm-form small{font-size:10px;font-weight:700;color:#5c6b62}.tm-form span{display:flex;gap:4px}
+.tm-res{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;border-radius:5px;background:#c9700c;color:#fff;font:800 11px Barlow,sans-serif;font-style:normal}.tm-res.W{background:#0b5d3b}.tm-res.L{background:#c0102b}
+.tm-next{display:flex;align-items:center;gap:8px;text-align:center}.tm-side{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;color:var(--ink);min-width:0;padding:0}.tm-side b{font:800 14px var(--cond)}.tm-logo{width:40px;height:40px;object-fit:contain}.tm-next>div>b{display:block;font:800 20px var(--cond);color:#0b5d3b}.tm-next>div>small{font-size:11px;color:#5c6b62}.tm-foot{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--chalk);margin-top:10px;padding-top:8px;font-size:11px;color:#5c6b62}
+.tm-row{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid #eef1ec;background:none;padding:8px 0;text-align:left;color:var(--ink)}.tm-row>span{flex:1;min-width:0}.tm-row span b{display:block;font-size:13px}.tm-row small{display:block;font-size:11px;color:#5c6b62}.tm-row>strong{font:800 15px var(--cond);text-align:right}.tm-row>strong small{font:500 10px Barlow,sans-serif;color:#5c6b62}.tm-num{width:20px;flex:none;font:800 14px var(--cond);font-style:normal;color:#5c6b62}
+.tm-tag{font:700 10px/1 Barlow,sans-serif;font-style:normal;border-radius:5px;padding:5px 7px;background:#fde4e7;color:#a3122a}.tm-tag.maybe{background:#fff1c9;color:#7a5200}.tm-tag.fee{background:#e9eee6;color:var(--ink)}
+.tm-leads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tm-lead{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1px solid var(--chalk);border-radius:8px;background:#f2f5ef;padding:8px;color:var(--ink);text-align:left;min-width:0}.tm-lead small{font-size:9px;font-weight:700;text-transform:uppercase;color:#5c6b62}.tm-lead b{font:800 22px var(--cond);color:#0b5d3b}.tm-lead span{font-size:11px;font-weight:700}
+.tm-fx{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;color:var(--ink)}.tm-fx span{min-width:0}.tm-fx small{display:block;font-size:11px;color:#5c6b62}.tm-fx b{font:800 16px var(--cond)}.tm-fx strong{font:800 16px var(--cond);flex:none}.tm-ground{width:100%;border-radius:8px;margin-bottom:6px}#team .st{width:100%}
 .pl-foot{display:flex;gap:8px;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 10px);border-top:1px solid var(--chalk)}.pl-foot button{flex:1;padding:11px 0;border-radius:10px;border:1px solid var(--chalk);background:#f2f5ef;color:var(--ink);font-weight:700}.pl-foot button.on{border-color:#0b5d3b;color:#0b5d3b;background:#e5f3ea}
 [data-pl]{cursor:pointer}
 #preMatch{position:fixed;inset:0;z-index:90;background:var(--paper);overflow-y:auto;display:none}#preMatch.open{display:block}
@@ -231,6 +239,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
   <div id="preMatch"></div>
   <div id="plSheet"><div class="pl-card"></div></div>
   <div id="profile"></div>
+  <div id="team"></div>
 
   <!-- Search Modal -->
   <div id="searchModal" class="modal-backdrop">
@@ -1757,6 +1766,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 
       function openProfile(id, hint) {
         if (location.hash !== '#player=' + id) setUrl('#player=' + id, true);
+        hideTeam();
         showProfile(id, hint);
       }
 
@@ -1851,7 +1861,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         const goals = st.goals || {}, cards = st.cards || {};
         const own = events.filter(e => /goal/i.test(e.type) && mine(e.player));
         return {
-          id: f.fixture.id, date: new Date(f.fixture.date), comp: f.league.name, home,
+          id: f.fixture.id, date: new Date(f.fixture.date), comp: f.league.name, home, opponentId: (home ? f.teams.away : f.teams.home).id,
           opponent: (home ? f.teams.away : f.teams.home).name, score: us + '-' + them, result: us > them ? 'W' : us < them ? 'L' : 'D',
           status: started || cameOn ? 'played' : benched ? 'bench' : 'out', mins,
           on: cameOn && subbed ? at(subbed) : '', off: started && subbed ? at(subbed) : '',
@@ -1905,9 +1915,9 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
           if (skills) html += prBlock('Skill ratings', 'BSD · OUT OF 100', (b.overall ? bar('Overall', b.overall) : '') + skills + tags('Strengths', b.strengths) + tags('Weaknesses', b.weaknesses));
         }
         const won = new Map();
-        (p.trophies || []).filter(t => t.place === 'Winner').forEach(t => { if (!won.has(t.league)) won.set(t.league, []); won.get(t.league).push(t.season); });
+        (p.trophies || []).filter(t => t.place === 'Winner').forEach(t => { if (!won.has(t.league)) won.set(t.league, []); if (t.season && !won.get(t.league).includes(t.season)) won.get(t.league).push(t.season); });
         html += prBlock('Trophies', 'CAREER', p.trophies === undefined ? NA('Loading…') : !won.size ? NA('No trophies listed.') :
-          Array.from(won, ([league, years]) => '<div class="pr-cup"><span>🏆</span><div><b>' + escapeHtml(league) + '</b><small>' + escapeHtml(years.filter(Boolean).join(', ')) + '</small></div><strong>×' + years.length + '</strong></div>').join(''));
+          Array.from(won, ([league, years]) => '<div class="pr-cup"><span>🏆</span><div><b>' + escapeHtml(league) + '</b><small>' + escapeHtml(years.join(', ')) + '</small></div><strong>×' + (years.length || 1) + '</strong></div>').join(''));
         return html;
       }
 
@@ -1919,7 +1929,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         return chips(comps, p.comp) + m.filter(x => !p.comp || x.comp === p.comp).map(x => {
           const how = x.status === 'bench' ? '<span class="pr-tag">BENCH</span> Unused substitute' : x.status === 'out' ? 'Not in the squad' :
             (x.mins ? x.mins + "' played" : 'Played') + (x.on ? ' · <span class="pr-on">↑ On ' + x.on + '</span>' : '') + (x.off ? ' · <span class="pr-off">' + (x.red ? 'Sent off ' : '↓ Off ') + x.off + '</span>' : '');
-          return '<section class="pr-card pr-match"><div><small>' + escapeHtml(x.comp) + '</small><small>' + x.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + '</small></div><div><b>vs ' + escapeHtml(x.opponent) + ' (' + (x.home ? 'H' : 'A') + ')</b><em class="pr-score ' + x.result + '">' + x.score + '</em></div><div><span>' + how + '</span><span class="pr-got">' + badges(x) + matchRating(x) + '</span></div></section>';
+          return '<section class="pr-card pr-match"><div><small>' + escapeHtml(x.comp) + '</small><small>' + x.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + '</small></div><div><b class="tm-link" data-team="' + x.opponentId + '">vs ' + escapeHtml(x.opponent) + ' (' + (x.home ? 'H' : 'A') + ')</b><em class="pr-score ' + x.result + '">' + x.score + '</em></div><div><span>' + how + '</span><span class="pr-got">' + badges(x) + matchRating(x) + '</span></div></section>';
         }).join('');
       }
 
@@ -1952,7 +1962,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
       function careerMoves(p) {
         if (p.moves === undefined) return NA('Loading transfers…');
         if (!p.moves || !p.moves.length) return NA('No transfers listed.');
-        return prBlock('Career moves', '', p.moves.map(t => '<div class="pr-move">' + (t.teams.in.logo ? '<img src="' + escapeHtml(t.teams.in.logo) + '" alt="" onerror="this.remove()">' : '') + '<div><b>' + escapeHtml(t.teams.in.name || 'Unknown') + '</b><small>' + escapeHtml('from ' + (t.teams.out.name || 'Unknown') + ' · ' + (t.date ? new Date(t.date).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : '')) + '</small></div><span>' + escapeHtml(fee(t.type)) + '</span></div>').join(''));
+        return prBlock('Career moves', '', p.moves.map(t => '<div class="pr-move tm-link"' + (t.teams.in.id ? ' data-team="' + t.teams.in.id + '"' : '') + '>' + (t.teams.in.logo ? '<img src="' + escapeHtml(t.teams.in.logo) + '" alt="" onerror="this.remove()">' : '') + '<div><b>' + escapeHtml(t.teams.in.name || 'Unknown') + '</b><small>' + escapeHtml('from ' + (t.teams.out.name || 'Unknown') + ' · ' + (t.date ? new Date(t.date).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : '')) + '</small></div><span>' + escapeHtml(fee(t.type)) + '</span></div>').join(''));
       }
 
       function drawProfile() {
@@ -1980,7 +1990,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         const following = savedPlayers().includes(name);
         const tabs = { Overview: () => profileOverview(p, all, keeper), Matches: () => profileMatches(p), 'Season Stats': () => profileSeason(p, stats), Transfers: () => profileTransfers(p) };
         box.innerHTML = '<div class="pr-wrap"><div class="pr-head"><button type="button" class="pr-back" aria-label="Back">‹</button><b>Player profile</b><button type="button" class="pr-share" aria-label="Share">↗</button><button type="button" class="pr-follow' + (following ? ' on' : '') + '">' + (following ? '★ Following' : '+ Follow') + '</button></div>' +
-          '<section class="pr-card"><div class="pr-id">' + faceImg({ photo: who_.photo || p.hint.photo || '' }, name) + '<div>' + (p.club ? '<small>' + (p.club.logo ? '<img src="' + escapeHtml(p.club.logo) + '" alt="" onerror="this.remove()">' : '') + escapeHtml(p.club.name) + '</small>' : '') + '<b>' + escapeHtml(name) + '</b><span>' + [number ? '#' + number : '', position, who_.nationality].filter(Boolean).map(x => '<u>' + escapeHtml(x) + '</u>').join('') + '</span></div></div>' +
+          '<section class="pr-card"><div class="pr-id">' + faceImg({ photo: who_.photo || p.hint.photo || '' }, name) + '<div>' + (p.club ? '<small class="tm-link" data-team="' + p.club.id + '">' + (p.club.logo ? '<img src="' + escapeHtml(p.club.logo) + '" alt="" onerror="this.remove()">' : '') + escapeHtml(p.club.name) + ' ›</small>' : '') + '<b>' + escapeHtml(name) + '</b><span>' + [number ? '#' + number : '', position, who_.nationality].filter(Boolean).map(x => '<u>' + escapeHtml(x) + '</u>').join('') + '</span></div></div>' +
           (facts.length ? '<div class="pr-facts">' + facts.map(x => '<div><b>' + escapeHtml(x[0]) + '</b><small>' + x[1] + '</small></div>').join('') + '</div>' : '') + '</section>' +
           (out ? '<div class="pr-out">✚ ' + escapeHtml(out) + (why ? '<small>' + escapeHtml(why) + '</small>' : '') + '</div>' : '') +
           (stats.length ? '<div class="pr-tiles">' + tiles.map(x => '<div><b>' + x[0] + '</b><small>' + x[1] + '</small></div>').join('') + '</div>' : '') +
@@ -2002,6 +2012,268 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
           else if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(() => showToast('Link copied')).catch(() => {});
         });
       }
+
+      // Team profile: its own screen, reached by tapping a club almost anywhere
+      let club = null;
+      const clubs = Object.create(null);
+
+      // ESPN and API-Football don't always spell a club the same way
+      const ALIASES = { 'wolverhampton wanderers': 'wolves', 'internazionale': 'inter', 'bayern munich': 'bayern munchen', 'brighton hove albion': 'brighton', 'fc cologne': '1 fc koln', 'tottenham hotspur': 'tottenham', 'west ham united': 'west ham', 'newcastle united': 'newcastle', 'leeds united': 'leeds', 'man utd': 'manchester united', 'man united': 'manchester united', 'man city': 'manchester city', 'nottm forest': 'nottingham forest' };
+      const COUNTRIES = { eng: ['England', 'Wales'], esp: ['Spain'], ita: ['Italy'], ger: ['Germany'], fra: ['France', 'Monaco'], sco: ['Scotland'], ned: ['Netherlands'], por: ['Portugal'], usa: ['USA', 'Canada'] };
+      const teamWords = n => plain(n).replace(/[^a-z0-9]+/g, ' ').replace(/\b(afc|fc|cf)\b/g, '').replace(/\s+/g, ' ').trim();
+      const teamIds = Object.create(null);
+
+      async function findTeamId(name, lid) {
+        const key = lid + '|' + name;
+        if (teamIds[key]) return teamIds[key];
+        const wanted = ALIASES[teamWords(name)] || teamWords(name);
+        const countries = COUNTRIES[String(lid || '').split('.')[0]] || [];
+        const squash = s => s.replace(/ /g, '');
+        const score = t => {
+          const n = squash(teamWords(t.team.name)), w = squash(wanted);
+          // youth and women's sides share the name
+          if (/\b(u\d\d|w|women|ii|b)\b/i.test(t.team.name)) return 0;
+          const match = n === w ? 100 : w.includes(n) ? 70 : n.includes(w) ? 50 : 0;
+          return match ? match + (countries.includes(t.team.country) ? 40 : 0) : 0;
+        };
+        const longest = wanted.split(' ').sort((a, b) => b.length - a.length)[0];
+        for (const term of new Set([wanted, longest])) {
+          if (term.length < 3) continue;
+          const found = await afGet('teams?search=' + encodeURIComponent(term));
+          const best = found.map(t => ({ t, s: score(t) })).filter(x => x.s).sort((a, b) => b.s - a.s)[0];
+          if (best) return (teamIds[key] = best.t.team.id);
+        }
+        return null;
+      }
+
+      function openTeam(id, hint) {
+        if (location.hash !== '#team=' + id) setUrl('#team=' + id, true);
+        hideProfile();
+        showTeam(id, hint);
+      }
+
+      async function openTeamByName(name, lid) {
+        if (!hasAf()) return showToast('Team pages aren’t available');
+        try {
+          const id = await findTeamId(name, lid);
+          if (id) openTeam(id, { name }); else showToast('Couldn’t find that team');
+        } catch (e) { showToast('Couldn’t open that team'); }
+      }
+
+      function showTeam(id, hint) {
+        if (club && String(club.id) === String(id)) return;
+        const seen = clubs[id], fresh = seen && Date.now() - seen.at < 300000;
+        club = fresh ? seen : (clubs[id] = { id: Number(id), at: Date.now(), hint: hint || {}, tab: 'Overview', filter: 'All', way: 'In' });
+        document.getElementById('team').classList.add('open');
+        drawTeam();
+        document.getElementById('team').scrollTop = 0;
+        if (!fresh) loadTeam(club);
+      }
+
+      function hideTeam() {
+        club = null;
+        document.getElementById('team').classList.remove('open');
+      }
+
+      function closeTeam() {
+        if (history.state && history.state.pp) history.back();
+        else { setUrl(pm ? matchHash() : screenHash()); hideTeam(); }
+      }
+
+      // Long lists stay in memory only, so they don't fill the phone's storage
+      function bigGet(path) {
+        const hit = profileMemo[path];
+        if (hit && Date.now() - hit.at < 1800000) return hit.p;
+        const p = afRaw(path);
+        profileMemo[path] = { at: Date.now(), p };
+        p.catch(() => { delete profileMemo[path]; });
+        return p;
+      }
+
+      function loadTeam(t) {
+        const id = t.id, now = new Date(), guess = now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
+        const set = (key, value) => { t[key] = value; if (club === t) drawTeam(); };
+        const part = (key, promise) => promise.then(v => set(key, v), () => set(key, false));
+        part('info', afGet('teams?id=' + id).then(r => r[0] || false));
+        part('coach', afGet('coachs?team=' + id).then(r => r.find(c => (c.career || []).some(x => x.team && x.team.id === id && !x.end)) || r[0] || null));
+        part('recent', afGet('fixtures?team=' + id + '&last=15'));
+        part('next', afGet('fixtures?team=' + id + '&next=10').then(list => {
+          const first = list.slice().sort((a, b) => new Date(a.fixture.date) - new Date(b.fixture.date))[0];
+          if (first) part('out', afGet('injuries?fixture=' + first.fixture.id).then(r => r.filter(x => x.team.id === id)));
+          else set('out', []);
+          return list;
+        }));
+        part('squad', afGet('players/squads?team=' + id).then(r => (r[0] && r[0].players) || []));
+        part('moves', bigGet('transfers?team=' + id));
+
+        // the domestic league decides the table and the season
+        afGet('leagues?team=' + id + '&current=true').then(list => {
+          const found = list.find(x => x.league.type === 'League' && x.country.name !== 'World') || list.find(x => x.league.type === 'League');
+          const season = (found && found.seasons[0] && found.seasons[0].year) || guess;
+          set('season', season); set('league', found ? found.league : null);
+          const pages = async () => {
+            let all = [];
+            for (let page = 1; page <= 4; page++) {
+              const r = await bigGet('players?team=' + id + '&season=' + season + '&page=' + page);
+              all = all.concat(r);
+              if (r.length < 20) break;
+            }
+            return all;
+          };
+          part('stats', pages());
+          if (!found) { set('table', []); set('numbers', null); return; }
+          part('table', afGet('standings?league=' + found.league.id + '&season=' + season).then(r => (r[0] && r[0].league.standings) || []));
+          part('numbers', afGet('teams/statistics?league=' + found.league.id + '&season=' + season + '&team=' + id));
+        }).catch(() => { set('league', null); set('table', false); set('stats', false); set('numbers', false); });
+      }
+
+      const played = f => /^(FT|AET|PEN)$/.test(f.fixture.status.short);
+      const fxDay = f => new Date(f.fixture.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+      const fxTime = f => new Date(f.fixture.date).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      const logo = (url, cls) => url ? '<img class="' + cls + '" src="' + escapeHtml(url) + '" alt="" onerror="this.style.visibility=\'hidden\'">' : '';
+      function outcome(f, id) {
+        const home = f.teams.home.id === id, us = home ? f.goals.home : f.goals.away, them = home ? f.goals.away : f.goals.home;
+        const pens = f.score && f.score.penalty;
+        return { home, other: home ? f.teams.away : f.teams.home, score: us + ' - ' + them, result: us > them ? 'W' : us < them ? 'L' : 'D',
+          pens: pens && pens.home !== null && pens.home !== undefined ? (home ? pens.home + '-' + pens.away : pens.away + '-' + pens.home) : '' };
+      }
+      const byDate = (list, dir) => list.slice().sort((a, b) => dir * (new Date(a.fixture.date) - new Date(b.fixture.date)));
+
+      // One player's totals for this club
+      function squadRecord(t, x) {
+        const list = (x.statistics || []).filter(s => s.team && s.team.id === t.id);
+        const s = seasonSummary(list);
+        return { id: x.player.id, name: x.player.name, photo: x.player.photo, apps: s.apps, goals: s.n('goals', 'total'), assists: s.n('goals', 'assists'), saves: s.n('goals', 'saves'), rating: Number(s.rating) || 0 };
+      }
+
+      function teamOverview(t) {
+        let html = '';
+        const next = t.next && byDate(t.next, 1)[0];
+        if (t.next === undefined) html += prBlock('Next match', '', NA('Loading…'));
+        else if (next) {
+          const side = x => '<button type="button" class="tm-side" data-team="' + x.id + '">' + logo(x.logo, 'tm-logo') + '<b>' + escapeHtml(x.name) + '</b></button>';
+          html += prBlock('Next match', '', '<div class="tm-next">' + side(next.teams.home) + '<div><b>' + fxTime(next) + '</b><small>' + day(next.fixture.date) + '</small></div>' + side(next.teams.away) + '</div><div class="tm-foot"><span>' + escapeHtml(next.league.name) + '</span><span>' + escapeHtml((next.fixture.venue && next.fixture.venue.name) || '') + '</span></div>');
+        }
+        if (t.out && t.out.length) html += prBlock('Unavailable for next match', String(t.out.length), t.out.map(x => '<button type="button" class="tm-row" data-player-id="' + x.player.id + '" data-name="' + escapeHtml(x.player.name) + '"><span><b>' + escapeHtml(x.player.name) + '</b><small>' + escapeHtml(x.player.reason || '') + '</small></span><em class="tm-tag' + (/question|doubt/i.test(x.player.type || '') ? ' maybe' : '') + '">' + (/question|doubt/i.test(x.player.type || '') ? 'DOUBT' : 'OUT') + '</em></button>').join(''));
+
+        const done = t.recent && byDate(t.recent.filter(played), -1).slice(0, 5);
+        html += prBlock('Recent results', 'LAST 5', t.recent === undefined ? NA('Loading…') : !done || !done.length ? NA('No results found.') : done.map(f => {
+          const o = outcome(f, t.id);
+          return '<button type="button" class="tm-row" data-team="' + o.other.id + '"><i class="tm-res ' + o.result + '">' + o.result + '</i><span><b>vs ' + escapeHtml(o.other.name) + ' (' + (o.home ? 'H' : 'A') + ')</b><small>' + escapeHtml(f.league.name) + ' · ' + fxDay(f) + (o.pens ? ' · pens ' + o.pens : '') + '</small></span><strong>' + o.score + '</strong></button>';
+        }).join(''));
+
+        if (t.stats === undefined) html += prBlock('Season leaders', '', NA('Loading…'));
+        else if (t.stats && t.stats.length) {
+          const all = t.stats.map(x => squadRecord(t, x));
+          const lead = (label, key, list) => {
+            const best = list.filter(x => x[key] > 0).sort((a, b) => b[key] - a[key])[0];
+            return best ? '<button type="button" class="tm-lead" data-player-id="' + best.id + '" data-name="' + escapeHtml(best.name) + '"><small>' + label + '</small><b>' + (key === 'rating' ? best[key].toFixed(2) : best[key]) + '</b><span>' + escapeHtml(best.name) + '</span></button>' : '';
+          };
+          // a rating from one or two games doesn't count
+          const regulars = Math.max(...all.map(x => x.apps), 0) / 3;
+          html += prBlock('Season leaders', t.season + '/' + String(t.season + 1).slice(2), '<div class="tm-leads">' + lead('Top scorer', 'goals', all) + lead('Top assists', 'assists', all) + lead('Best rating', 'rating', all.filter(x => x.apps >= regulars)) + '</div>');
+        }
+
+        const n = t.numbers;
+        if (n && n.fixtures) {
+          const v = x => x === null || x === undefined ? '–' : x;
+          const shape = (n.lineups || []).slice().sort((a, b) => b.played - a.played)[0];
+          const rows = [['Goals scored', v(n.goals.for.total.total) + ' (' + v(n.goals.for.average.total) + ' a game)'], ['Goals conceded', v(n.goals.against.total.total) + ' (' + v(n.goals.against.average.total) + ' a game)'], ['Clean sheets', v(n.clean_sheet.total)], ['Failed to score', v(n.failed_to_score.total)], ['Longest winning run', v(n.biggest.streak.wins)], ['Most used formation', shape ? shape.formation : '–']];
+          html += prBlock('Season numbers', escapeHtml(t.league.name), rows.map(r => prLine(r[0], escapeHtml(r[1]))).join(''));
+        }
+        const venue = t.info && t.info.venue;
+        if (venue && venue.name) html += prBlock('Stadium', '', (venue.image ? logo(venue.image, 'tm-ground') : '') + [['Name', venue.name], ['City', venue.city], ['Capacity', venue.capacity && venue.capacity.toLocaleString('en-GB')], ['Surface', venue.surface && venue.surface[0].toUpperCase() + venue.surface.slice(1)], ['Founded', t.info.team.founded]].filter(x => x[1]).map(x => prLine(x[0], escapeHtml(x[1]))).join(''));
+        return html;
+      }
+
+      function teamFixtures(t) {
+        if (t.recent === undefined || t.next === undefined) return NA('Loading fixtures…');
+        const up = byDate(t.next || [], 1), done = byDate((t.recent || []).filter(played), -1);
+        const list = t.filter === 'Upcoming' ? up : t.filter === 'Results' ? done : up.concat(done);
+        const chips_ = '<div class="pr-chips">' + ['All', 'Upcoming', 'Results'].map(c => '<button type="button" data-filter-team="' + c + '" class="' + (c === t.filter ? 'on' : '') + '">' + c + '</button>').join('') + '</div>';
+        return chips_ + (list.map(f => {
+          const o = outcome(f, t.id);
+          return '<button type="button" class="pr-card tm-fx" data-team="' + o.other.id + '"><span><small>' + fxDay(f) + ' · ' + escapeHtml(f.league.name) + ' · ' + (o.home ? 'H' : 'A') + '</small><b>' + escapeHtml(f.teams.home.name) + ' vs ' + escapeHtml(f.teams.away.name) + '</b></span><strong>' + (played(f) ? f.goals.home + ' - ' + f.goals.away : fxTime(f)) + '</strong></button>';
+        }).join('') || NA('Nothing listed.'));
+      }
+
+      function teamSquad(t) {
+        if (t.squad === undefined) return NA('Loading squad…');
+        if (!t.squad || !t.squad.length) return NA('No squad listed.');
+        const records = new Map((t.stats || []).map(x => [x.player.id, squadRecord(t, x)]));
+        return ['Goalkeeper', 'Defender', 'Midfielder', 'Attacker'].map(pos => {
+          const players = t.squad.filter(p => p.position === pos).sort((a, b) => (a.number || 99) - (b.number || 99));
+          return !players.length ? '' : prBlock(pos + 's', String(players.length), players.map(p => {
+            const r = records.get(p.id);
+            return '<button type="button" class="tm-row" data-player-id="' + p.id + '" data-name="' + escapeHtml(p.name) + '"><i class="tm-num">' + (p.number || '–') + '</i>' + faceImg({ photo: p.photo }, p.name) + '<span><b>' + escapeHtml(p.name) + '</b><small>' + (p.age ? 'Age ' + p.age : '') + '</small></span>' +
+              (r && r.apps ? '<strong>' + (pos === 'Goalkeeper' ? r.saves + ' saves' : r.goals + 'G / ' + r.assists + 'A') + '<small>' + r.apps + ' apps</small></strong>' : '') + '</button>';
+          }).join(''));
+        }).join('');
+      }
+
+      function teamTable(t) {
+        if (t.table === undefined) return NA('Loading table…');
+        if (!t.table || !t.table.length) return NA('No league table for this team.');
+        return t.table.map(group => prBlock(escapeHtml((group[0] && group[0].group) || (t.league && t.league.name) || 'Table'), '', '<div class="table-wrap"><table class="st"><tr><th>#</th><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr>' +
+          group.map(r => '<tr class="' + (r.team.id === t.id ? 'lv-mine' : '') + '" data-team="' + r.team.id + '"><td>' + r.rank + '</td><td>' + escapeHtml(r.team.name) + '</td><td>' + r.all.played + '</td><td>' + r.all.win + '</td><td>' + r.all.draw + '</td><td>' + r.all.lose + '</td><td>' + (r.goalsDiff > 0 ? '+' : '') + r.goalsDiff + '</td><td><b>' + r.points + '</b></td></tr>').join('') + '</table></div>')).join('');
+      }
+
+      function teamTransfers(t) {
+        if (t.moves === undefined) return NA('Loading transfers…');
+        const since = new Date(Date.now() - 370 * 86400000).toISOString().slice(0, 10);
+        const list = [], seen = new Set();
+        (t.moves || []).forEach(x => (x.transfers || []).forEach(m => {
+          const side = t.way === 'In' ? m.teams.in : m.teams.out, other = t.way === 'In' ? m.teams.out : m.teams.in;
+          const key = x.player.id + '|' + m.date;
+          if (side.id !== t.id || !m.date || m.date < since || seen.has(key)) return;
+          seen.add(key);
+          list.push({ player: x.player, other, date: m.date, type: m.type });
+        }));
+        list.sort((a, b) => b.date.localeCompare(a.date));
+        return '<div class="pr-chips">' + ['In', 'Out'].map(w => '<button type="button" data-way="' + w + '" class="' + (w === t.way ? 'on' : '') + '">' + w + '</button>').join('') + '</div>' +
+          (list.length ? prBlock(t.way === 'In' ? 'Arrivals' : 'Departures', 'LAST 12 MONTHS', list.map(m => '<button type="button" class="tm-row" data-player-id="' + m.player.id + '" data-name="' + escapeHtml(m.player.name) + '"><span><b>' + escapeHtml(m.player.name) + '</b><small>' + escapeHtml((t.way === 'In' ? 'From ' : 'To ') + (m.other.name || 'Unknown') + ' · ' + new Date(m.date).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })) + '</small></span><em class="tm-tag fee">' + escapeHtml(fee(m.type)) + '</em></button>').join('')) : NA('No transfers listed in the last 12 months.'));
+      }
+
+      function drawTeam() {
+        const t = club;
+        if (!t) return;
+        const box = document.getElementById('team'), top = box.scrollTop;
+        const info = (t.info && t.info.team) || {}, venue = (t.info && t.info.venue) || {};
+        const name = info.name || t.hint.name || 'Team';
+        // follow under the same name the fixture lists use
+        const favName = t.hint.name || name;
+        const following = state.favorites.includes(favName);
+        const row = [].concat(...(t.table || [])).find(r => r.team.id === t.id);
+        const form = t.recent ? byDate(t.recent.filter(played), -1).slice(0, 5).reverse().map(f => outcome(f, t.id).result) : [];
+        const nth = n => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');
+        const tabs = { Overview: teamOverview, Fixtures: teamFixtures, Squad: teamSquad, Table: teamTable, Transfers: teamTransfers };
+        box.innerHTML = '<div class="pr-wrap"><div class="pr-head"><button type="button" class="pr-back" aria-label="Back">‹</button><b>' + escapeHtml(name) + '</b><button type="button" class="pr-share" aria-label="Share">↗</button><button type="button" class="pr-follow' + (following ? ' on' : '') + '">' + (following ? '✓ Following' : '+ Follow') + '</button></div>' +
+          '<section class="pr-card"><div class="pr-id">' + (info.logo ? logo(info.logo, 'tm-crest') : '') + '<div><b>' + escapeHtml(name) + '</b><small class="tm-meta">' + escapeHtml([venue.name, venue.city, t.coach && t.coach.name].filter(Boolean).join(' · ')) + '</small>' + (row ? '<span><u>' + nth(row.rank).toUpperCase() + ' · ' + escapeHtml(t.league.name) + '</u></span>' : '') + '</div></div>' +
+          (form.length ? '<div class="tm-form"><small>LAST 5 FORM</small><span>' + form.map(r => '<i class="tm-res ' + r + '">' + r + '</i>').join('') + '</span></div>' : '') + '</section>' +
+          (row ? '<div class="pr-tiles">' + [[row.all.played, 'Played'], [row.all.win + '-' + row.all.draw + '-' + row.all.lose, 'W-D-L'], [(row.goalsDiff > 0 ? '+' : '') + row.goalsDiff, 'GD'], [row.points, 'Pts']].map(x => '<div><b>' + x[0] + '</b><small>' + x[1] + '</small></div>').join('') + '</div>' : '') +
+          '<nav class="pr-tabs tm-tabs">' + Object.keys(tabs).map(k => '<button type="button" data-tmtab="' + k + '" class="' + (k === t.tab ? 'on' : '') + '">' + k + '</button>').join('') + '</nav>' +
+          (t.info === false ? NA('Couldn’t load this team. Go back and try again.') : tabs[t.tab](t)) + '</div>';
+        box.scrollTop = top;
+        const on = (sel, fn) => box.querySelectorAll(sel).forEach(el => { el.onclick = () => fn(el); });
+        on('.pr-back', closeTeam);
+        on('[data-tmtab]', b => { t.tab = b.dataset.tmtab; drawTeam(); });
+        on('[data-filter-team]', b => { t.filter = b.dataset.filterTeam; drawTeam(); });
+        on('[data-way]', b => { t.way = b.dataset.way; drawTeam(); });
+        on('[data-player-id]', b => openProfile(b.dataset.playerId, { name: b.dataset.name }));
+        on('.pr-follow', () => { toggleFavorite(favName); drawTeam(); });
+        on('.pr-share', () => {
+          if (navigator.share) navigator.share({ text: name, url: location.href }).catch(() => {});
+          else if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(() => showToast('Link copied')).catch(() => {});
+        });
+      }
+
+      // Anything marked with a team id or name opens that team
+      document.addEventListener('click', e => {
+        const el = e.target.closest && e.target.closest('[data-team],[data-tname]');
+        if (!el) return;
+        if (el.dataset.team) { if (!club || String(club.id) !== el.dataset.team) openTeam(el.dataset.team); }
+        else openTeamByName(el.dataset.tname, el.dataset.tl);
+      });
 
       // Player names in the search box
       let searchTimer = null;
@@ -2166,7 +2438,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
           return escapeHtml(Array.from(by, ([name, mins]) => name + ' ' + mins.join(', ')).join(' · '));
         };
         const reds = s => pm.data ? events().filter(e => !e.shootout && /\bred\b/i.test(e.type.text) && isSide(e.team, s)).length : (s ? m.awayRed : m.homeRed) || 0;
-        const team = s => '<div><span class="crest-wrap">' + renderBadge(teamName(s), s ? m.awayBadge : m.homeBadge) + redBadge(reds(s)) + '</span><b>' + escapeHtml(teamName(s)) + '</b></div>';
+        const team = s => '<div class="tm-link"' + ' data-tname="' + escapeHtml(fullName(s).displayName || teamName(s)) + '" data-tl="' + m.lid + '"' + '><span class="crest-wrap">' + renderBadge(teamName(s), s ? m.awayBadge : m.homeBadge) + redBadge(reds(s)) + '</span><b>' + escapeHtml(teamName(s)) + '</b></div>';
         const tabs = Object.assign(pm.post ? { Summary: summaryTab } : { Timeline: timelineTab }, { Commentary: commentaryTab, Stats: statsTab, Lineups: lineupsAll, H2H: h2hTab, Standings: tableTab });
         box.innerHTML = '<div class="pm-wrap"><div class="pm-top lv-top"><div class="pm-bar1"><button type="button" id="pmBack">‹</button><b style="flex:1"></b><span class="lv-pill">' + (pm.post || (state_ && state_.state === 'post') ? 'FULL TIME' : '● LIVE ' + escapeHtml(clock)) + '</span></div><div class="pm-teams">' + team(0) + '<div><b class="pm-time">' + escapeHtml(score(0)) + ' - ' + escapeHtml(score(1)) + '</b><small>' + escapeHtml(comp(0) && comp(0).shootoutScore != null ? 'Penalties ' + comp(0).shootoutScore + ' - ' + comp(1).shootoutScore : m.venue || '') + '</small></div>' + team(1) + '</div><div class="lv-scorers"><span>' + scorers(0) + '</span><span>⚽</span><span>' + scorers(1) + '</span></div><div class="pm-actions">' +
           [0, 1].map(s => '<button type="button" data-fav="' + s + '">' + (state.favorites.includes(teamName(s)) ? '★ Following ' : '☆ Follow ') + escapeHtml(teamName(s)) + '</button>').join('') +
@@ -2187,7 +2459,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
       // One saved copy of each API-Football answer, shared by every feature, to stay under the limits
       const afMemo = Object.create(null);
       function afGet(path) {
-        const mins = /squads/.test(path) ? 10080 : /headtohead/.test(path) ? 1440 : /fixtures\/players|fixtures\?id=/.test(path) ? (pm && pm.live && !pm.post ? 1 : 5) : /injuries/.test(path) ? 60 : 360;
+        const mins = /standings|fixtures\?team=/.test(path) ? 30 : /squads/.test(path) ? 1440 : /headtohead/.test(path) ? 1440 : /fixtures\/players|fixtures\?id=/.test(path) ? (pm && pm.live && !pm.post ? 1 : 5) : /injuries/.test(path) ? 60 : 360;
         const key = 'pp_c_' + path, fresh = x => x && Date.now() - x.at < mins * 60000;
         if (fresh(afMemo[key])) return afMemo[key].p;
         let saved = null;
@@ -2422,7 +2694,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
       function drawPre() {
         if (pm.live) { drawLive(); return; }
         const box = document.getElementById('preMatch'), m = pm.m, top = box.scrollTop;
-        const team = s => { const t = tableRow(s); return '<div>' + renderBadge(teamName(s), s ? m.awayBadge : m.homeBadge) + '<b>' + escapeHtml(teamName(s)) + '</b><small>' + (t && t('rank') ? '#' + t('rank') + ' · ' + t('points') + ' pts' : '') + '</small></div>'; };
+        const team = s => { const t = tableRow(s); return '<div class="tm-link"' + ' data-tname="' + escapeHtml(fullName(s).displayName || teamName(s)) + '" data-tl="' + m.lid + '"' + '>' + renderBadge(teamName(s), s ? m.awayBadge : m.homeBadge) + '<b>' + escapeHtml(teamName(s)) + '</b><small>' + (t && t('rank') ? '#' + t('rank') + ' · ' + t('points') + ' pts' : '') + '</small></div>'; };
         const tabs = { Preview: previewTab, Lineups: lineupsAll, H2H: h2hTab, Table: tableTab };
         box.innerHTML = '<div class="pm-wrap"><div class="pm-top"><div class="pm-bar1"><button type="button" id="pmBack">‹</button><b style="flex:1"></b></div><div class="pm-teams">' + team(0) +
           '<div><b class="pm-time">' + escapeHtml(m.time) + '</b><small>' + day(m.date) + '<br>KICKOFF IN</small><small id="pmCount"></small></div>' + team(1) + '</div><div class="pm-actions">' +
@@ -2445,13 +2717,13 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
       const matchHash = () => '#match=' + pm.m.lid + '/' + pm.m.id + '/' + pm.tab.toLowerCase();
       const setUrl = (hash, push) => {
         // a match updating underneath mustn't take over the profile's link
-        if (!push && profile && hash.startsWith('#match=') && location.hash.startsWith('#player=')) return;
+        if (!push && hash.startsWith('#match=') && /^#(player|team)=/.test(location.hash)) return;
         history[push ? 'pushState' : 'replaceState'](push ? { pp: 1 } : history.state, '', location.pathname + location.search + hash);
       };
       const screenHash = () => PAGES.includes(state.activeTab) ? '#' + state.activeTab : state.selectedDate === toIsoDate(new Date()) ? '' : '#date=' + state.selectedDate;
 
       function syncScreenUrl() {
-        if (pm || /^#(match|player)=/.test(location.hash)) return;
+        if (pm || /^#(match|player|team)=/.test(location.hash)) return;
         const hash = screenHash();
         if (hash === location.hash) return;
         // a new tab is a new step for the back button; flicking through dates is not
@@ -2504,8 +2776,11 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
       let opening = '';
       async function route() {
         const player = location.hash.match(/^#player=(\d+)$/);
-        if (player) { showProfile(player[1], playerHits[player[1]]); return; }
+        if (player) { hideTeam(); showProfile(player[1], playerHits[player[1]]); return; }
         hideProfile();
+        const side = location.hash.match(/^#team=(\d+)$/);
+        if (side) { showTeam(side[1]); return; }
+        hideTeam();
         const found = location.hash.match(/^#match=([a-z0-9._]+)\/(\d+)(?:\/(\w+))?$/i);
         if (!found) {
           opening = '';
@@ -2848,7 +3123,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
             const zone = zoneAt(lid, list.length, i + 1, notes[i]), colour = zone ? zone[1] : '';
             if (zone) zones.set(zone[0], colour);
             const dot = L.playing[r.e.team.id];
-            return '<tr class="' + ((mine || []).includes(String(r.e.team.id)) ? 'lv-mine' : '') + '"><td style="border-left:6px solid ' + (colour || 'transparent') + '">' + (i + 1) + arrow(L.move[r.e.team.id]) + '</td><td>' + escapeHtml(r.e.team.shortDisplayName || r.e.team.displayName) + (dot ? '<i class="dot" style="background:' + dot + '"></i>' : '') + '</td><td>' + r.P + '</td><td>' + r.W + '</td><td>' + r.D + '</td><td>' + r.L + '</td><td>' + (r.GD > 0 ? '+' : '') + r.GD + '</td><td><b>' + r.Pts + '</b></td></tr>';
+            return '<tr class="' + ((mine || []).includes(String(r.e.team.id)) ? 'lv-mine' : '') + '"><td style="border-left:6px solid ' + (colour || 'transparent') + '">' + (i + 1) + arrow(L.move[r.e.team.id]) + '</td><td class="tm-link" data-tname="' + escapeHtml(r.e.team.displayName) + '" data-tl="' + lid + '">' + escapeHtml(r.e.team.shortDisplayName || r.e.team.displayName) + (dot ? '<i class="dot" style="background:' + dot + '"></i>' : '') + '</td><td>' + r.P + '</td><td>' + r.W + '</td><td>' + r.D + '</td><td>' + r.L + '</td><td>' + (r.GD > 0 ? '+' : '') + r.GD + '</td><td><b>' + r.Pts + '</b></td></tr>';
           }).join('');
           return (t.groups.length > 1 ? msg(escapeHtml(group.name)) : '') + '<div class="table-wrap"><table class="st"><tr><th>#</th><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr>' + body + '</table></div>';
         }).join('');
@@ -3039,7 +3314,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         document.getElementById('plSheet').onclick = e => { if (e.target.id === 'plSheet') closePlayer(); };
         window.addEventListener('popstate', route);
         window.addEventListener('hashchange', route);
-        if (!location.hash || location.hash.startsWith('#player=')) render();
+        if (!location.hash || /^#(player|team)=/.test(location.hash)) render();
         route();
       });
     })();
