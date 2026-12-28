@@ -928,7 +928,9 @@ body.on-news .top-header{display:none}
         drawPre();
         clearInterval(pmTimer);
         pmTimer = setInterval(tick, 1000);
-        try { me.data = await afSummary(match.lid, match.id); }
+        let extra = null;
+        const later = x => { extra = x; if (pm === me && me.data) { Object.assign(me.data, x); drawPre(); } };
+        try { me.data = await afSummary(match.lid, match.id, later); if (extra) Object.assign(me.data, extra); }
         catch (_) { me.error = true; me.data = {}; }
         if (pm !== me) return;
         drawPre();
@@ -1247,9 +1249,12 @@ body.on-news .top-header{display:none}
         box.classList.add('open');
         box.scrollTop = 0;
         clearInterval(pmTimer);
+        let extra = null;
+        const later = x => { extra = x; if (pm === me && me.data) { Object.assign(me.data, x); drawPre(); } };
         const refresh = async () => {
           try {
-            const d = await afSummary(match.lid, match.id);
+            const d = await afSummary(match.lid, match.id, later);
+            if (extra) Object.assign(d, extra);
             if (pm !== me) return;
             me.data = d; me.error = false;
           } catch (_) {
@@ -2922,8 +2927,13 @@ body.on-news .top-header{display:none}
         return v.some(isNaN) ? null : v;
       };
       // everything a match page needs
-      async function afSummary(lid, id) {
-        const f = await fixtureOf(id, 14000), ev = afEvent(f), events = afEvents(f);
+      // old results don't change, so they are kept while the app is open
+      const oldMatches = Object.create(null), extrasGot = Object.create(null);
+      // the match itself comes first; form and table are handed to later() when they arrive
+      async function afSummary(lid, id, later) {
+        const f = oldMatches[id] || await fixtureOf(id, 14000);
+        if (AF_OVER.includes(f.fixture.status.short) && Date.now() - Date.parse(f.fixture.date) > 6 * 3600000 && (f.lineups || []).length) oldMatches[id] = f;
+        const ev = afEvent(f), events = afEvents(f);
         const before = Date.parse(f.fixture.date);
         const form = async t => {
           const list = await afGet('fixtures?team=' + t.id + '&last=15').catch(() => []);
@@ -2932,7 +2942,12 @@ body.on-news .top-header{display:none}
             return { id: String(x.fixture.id), gameDate: x.fixture.date, gameResult: mine > theirs ? 'W' : mine < theirs ? 'L' : 'D' };
           }) };
         };
-        const [last, table] = await Promise.all([Promise.all([form(f.teams.home), form(f.teams.away)]), afStandings(lid).catch(() => [])]);
+        const got = extrasGot[id];
+        if (!got) Promise.all([Promise.all([form(f.teams.home), form(f.teams.away)]), afStandings(lid).catch(() => [])]).then(([last, table]) => {
+          const x = { lastFiveGames: last, standings: { groups: afGroups(table) } };
+          if (table.length && last.every(t => t.events.length)) extrasGot[id] = x;
+          if (later) later(x);
+        });
         const venue = f.fixture.venue || {};
         return {
           header: { competitions: [ev.competitions[0]] },
@@ -2940,7 +2955,7 @@ body.on-news .top-header{display:none}
           rosters: afRosters(f), keyEvents: events, commentary: events.map(e => ({ time: e.clock, text: e.text })),
           boxscore: { teams: afBox(f) }, xg: afXg(f),
           gameInfo: { venue: { fullName: venue.name || '', address: { city: venue.city || '' } }, officials: f.fixture.referee ? [{ fullName: f.fixture.referee.split(',')[0], position: { name: 'Referee' } }] : [] },
-          lastFiveGames: last, standings: { groups: afGroups(table) }
+          lastFiveGames: got ? got.lastFiveGames : [], standings: got ? got.standings : { groups: [] }
         };
       }
 
