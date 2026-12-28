@@ -1372,13 +1372,13 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
       async function loadHighlights(me) {
         if (!WORKER_URL || me.video !== undefined) return;
         me.video = null;
-        const key = 'pp_yt_' + me.m.id;
+        const key = 'pp_yt2_' + me.m.id;
         try {
           const kept = JSON.parse(localStorage.getItem(key));
           if (kept && (kept.id || Date.now() - kept.at < 3600000)) { me.video = kept; if (kept.id && pm === me) drawPre(); return; }
         } catch (e) { /* ask again */ }
         try {
-          const q = new URLSearchParams({ home: fullName(0).displayName, away: fullName(1).displayName, h2: me.m.home, a2: me.m.away, date: new Date(me.m.date).toISOString().slice(0, 10) });
+          const q = new URLSearchParams({ home: fullName(0).displayName, away: fullName(1).displayName, h2: me.m.home, a2: me.m.away, date: new Date(me.m.date).toISOString().slice(0, 10), league: me.m.lid || '' });
           const res = await fetch(WORKER_URL + '/highlights?' + q);
           if (!res.ok) return;
           const v = await res.json();
