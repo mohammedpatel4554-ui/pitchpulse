@@ -1367,7 +1367,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
       function highlightsCard() {
         loadHighlights(pm);
         const v = pm.video;
-        return v && v.id ? card('Highlights', 'YOUTUBE', '<a class="yt" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=' + encodeURIComponent(v.id) + '"><div><img src="https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/hqdefault.jpg" alt=""><em>▶</em></div><b>' + escapeHtml(v.title) + '</b><small>' + escapeHtml(v.channel) + '</small></a>') : '';
+        return v && v.id ? card('Highlights', 'YOUTUBE', '<a class="yt" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=' + encodeURIComponent(v.id) + '"><div><img src="https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/maxresdefault.jpg" onload="if(this.naturalWidth<=120)this.src=this.src.replace(\'maxres\',\'hq\')" onerror="this.onerror=null;this.src=this.src.replace(\'maxres\',\'hq\')" alt=""><em>▶</em></div><b>' + escapeHtml(v.title) + '</b><small>' + escapeHtml(v.channel) + '</small></a>') : '';
       }
       async function loadHighlights(me) {
         if (!WORKER_URL || me.video !== undefined) return;
