@@ -105,6 +105,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 #league.open{display:block}
 .lg-link{cursor:pointer}
 .feat-card b{white-space:nowrap}
+.feat-h{font:800 13px var(--cond);letter-spacing:.5px;text-transform:uppercase;color:#5c6b62;margin:2px 2px -2px}.feat-card small.feat-day{display:block;font-size:11px;font-weight:700;color:var(--pitch)}.feat-card b.now{color:#c0102b}.fav-card{border:2px solid #e8c15a}
 .match-row .kickoff-time{line-height:1.05;text-align:center}
 .lg-wrap{max-width:680px;margin:0 auto;padding-bottom:40px}
 .lg-wrap button{font-family:inherit;cursor:pointer;color:inherit}
@@ -212,7 +213,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .ev{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--chalk)}.ev.away{flex-direction:row-reverse;text-align:right}.ev>div{min-width:0}.ev small{display:block;color:var(--muted)}.ev-min{width:40px;font:800 16px var(--cond)}.ev-score{border:2px solid var(--pitch);border-radius:20px;padding:2px 9px;white-space:nowrap;font:800 16px var(--cond)}
 .ev-half{text-align:center;font:800 15px var(--cond);background:var(--paper);padding:5px;border-radius:6px;margin:6px 0}
 .lv-tabs{overflow-x:auto}
-.brand-wrap{flex:none;gap:6px}.brand-wrap svg{width:24px;height:24px}
+.brand-wrap{flex:none;gap:6px}.brand-wrap svg{width:32px;height:32px}.brand em{color:#6fdc9a}.brand{font-style:italic}
 .header-row .head-search{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:#00000033;border:1px solid #ffffff44;border-radius:20px;padding:8px 12px;color:#ffffffaa;white-space:nowrap;overflow:hidden}.head-search svg{width:16px;height:16px;flex:none}.head-search span{overflow:hidden;text-overflow:ellipsis}
 .day-nav{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:10px}.day-nav button{background:none;border:0;font:800 20px var(--cond);text-transform:uppercase}.day-nav #prevDay,.day-nav #nextDay{width:34px;height:34px;border-radius:50%;background:#ffffff1a}
 .date-strip .date-item{flex:1 0 46px;background:#ffffff14;border:0;border-radius:10px;padding:8px 0;font:700 12px var(--cond);text-transform:uppercase}.date-item b{display:block;font-size:20px}.date-strip .date-item.active{background:#fff;color:var(--ink)}
@@ -298,6 +299,7 @@ body.on-news .top-header{display:none}
 .mc-head{display:flex;align-items:center;gap:8px;padding:12px}.mc-head b{font:800 19px var(--cond);white-space:nowrap}.mc-head small{white-space:nowrap;background:#eef1ec;border-radius:999px;padding:3px 8px;font-size:11px}.mc .mc-head button{white-space:nowrap;margin-left:auto;background:#0b5d3b;color:#fff;border:0;border-radius:8px;padding:8px 12px;font-weight:700;font-size:12px}
 .mc-h{display:flex;justify-content:space-between;margin:14px 2px 8px}.mc-h b{font:800 13px var(--cond);letter-spacing:.5px;color:#5c6b62}.mc-h small{font-size:11px;color:#5c6b62}
 .mc-next{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.mc-up{flex:none;min-width:190px;padding:8px 10px}.mc-up.live{border-color:#f0a5b0;background:#fff6f7}.mc-up>div{display:flex;align-items:center;gap:6px}.mc-up>div:first-child{justify-content:space-between;margin-bottom:6px}.mc-up small{font-size:10px;font-weight:700;color:#5c6b62}.mc-up b{font-size:11px}.mc-up.live b{color:#c0102b}.mc-up span{font-size:12px;font-weight:700;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mc-up strong{font:800 15px var(--cond);margin:0 auto;padding:0 4px}.mc-up .mc-crest{width:20px;height:20px;font-size:7px}
+@media (hover:hover) and (pointer:fine){.mc-next,.feat{flex-wrap:wrap;overflow:visible}.mc-next .mc-up{flex:1 1 240px}.feat .feat-card{flex:0 1 160px}.mc-swipe{display:none}}
 .mc-card{padding:12px;margin-top:10px}.mc-top{display:flex;align-items:center;gap:10px}.mc-top>div{flex:1;min-width:0}.mc-top>div b{display:block;font:800 18px var(--cond)}.mc-top small{font-size:11px;color:#5c6b62}.mc-top u{text-decoration:none;background:#eef7f1;border-radius:4px;padding:1px 5px;font-weight:700;color:#0b5d3b}.mc-top>span{display:flex;gap:2px}.mc-top .tm-res{width:18px;height:18px;font-size:9px;border-radius:4px}
 .mc-crest{position:relative;flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;font:800 11px var(--cond);font-style:normal;color:#5c6b62}.mc-crest img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
 .mc-strip{display:flex;justify-content:space-between;gap:8px;margin-top:10px;border:1px solid #e3e8e0;background:#f7f8f5;border-radius:8px;padding:8px 10px;font-size:12px}.mc-strip b{font-size:10px;color:#5c6b62;white-space:nowrap}.mc-strip span{font-weight:700;text-align:right}.mc-strip.live{border-color:#f0a5b0;background:#fde8eb;color:#a3122a}.mc-strip.live b{color:#c0102b}
@@ -312,7 +314,9 @@ body.on-news .top-header{display:none}
   <!-- Top Header -->
   <header class="top-header">
     <div class="header-row">
-      <div class="brand-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M12 5v14"/><circle cx="12" cy="12" r="3"/></svg><span class="brand">PITCHPULSE</span><span id="statusBadge" class="hidden"></span></div>
+      <div class="brand-wrap"><svg class="brand-logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#10231a"/><g transform="translate(0 34) scale(1)"><g transform="skewX(-8) translate(36 0)">
+<path fill="#ffffff" fill-rule="evenodd" d="M80 104H188C244 104 270 138 270 188C270 238 244 272 188 272H140V352H80ZM140 158V218H182C202 218 210 208 210 188C210 168 202 158 182 158Z"/>
+<path fill="#6fdc9a" fill-rule="evenodd" d="M286 104H394C450 104 476 138 476 188C476 238 450 272 394 272H346V352H286ZM346 158V218H388C408 218 416 208 416 188C416 168 408 158 388 158Z"/></g></g><path d="M40 262H178L206 212L244 322L280 232L300 262H472" stroke="#10231a" stroke-width="52" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 262H178L206 212L244 322L280 232L300 262H472" stroke="#ff4d57" stroke-width="22" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="brand">PITCH<em>PULSE</em></span><span id="statusBadge" class="hidden"></span></div>
       <div id="searchBox"><input id="searchInput" type="search" placeholder="Search team or player" aria-label="Search" /><button id="searchFab" type="button" aria-label="Open search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button></div>
       <button id="settingsBtn" class="circle-btn" type="button" title="Settings">☰</button>
     </div>
@@ -3188,14 +3192,56 @@ body.on-news .top-header{display:none}
           '<div class="team away">' + renderBadge(m.away, m.awayBadge) + '<span class="team-name">' + escapeHtml(m.away) + '</span>' + redBadge(m.awayRed) + '</div></div>';
       }
 
+      // every followed club's next game, shown at the top of whichever date is open
+      function favNext() {
+        const list = [], seen = new Set(), today = toIsoDate(new Date());
+        state.favorites.forEach(name => {
+          if (hasAf()) loadMyClub(name);
+          const c = myClubs[name] || {};
+          const loaded = Object.keys(state.dateCache).filter(d => d >= today).sort().reduce((all, d) => all.concat(((state.dateCache[d] || {}).matches || []).map(m => ({ m, d }))), [])
+            .filter(x => sameClub(name, x.m.home) || sameClub(name, x.m.away));
+          let hit = loaded.find(x => x.m.status === 'LIVE') || loaded.find(x => x.m.status === 'SCHEDULED' && x.m.time !== 'Off'), item = null;
+          const f = c.next, fDay = f ? toIsoDate(new Date(f.fixture.date)) : '';
+          if (f && fDay >= today && !(hit && (hit.m.status === 'LIVE' || hit.d <= fDay))) {
+            hit = loaded.find(x => x.d === fDay);
+            // the day's own list knows more than the saved next game (it may have finished since)
+            if (!hit || hit.m.status !== 'FINISHED') {
+              const home = f.teams.home.id === c.id, us = home ? f.teams.home : f.teams.away, them = home ? f.teams.away : f.teams.home;
+              item = { key: 'af' + f.fixture.id, day: fDay, at: Date.parse(f.fixture.date), time: fxTime(f), us: us.name, badge: us.logo, them: them.name, m: hit && hit.m };
+            }
+          }
+          if (!item && hit && hit.m.status !== 'FINISHED') {
+            const m = hit.m, home = sameClub(name, m.home), live = m.status === 'LIVE';
+            item = { key: m.id, day: hit.d, at: live ? 0 : Date.parse(hit.d + 'T12:00'), time: live ? (m.homeScore ?? 0) + ' - ' + (m.awayScore ?? 0) : m.time, live, us: home ? m.home : m.away, badge: home ? m.homeBadge : m.awayBadge, them: home ? m.away : m.home, m };
+          }
+          const key = item && (item.day + [item.us, item.them].map(bare).sort().join());
+          if (item && !seen.has(key)) { seen.add(key); list.push(item); }
+        });
+        return list.sort((a, b) => a.day.localeCompare(b.day) || a.at - b.at);
+      }
+      const dayName = iso => iso === toIsoDate(new Date()) ? 'Today' : new Date(iso + 'T12:00').toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' });
+
       function renderMatchesTab(main) {
+        const strip = main.querySelector('.feat'), left = strip ? strip.scrollLeft : 0, next = favNext();
+        drawMatches(main, next.length ? '<div class="feat-h">★ Next for your teams</div><div class="feat' + (next.length < 3 ? ' few' : '') + '">' + next.map((x, i) =>
+          '<div class="feat-card" data-next="' + i + '"><div>' + renderBadge(x.us, x.badge) + '<b' + (x.live ? ' class="now"' : '') + '>' + escapeHtml(x.time) + '</b></div><strong>' + escapeHtml(x.us) + '</strong><small>vs ' + escapeHtml(x.them) + '</small><small class="feat-day">' + (x.live ? '● LIVE' : escapeHtml(dayName(x.day))) + '</small></div>').join('') + '</div>' : '');
+        const now = main.querySelector('.feat');
+        if (now) now.scrollLeft = left;
+        // a card opens the match, or jumps to its date if that day isn't loaded yet
+        main.querySelectorAll('[data-next]').forEach(card => {
+          card.onclick = () => { const x = next[card.dataset.next]; if (x.m) openMatchCenter(x.m); else pickDate(x.day); };
+        });
+      }
+
+      function drawMatches(main, top) {
         const entry = state.dateCache[state.selectedDate];
         if (state.loadingDate === state.selectedDate && !(entry && entry.matches && entry.matches.length)) {
-          main.innerHTML = '<div class="empty-card"><div class="empty-title">Loading fixtures for ' + state.selectedDate + '...</div><div class="empty-sub">Fetching from ' + state.provider + '</div></div>';
+          main.innerHTML = top + '<div class="empty-card"><div class="empty-title">Loading fixtures for ' + state.selectedDate + '...</div><div class="empty-sub">Fetching from ' + state.provider + '</div></div>';
           return;
         }
 
-        let html = entry && entry.partial ? '<div class="banner-sub">Loading more leagues…</div>' : entry && entry.updating ? '<div class="banner-sub">Updating…</div>' : '';
+        let html = top;
+        html += entry && entry.partial ? '<div class="banner-sub">Loading more leagues…</div>' : entry && entry.updating ? '<div class="banner-sub">Updating…</div>' : '';
         if (entry && entry.error) {
           html += '<div class="banner error">' +
             '<div class="banner-title">Live fetch blocked or unavailable (' + state.selectedDate + ')</div>' +
@@ -3241,14 +3287,10 @@ body.on-news .top-header{display:none}
         const anyOpen = leagueNames.some(n => !isCollapsed(n));
         html += '<div class="hide-all-wrap"><button id="hideAllBtn" class="hide-all-btn" type="button">' + (anyOpen ? 'Hide all ▴' : 'Show all ▾') + '</button></div>';
         const mine = m => state.favorites.some(f => sameClub(f, m.home) || sameClub(f, m.away));
-        const next = state.statusFilter === 'ALL' ? filtered.filter(m => mine(m) && m.status === 'SCHEDULED' && m.time !== 'Off').sort((a, b) => rank(a.league) - rank(b.league) || String(a.date || '').localeCompare(String(b.date || ''))).slice(0, 8) : [];
-        if (next.length) {
-          html += '<div class="feat' + (next.length < 3 ? ' few' : '') + '">' + next.map(m => {
-            // the club you follow is the one shown big
-            const away = !state.favorites.some(f => sameClub(f, m.home));
-            const us = away ? m.away : m.home, them = away ? m.home : m.away;
-            return '<div class="feat-card" data-mid="' + escapeHtml(m.id) + '"><div>' + renderBadge(us, away ? m.awayBadge : m.homeBadge) + '<b>' + escapeHtml(m.time) + '</b></div><strong>' + escapeHtml(us) + '</strong><small>vs ' + escapeHtml(them) + '</small></div>';
-          }).join('') + '</div>';
+        // followed clubs get their own section, and stay in their league below too
+        const loves = filtered.filter(mine).sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+        if (loves.length) {
+          html += '<section class="league-card fav-card"><div class="league-header"><div class="league-title-wrap"><span>★ Favourites</span></div><div class="league-meta"><span>' + loves.length + '</span></div></div>' + loves.map(matchRow).join('') + '</section>';
         }
 
         leagueNames.forEach(league => {
@@ -3284,7 +3326,7 @@ body.on-news .top-header{display:none}
           };
         }
 
-        main.querySelectorAll('.match-row, .feat-card').forEach(row => {
+        main.querySelectorAll('.match-row').forEach(row => {
           row.onclick = () => {
             const id = row.getAttribute('data-mid');
             const m = filtered.find(x => String(x.id) === String(id));
@@ -4082,6 +4124,14 @@ body.on-news .top-header{display:none}
         openLeague(el.dataset.lg);
       }, true);
 
+      // on a computer the mouse wheel moves the sideways rows
+      document.addEventListener('wheel', e => {
+        const row = e.target.closest && e.target.closest('.date-strip-wrap, .filter-row, .pr-chips, .lg-tabs, .lv-tabs, .nw-cats, .nw-clubs, .tb-chips');
+        if (!row || row.scrollWidth <= row.clientWidth || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+        e.preventDefault();
+        row.scrollLeft += e.deltaY;
+      }, { passive: false });
+
       // My Clubs: each followed team's place, form and next game
       const myClubs = Object.create(null);
       const muted = () => { try { return JSON.parse(safeGet('pp_muted', '[]')) || []; } catch (_) { return []; } };
@@ -4089,7 +4139,7 @@ body.on-news .top-header{display:none}
       const sameClub = (a, b) => clubKeys(a).includes(bare(b));
       const todaysGames = () => { const e = state.dateCache[toIsoDate(new Date())]; return (e && e.matches) || []; };
       const liveGame = name => todaysGames().find(m => m.status === 'LIVE' && (sameClub(name, m.home) || sameClub(name, m.away)));
-      const redrawClubs = () => { if (state.activeTab === 'following') drawClubs(); };
+      const redrawClubs = () => { if (state.activeTab === 'following') drawClubs(); else if (state.activeTab === 'matches') render(); };
 
       async function loadMyClub(name) {
         const old = myClubs[name];
@@ -4192,7 +4242,7 @@ body.on-news .top-header{display:none}
         const main = document.getElementById('appMain'), strip = main.querySelector('.mc-next'), left = strip ? strip.scrollLeft : 0;
         const fav = state.favorites, up = nextUp(), more = suggested();
         const html = '<div class="mc"><div class="mc-head"><b>Followed Teams</b><small>' + fav.length + (fav.length === 1 ? ' club' : ' clubs') + '</small><button type="button" data-add-club>+ Add Club</button></div>' +
-          (up ? '<div class="mc-h"><b>NEXT UP ACROSS YOUR CLUBS</b><small>Swipe →</small></div><div class="mc-next">' + up + '</div>' : '') +
+          (up ? '<div class="mc-h"><b>NEXT UP ACROSS YOUR CLUBS</b><small class="mc-swipe">Swipe →</small></div><div class="mc-next">' + up + '</div>' : '') +
           (fav.length ? fav.map(clubCard).join('') + '<p class="mc-note">Alerts show goals while PitchPulse is open.</p>' : '<div class="mc-card mc-none"><b>No clubs yet</b><p>Follow a club below, or tap Add Club to search.</p></div>') +
           (more ? '<div class="mc-h"><b>SUGGESTED CLUBS</b><small>Tap to follow</small></div><div class="mc-grid">' + more + '</div>' : '') + '</div>';
         if (main.querySelector('.mc') && clubsShown === html) return;
