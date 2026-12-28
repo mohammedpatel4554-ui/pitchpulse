@@ -101,7 +101,78 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .pr-line{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eef1ec;font-size:13px}.pr-line b{font:800 15px var(--cond)}.pr-bar{margin-top:10px}.pr-bar>div{display:flex;justify-content:space-between;font-size:13px}.pr-bar small{color:#5c6b62}.pr-bar b{color:#0b5d3b}.pr-bar i{display:block;height:5px;border-radius:3px;background:#e9eee6;margin-top:4px}.pr-bar u{display:block;height:100%;border-radius:3px;background:#0b5d3b}
 .pr-traits{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:10px}.pr-traits small{width:100%;color:#5c6b62;font-size:11px}.pr-traits u{text-decoration:none;background:#e9eee6;border-radius:4px;padding:2px 6px;font-size:11px;font-weight:700}.pr-cupimg{width:40px;height:52px;flex:none;display:flex;align-items:center;justify-content:center;font-size:22px}.pr-cupimg img{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px}.cup-credit{display:block;margin-top:8px;font-size:10px;color:#5c6b62}.pr-cup,.pr-move{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #eef1ec}.pr-cup div,.pr-move div{flex:1;min-width:0}.pr-cup b,.pr-move b{display:block;font-size:13px}.pr-cup small,.pr-move small{color:#5c6b62;font-size:11px}.pr-move img{width:28px;height:28px;object-fit:contain}.pr-move span{font-size:11px;font-weight:700;background:#e9eee6;border-radius:6px;padding:3px 8px}
 .pr-hit{display:flex;align-items:center;gap:10px;cursor:pointer}.pl-face{border:0;background:none;padding:0;flex:none;border-radius:50%;cursor:pointer}.pl-face i{position:relative;width:60px;height:60px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-style:normal}.pl-name{cursor:pointer}.pr-out{background:#fde4e7;color:#a3122a;border:1px solid #f3b6bf;border-radius:12px;padding:11px 12px;margin-bottom:10px;font-size:13px;font-weight:700}.pr-out small{display:block;font-weight:600}
-.tm-link{cursor:pointer}#team{position:fixed;inset:0;z-index:96;background:#f2f5ef;overflow-y:auto;display:none;color:var(--ink)}#team.open{display:block}#team .pr-head>b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm-tabs{grid-template-columns:repeat(5,1fr)}.tm-tabs button{font-size:12px;padding:10px 0;letter-spacing:0}
+.tm-link{cursor:pointer}#team{position:fixed;inset:0;z-index:96;background:#f2f5ef;overflow-y:auto;display:none;color:var(--ink)}#league{position:fixed;inset:0;z-index:88;background:#f2eee5;overflow-y:auto;display:none;color:#10231a}
+#league.open{display:block}
+.lg-link{cursor:pointer}
+.feat-card b{white-space:nowrap}
+.match-row .kickoff-time{line-height:1.05;text-align:center}
+.lg-wrap{max-width:680px;margin:0 auto;padding-bottom:40px}
+.lg-wrap button{font-family:inherit;cursor:pointer;color:inherit}
+.lg-top{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;background:#0d5132;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px}
+.lg-top b{flex:1;font:800 20px var(--cond)}
+.lg-top button{color:#fff;background:#ffffff1f;border:1px solid #ffffff40;border-radius:10px;min-width:38px;height:36px;padding:0 12px;font-weight:700}
+.lg-top button.on{background:#fff;color:#0d5132}
+.lg-hero{background:#0d5132;color:#fff;padding:12px 14px 16px}
+.lg-id{display:flex;gap:12px;align-items:center}
+.lg-id>i{width:62px;height:62px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.lg-id img{width:48px;height:48px;object-fit:contain}
+.lg-id span{display:flex;gap:6px;align-items:center}
+.lg-id em{font-style:normal;font-size:12px;background:#ffffff1f;border-radius:8px;padding:3px 8px}
+.lg-id select{font:700 13px var(--cond);background:#ffffff1f;color:#fff;border:1px solid #ffffff40;border-radius:8px;padding:2px 6px}
+.lg-id option{color:#000}
+.lg-id h2{margin:4px 0 0;font:800 28px var(--cond)}
+.lg-hero p{margin:10px 0;font-size:12px;opacity:.9}
+.lg-prog{display:flex;flex-wrap:wrap;justify-content:space-between;font:700 11px var(--cond);gap:6px}
+.lg-prog em{flex-basis:100%;height:6px;border-radius:3px;background:#ffffff33;overflow:hidden}
+.lg-prog s{display:block;height:100%;background:#6fdc9a}
+.lg-tabs{display:flex;justify-content:space-between;background:#fff;border-bottom:1px solid #ddd8cc;padding:0 10px;overflow-x:auto}
+.lg-tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:14px 6px 10px;font:800 14px var(--cond);color:#5c6b62}
+.lg-tabs button.on{color:#0d5132;border-color:#0d5132}
+.lg-body{padding:12px}
+.lg-box{background:#fff;border:1px solid #ddd8cc;border-radius:12px;margin-bottom:10px}
+.lg-games{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lg-games .lg-box{padding:10px;min-width:0;cursor:pointer}
+.lg-game.live{border-color:#c8323c;background:#fff6f6}
+.lg-game>div{display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px}
+.lg-game.live>div b{color:#c8323c}
+.lg-game p,.lg-leader>div{display:flex;align-items:center;gap:6px;margin:6px 0;font-weight:600;font-size:13px}
+.lg-game p span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg-leader small{font:800 11px var(--cond);color:#0d5132}
+.lg-leader span{min-width:0}.lg-leader span b,.lg-leader i{display:block;font-style:normal}.lg-leader i{font-size:11px;color:#5c6b62}
+.lg-leader p{display:flex;justify-content:space-between;align-items:flex-end;margin:6px 0 0;border-top:1px dashed #ddd8cc;padding-top:6px}
+.lg-leader strong{font:800 26px var(--cond)}
+.lg-h{display:flex;justify-content:space-between;align-items:center;margin:4px 0 6px;font:800 16px var(--cond)}
+.lg-h button{background:none;border:0;font:800 12px var(--cond);color:#0d5132}
+.lg-wdl{white-space:nowrap;color:#5c6b62}
+.lg-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lg-tiles .lg-box{text-align:center;padding:10px 4px}
+.lg-tiles b{display:block;font:800 22px var(--cond);color:#0d5132}.lg-tiles small{font-size:11px;color:#5c6b62}
+.lg-chips{display:flex;gap:6px;margin-bottom:10px}
+.lg-chips button{flex:1;background:#fff;border:1px solid #ddd8cc;border-radius:20px;padding:9px 4px;font:800 12px var(--cond)}
+.lg-chips button.on{background:#0d5132;border-color:#0d5132;color:#fff}
+.lg-rounds{display:flex;justify-content:space-between;align-items:center;padding:8px}
+.lg-rounds span{display:flex;gap:6px}
+.lg-rounds button{background:none;border:0;border-radius:14px;padding:6px 10px;font:800 14px var(--cond)}
+.lg-rounds button.on{background:#e3efe6;color:#0d5132}.lg-rounds button:disabled{opacity:.25}
+.lg-day h4,.lg-rank h4{margin:0;padding:10px 12px;font:800 14px var(--cond);border-bottom:1px solid #ece7dc}
+.lg-fx{padding:10px 8px;text-align:center;border-bottom:1px solid #ece7dc;cursor:pointer}.lg-fx:last-child{border:0}
+.lg-fx div{display:grid;grid-template-columns:1fr auto 62px auto 1fr;gap:6px;align-items:center;font-weight:600;font-size:13px}
+.lg-fx span:first-child{text-align:right}.lg-fx span:last-child{text-align:left}
+.lg-fx b{background:#f2eee5;border-radius:8px;padding:5px 2px;font:800 15px var(--cond)}.lg-fx b.live{background:#fde8ea;color:#c8323c}
+.lg-fx small{font-size:11px;color:#5c6b62}
+.lg-rank>div{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #ece7dc;cursor:pointer}
+.lg-rank u{text-decoration:none;font:800 15px var(--cond);width:18px}
+.lg-rank span{flex:1;min-width:0}.lg-rank span b,.lg-rank span i{display:inline-block;font-style:normal;font-size:13px}.lg-rank span i{float:right;font-size:11px;color:#5c6b62}
+.lg-rank em{display:block;clear:both;height:5px;border-radius:3px;background:#ece7dc;overflow:hidden;margin-top:4px}.lg-rank s{display:block;height:100%;background:#0d5132}
+.lg-rank strong{font:800 20px var(--cond);min-width:24px;text-align:right}
+.lg-clubs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lg-clubs .lg-box{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:14px 8px 10px;margin:0;cursor:pointer}
+.lg-clubs .st-crest{width:38px;height:38px}.lg-clubs .st-crest img{width:100%;height:100%}
+.lg-clubs u{position:absolute;top:8px;right:8px;text-decoration:none;font:700 11px var(--cond);background:#f2eee5;border-radius:6px;padding:2px 6px}
+.lg-clubs b{font:800 16px var(--cond)}.lg-clubs small{font-size:11px;color:#5c6b62;flex:1}
+.lg-clubs button{width:100%;background:#fff;border:1px solid #0d5132;border-radius:8px;padding:7px;font:800 12px var(--cond);color:#0d5132}
+.lg-clubs button.on{background:#e3efe6}
+#team.open{display:block}#team .pr-head>b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tm-tabs{grid-template-columns:repeat(5,1fr)}.tm-tabs button{font-size:12px;padding:10px 0;letter-spacing:0}
 .tm-crest{width:64px;height:64px;object-fit:contain;flex:none}#team .pr-id>div>small.tm-meta{display:block;color:#5c6b62;font-weight:600;margin-bottom:4px}.tm-form{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--chalk);margin-top:12px;padding-top:10px}.tm-form small{font-size:10px;font-weight:700;color:#5c6b62}.tm-form span{display:flex;gap:4px}
 .tm-res{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;border-radius:5px;background:#8a958c;color:#fff;font:800 11px Barlow,sans-serif;font-style:normal}.tm-club{display:inline-flex;flex:none;width:26px;height:26px}.tm-club img{width:100%;height:100%;object-fit:contain}.tm-fx b.tm-pair{display:flex;align-items:center;gap:7px;margin-top:4px}.tm-pair .tm-club{width:20px;height:20px}.tm-out{display:inline-block;margin-left:6px;border-radius:4px;padding:1px 5px;font:700 10px Barlow,sans-serif;font-style:normal;background:#fbd5da;color:#a3122a;vertical-align:1px}.tm-out.doubt{background:#fdecc8;color:#7a5200}.tm-res.W{background:#0b5d3b}.tm-res.L{background:#c0102b}
 .tm-next{display:flex;align-items:center;gap:8px;text-align:center}.tm-side{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;color:var(--ink);min-width:0;padding:0}.tm-side b{font:800 14px var(--cond)}.tm-logo{width:40px;height:40px;object-fit:contain}.tm-next>div>b{display:block;font:800 20px var(--cond);color:#0b5d3b}.tm-next>div>small{font-size:11px;color:#5c6b62}.tm-foot{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--chalk);margin-top:10px;padding-top:8px;font-size:11px;color:#5c6b62}
@@ -286,6 +357,7 @@ body.on-news .top-header{display:none}
   <div id="plSheet"><div class="pl-card"></div></div>
   <div id="profile"></div>
   <div id="team"></div>
+  <div id="league"></div>
 
   <!-- Search Modal -->
   <div id="searchModal" class="modal-backdrop">
@@ -356,6 +428,33 @@ body.on-news .top-header{display:none}
   <script>
     (function () {
       'use strict';
+
+      // Where the person is: the phone's time zone first, then its language. Sets formats, units and channels.
+      const COUNTRY = (() => {
+        let zone = '', said = '';
+        try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
+        try { said = (String(navigator.language).match(/-([A-Z]{2})$/i) || [])[1] || ''; } catch (_) {}
+        if (zone === 'Europe/London') return 'GB';
+        if (/^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Juneau|Indiana\/.+|Kentucky\/.+|North_Dakota\/.+)|Pacific\/Honolulu)$/.test(zone)) return 'US';
+        said = said.toUpperCase();
+        // many phones abroad are set to American or British English
+        return said === 'US' || said === 'GB' ? '' : said;
+      })();
+      const LOC = ['US', 'CA', 'AU', 'NZ', 'IN', 'PH'].includes(COUNTRY) ? 'en-' + COUNTRY : 'en-GB';
+      const UNITS = { temp: COUNTRY === 'US' ? 'fahrenheit' : 'celsius', wind: COUNTRY === 'US' || COUNTRY === 'GB' ? 'mph' : 'kmh' };
+      // Who holds the rights this season, by competition. Not a listing for each match.
+      const RIGHTS = {
+        GB: { 'eng.1': 'Sky Sports · TNT Sports', 'eng.2': 'Sky Sports', 'eng.3': 'Sky Sports', 'eng.4': 'Sky Sports', 'eng.league_cup': 'Sky Sports', 'eng.fa': 'BBC · TNT Sports', 'uefa.champions': 'TNT Sports · Prime Video', 'uefa.europa': 'TNT Sports', 'uefa.europa.conf': 'TNT Sports',
+          'esp.1': 'Premier Sports · Disney+', 'ita.1': 'DAZN · TNT Sports · BBC', 'ger.1': 'Sky Sports · BBC', 'fra.1': 'Ligue 1+', 'sco.1': 'Sky Sports · Premier Sports' },
+        US: { 'eng.1': 'NBC · USA Network · Peacock', 'uefa.champions': 'Paramount+ · CBS', 'uefa.europa': 'Paramount+ · CBS', 'uefa.europa.conf': 'Paramount+ · CBS', 'esp.1': 'ESPN', 'ita.1': 'Paramount+', 'ger.1': 'USA Network · Fandango', 'fra.1': 'beIN Sports' }
+      };
+      // ESPN only lists American channels for each match
+      function whereToWatch(lid, broadcasts) {
+        const listed = COUNTRY === 'US' ? (broadcasts || []).map(x => x.media && x.media.shortName).filter(Boolean) : [];
+        if (listed.length) return { list: listed, usual: false };
+        const usual = (RIGHTS[COUNTRY] || {})[lid];
+        return { list: usual ? usual.split(' · ') : [], usual: true };
+      }
 
       const MAJOR_LEAGUES = [
         { id: 'eng.1', tsdbId: '4328', name: 'England - Premier League', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿' },
@@ -445,7 +544,7 @@ body.on-news .top-header{display:none}
           else if (i === 1) label = 'Tomorrow';
           else if (i === -1) label = 'Yesterday';
           else {
-            label = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+            label = d.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' });
           }
           items.push({ iso, label });
         }
@@ -574,7 +673,7 @@ body.on-news .top-header{display:none}
         const notPlayed = stateType === 'post' && ev.status.type.completed === false;
         const status = stateType === 'in' ? 'LIVE' : (stateType === 'post' && !notPlayed) ? 'FINISHED' : 'SCHEDULED';
         const dt = ev.date ? new Date(ev.date) : null;
-        const timeStr = dt ? dt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '--:--';
+        const timeStr = dt ? dt.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }) : '--:--';
         const redsFor = t => (comp.details || []).filter(d => d.redCard && d.team && t.team && String(d.team.id) === String(t.team.id)).length;
         return {
           homeRed: redsFor(home),
@@ -656,7 +755,7 @@ body.on-news .top-header{display:none}
         return matches.map((m) => {
           const st = (m.status === 'IN_PLAY' || m.status === 'PAUSED') ? 'LIVE' : (m.status === 'FINISHED' ? 'FINISHED' : 'SCHEDULED');
           const dt = m.utcDate ? new Date(m.utcDate) : null;
-          const timeStr = dt ? dt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '--:--';
+          const timeStr = dt ? dt.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }) : '--:--';
           return {
             id: String(m.id),
             league: (m.competition && m.competition.name) || 'Football',
@@ -686,7 +785,7 @@ body.on-news .top-header{display:none}
           const sh = (fix.status && fix.status.short) || 'NS';
           const st = (['1H', '2H', 'HT', 'ET', 'P'].includes(sh)) ? 'LIVE' : (['FT', 'AET', 'PEN'].includes(sh) ? 'FINISHED' : 'SCHEDULED');
           const dt = fix.date ? new Date(fix.date) : null;
-          const timeStr = dt ? dt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '--:--';
+          const timeStr = dt ? dt.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }) : '--:--';
           return {
             id: String(fix.id),
             league: (item.league && item.league.name) || 'Football',
@@ -752,7 +851,7 @@ body.on-news .top-header{display:none}
             matches,
             error: null,
             isSample: false,
-            fetchedAt: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+            fetchedAt: new Date().toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' })
           };
           if (state.provider === 'espn') saveDay(iso, { matches, fetchedAt: state.dateCache[iso].fetchedAt, complete: !matches.incomplete });
         } catch (err) {
@@ -798,7 +897,7 @@ body.on-news .top-header{display:none}
           const matches = now.matches.map(m => fresh.get(String(m.id)) || m);
           if (JSON.stringify(matches) === JSON.stringify(now.matches)) return;
           now.matches = matches;
-          now.fetchedAt = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+          now.fetchedAt = new Date().toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
           saveDay(iso, { matches, fetchedAt: now.fetchedAt, complete: false });
           if (!pm && state.selectedDate === iso && state.activeTab === 'matches') render();
         } finally {
@@ -896,9 +995,9 @@ body.on-news .top-header{display:none}
         const strip = document.getElementById('dateStrip');
         const noon = iso => new Date(iso + 'T12:00');
         strip.innerHTML = buildDateStrip(state.selectedDate).map(d =>
-          '<button class="date-item ' + (d.iso === state.selectedDate ? 'active' : '') + '" data-iso="' + d.iso + '" type="button">' + noon(d.iso).toLocaleDateString('en-GB', { weekday: 'short' }) + '<b>' + noon(d.iso).getDate() + '</b></button>'
+          '<button class="date-item ' + (d.iso === state.selectedDate ? 'active' : '') + '" data-iso="' + d.iso + '" type="button">' + noon(d.iso).toLocaleDateString(LOC, { weekday: 'short' }) + '<b>' + noon(d.iso).getDate() + '</b></button>'
         ).join('');
-        document.getElementById('dateLabel').textContent = noon(state.selectedDate).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
+        document.getElementById('dateLabel').textContent = noon(state.selectedDate).toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
         const all = (entry && entry.matches) || [];
         const liveNow = all.filter(m => m.status === 'LIVE').length;
         const count = document.getElementById('liveCount');
@@ -938,7 +1037,7 @@ body.on-news .top-header{display:none}
       const card = (title, tag, body) => '<section class="pm-card"><div class="pm-h"><b>' + title + '</b><small>' + tag + '</small></div>' + body + '</section>';
       const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/soccer/';
       const sameTeam = (t, name) => t && [t.displayName, t.shortDisplayName, t.name].includes(name);
-      const day = d => d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: '2-digit' }) : '';
+      const day = d => d ? new Date(d).toLocaleDateString(LOC, { day: 'numeric', month: 'short', year: '2-digit' }) : '';
 
       async function openPreMatch(match) {
         pm = { m: match, tab: 'Preview', side: 0, data: null, xi: {}, weather: null, error: false };
@@ -1012,10 +1111,10 @@ body.on-news .top-header{display:none}
         try {
           const g = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name=' + encodeURIComponent(city.split(',')[0]))).json();
           const p = g.results[0];
-          const w = await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + p.latitude + '&longitude=' + p.longitude + '&hourly=temperature_2m,precipitation_probability,wind_speed_10m&wind_speed_unit=mph&timezone=UTC&forecast_days=16')).json();
+          const w = await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + p.latitude + '&longitude=' + p.longitude + '&hourly=temperature_2m,precipitation_probability,wind_speed_10m&wind_speed_unit=' + UNITS.wind + '&temperature_unit=' + UNITS.temp + '&timezone=UTC&forecast_days=16')).json();
           const i = w.hourly.time.indexOf(new Date(me.m.date).toISOString().slice(0, 13) + ':00');
           if (i < 0) return;
-          me.weather = Math.round(w.hourly.temperature_2m[i]) + '°C · ' + Math.round(w.hourly.wind_speed_10m[i]) + ' mph wind · ' + w.hourly.precipitation_probability[i] + '% rain';
+          me.weather = Math.round(w.hourly.temperature_2m[i]) + (UNITS.temp === 'fahrenheit' ? '°F · ' : '°C · ') + Math.round(w.hourly.wind_speed_10m[i]) + (UNITS.wind === 'mph' ? ' mph wind · ' : ' km/h wind · ') + w.hourly.precipitation_probability[i] + '% rain';
           if (pm === me) drawPre();
         } catch (_) {}
       }
@@ -1277,10 +1376,10 @@ body.on-news .top-header{display:none}
       function infoTab() {
         const g = pm.data.gameInfo || {}, v = g.venue || {};
         const items = [['Stadium', v.fullName || pm.m.venue], ['City', v.address && v.address.city]].concat((g.officials || []).map(o => [(o.position && o.position.name) || 'Referee', o.fullName || o.displayName])).filter(x => x[1]);
-        const tv = (pm.data.broadcasts || []).map(x => x.media && x.media.shortName).filter(Boolean);
+        const watch = whereToWatch(pm.m.lid, pm.data.broadcasts), tv = watch.list;
         return card('Venue &amp; Officials', 'MATCH FACTS', items.length ? '<div class="pm-grid">' + items.map(x => '<div><small>' + escapeHtml(x[0]) + '</small>' + escapeHtml(x[1]) + '</div>').join('') + '</div>' : NA('Not announced yet.')) +
           card('Weather at Kickoff', 'FORECAST', pm.weather ? '<div class="pm-row">' + escapeHtml(pm.weather) + '</div>' : NA('No forecast available yet.')) +
-          card('Where to Watch', 'MAY BE US CHANNELS', tv.length ? '<div class="pm-grid">' + tv.map(t => '<div>' + escapeHtml(t) + '</div>').join('') + '</div>' : NA('No channel listed.'));
+          card('Where to Watch', tv.length && watch.usual ? 'USUAL BROADCASTERS' : 'TV', tv.length ? '<div class="pm-grid">' + tv.map(t => '<div>' + escapeHtml(t) + '</div>').join('') + '</div>' + (watch.usual ? '<div class="pm-row">Not every game is shown. Check the listings.' + (COUNTRY === 'GB' && new Date(pm.m.date).getDay() === 6 && new Date(pm.m.date).getHours() === 15 ? ' Saturday 3pm games aren’t shown live in the UK.' : '') + '</div>' : '') : NA('Check your local TV listings.'));
       }
 
       function remind() {
@@ -1427,7 +1526,7 @@ body.on-news .top-header{display:none}
             const other = c.competitors.find(t => t !== mine);
             if (other) text = 'vs ' + other.team.displayName;
             const d = new Date(e.date);
-            when = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + '<br>' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+            when = d.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' }) + '<br>' + d.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
           }
           return '<div class="pm-row"><span><small>' + escapeHtml(teamName(s)) + '</small><br><b>' + escapeHtml(text) + '</b></span><small style="text-align:right">' + when + '</small></div>';
         }).join('');
@@ -1456,8 +1555,8 @@ body.on-news .top-header{display:none}
       function matchInfoCard() {
         const g = pm.data.gameInfo || {};
         const ref = g.officials && g.officials[0] && (g.officials[0].fullName || g.officials[0].displayName);
-        const tv = (pm.data.broadcasts || []).map(x => x.media && x.media.shortName).filter(Boolean).join(', ');
-        const info = [['Date', day(pm.m.date)], ['Venue', (g.venue && g.venue.fullName) || pm.m.venue], ['Referee', ref], ['Attendance', g.attendance ? Number(g.attendance).toLocaleString('en-GB') : ''], ['TV', tv]].filter(x => x[1]);
+        const watch = whereToWatch(pm.m.lid, pm.data.broadcasts), tv = watch.list.join(', ');
+        const info = [['Date', day(pm.m.date)], ['Venue', (g.venue && g.venue.fullName) || pm.m.venue], ['Referee', ref], ['Attendance', g.attendance ? Number(g.attendance).toLocaleString(LOC) : ''], [watch.usual ? 'Usually on' : 'TV', tv]].filter(x => x[1]);
         return card('Match Info', '', '<div class="pm-grid">' + info.map(x => '<div><small>' + x[0] + '</small>' + escapeHtml(x[1]) + '</div>').join('') + '</div>');
       }
 
@@ -1989,7 +2088,7 @@ body.on-news .top-header{display:none}
         return chips(comps, p.comp) + m.filter(x => !p.comp || x.comp === p.comp).map(x => {
           const how = x.status === 'bench' ? '<span class="pr-tag">BENCH</span> Unused substitute' : x.status === 'out' ? 'Not in the squad' :
             (x.mins ? x.mins + "' played" : 'Played') + (x.on ? ' · <span class="pr-on">↑ On ' + x.on + '</span>' : '') + (x.off ? ' · <span class="pr-off">' + (x.red ? 'Sent off ' : '↓ Off ') + x.off + '</span>' : '');
-          return '<section class="pr-card pr-match"><div><small>' + escapeHtml(x.comp) + '</small><small>' + x.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + '</small></div><div><b class="tm-link" data-team="' + x.opponentId + '">vs ' + escapeHtml(x.opponent) + ' (' + (x.home ? 'H' : 'A') + ')</b><em class="pr-score ' + x.result + '">' + x.score + '</em></div><div><span>' + how + '</span><span class="pr-got">' + badges(x) + matchRating(x) + '</span></div></section>';
+          return '<section class="pr-card pr-match"><div><small>' + escapeHtml(x.comp) + '</small><small>' + x.date.toLocaleDateString(LOC, { day: 'numeric', month: 'short', year: 'numeric' }) + '</small></div><div><b class="tm-link" data-team="' + x.opponentId + '">vs ' + escapeHtml(x.opponent) + ' (' + (x.home ? 'H' : 'A') + ')</b><em class="pr-score ' + x.result + '">' + x.score + '</em></div><div><span>' + how + '</span><span class="pr-got">' + badges(x) + matchRating(x) + '</span></div></section>';
         }).join('');
       }
 
@@ -2014,7 +2113,7 @@ body.on-news .top-header{display:none}
 
       function profileTransfers(p) {
         const b = p.bsd || {};
-        const rows = [['Market value', euros(b.value)], ['Estimated yearly wage', euros(b.wage)], ['Contract until', b.contract && new Date(b.contract + 'T12:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })]].filter(x => x[1]);
+        const rows = [['Market value', euros(b.value)], ['Estimated yearly wage', euros(b.wage)], ['Contract until', b.contract && new Date(b.contract + 'T12:00').toLocaleDateString(LOC, { month: 'long', year: 'numeric' })]].filter(x => x[1]);
         const money = rows.length ? prBlock('Value and contract', 'BSD', rows.map(x => prLine(x[0], x[1])).join('')) : '';
         return money + careerMoves(p);
       }
@@ -2022,7 +2121,7 @@ body.on-news .top-header{display:none}
       function careerMoves(p) {
         if (p.moves === undefined) return NA('Loading transfers…');
         if (!p.moves || !p.moves.length) return NA('No transfers listed.');
-        return prBlock('Career moves', '', p.moves.map(t => '<div class="pr-move tm-link"' + (t.teams.in.id ? ' data-team="' + t.teams.in.id + '"' : '') + '>' + (t.teams.in.logo ? '<img src="' + escapeHtml(t.teams.in.logo) + '" alt="" onerror="this.remove()">' : '') + '<div><b>' + escapeHtml(t.teams.in.name || 'Unknown') + '</b><small>' + escapeHtml('from ' + (t.teams.out.name || 'Unknown') + ' · ' + (t.date ? new Date(t.date).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : '')) + '</small></div><span>' + escapeHtml(fee(t.type)) + '</span></div>').join(''));
+        return prBlock('Career moves', '', p.moves.map(t => '<div class="pr-move tm-link"' + (t.teams.in.id ? ' data-team="' + t.teams.in.id + '"' : '') + '>' + (t.teams.in.logo ? '<img src="' + escapeHtml(t.teams.in.logo) + '" alt="" onerror="this.remove()">' : '') + '<div><b>' + escapeHtml(t.teams.in.name || 'Unknown') + '</b><small>' + escapeHtml('from ' + (t.teams.out.name || 'Unknown') + ' · ' + (t.date ? new Date(t.date).toLocaleDateString(LOC, { month: 'short', year: 'numeric' }) : '')) + '</small></div><span>' + escapeHtml(fee(t.type)) + '</span></div>').join(''));
       }
 
       function drawProfile() {
@@ -2043,7 +2142,7 @@ body.on-news .top-header{display:none}
         // anything other than "available" is shown, with whatever detail there is
         const status = String(b.availability || '').toLowerCase();
         const out = status && status !== 'available' ? status[0].toUpperCase() + status.slice(1).replace(/_/g, ' ') : who_.injured ? 'Injured' : '';
-        const why = out ? [b.injury, b.back ? 'expected back ' + new Date(b.back + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''].filter(Boolean).join(' · ') : '';
+        const why = out ? [b.injury, b.back ? 'expected back ' + new Date(b.back + 'T12:00').toLocaleDateString(LOC, { day: 'numeric', month: 'short' }) : ''].filter(Boolean).join(' · ') : '';
         const tiles = keeper ? [[all.apps, 'Apps'], [all.n('goals', 'saves'), 'Saves'], [all.n('goals', 'conceded'), 'Conceded'], [all.rating, 'Avg rating']] : [[all.apps, 'Apps'], [all.n('goals', 'total'), 'Goals'], [all.n('goals', 'assists'), 'Assists'], [all.rating, 'Avg rating']];
         const xg = !keeper && p.bsd && p.bsd.games && xgOf(p.bsd.sums);
         if (xg) tiles.splice(tiles.length - 1, 0, [xg, 'xG']);
@@ -2190,8 +2289,8 @@ body.on-news .top-header{display:none}
       }
 
       const played = f => /^(FT|AET|PEN)$/.test(f.fixture.status.short);
-      const fxDay = f => new Date(f.fixture.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
-      const fxTime = f => new Date(f.fixture.date).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      const fxDay = f => new Date(f.fixture.date).toLocaleDateString(LOC, { day: '2-digit', month: 'short' });
+      const fxTime = f => new Date(f.fixture.date).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
       const logo = (url, cls) => url ? '<img class="' + cls + '" src="' + escapeHtml(url) + '" alt="" onerror="this.style.visibility=\'hidden\'">' : '';
       function outcome(f, id) {
         const home = f.teams.home.id === id, us = home ? f.goals.home : f.goals.away, them = home ? f.goals.away : f.goals.home;
@@ -2288,7 +2387,7 @@ body.on-news .top-header{display:none}
         const boss = t.coach;
         if (boss && boss.name) {
           const spell = (boss.career || []).find(x => x.team && x.team.id === t.id && !x.end);
-          const about = [boss.nationality, boss.age ? 'Age ' + boss.age : '', spell && spell.start ? 'Since ' + new Date(spell.start).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : ''].filter(Boolean).join(' · ');
+          const about = [boss.nationality, boss.age ? 'Age ' + boss.age : '', spell && spell.start ? 'Since ' + new Date(spell.start).toLocaleDateString(LOC, { month: 'short', year: 'numeric' }) : ''].filter(Boolean).join(' · ');
           html += prBlock('Manager', '', '<div class="tm-boss">' + faceImg({ photo: boss.photo || '' }, boss.name) + '<div><b>' + escapeHtml(boss.name) + '</b><small>' + escapeHtml(about) + '</small></div></div>');
         }
         const next = t.next && byDate(t.next, 1)[0];
@@ -2389,7 +2488,7 @@ body.on-news .top-header{display:none}
         }));
         list.sort((a, b) => b.date.localeCompare(a.date));
         return '<div class="pr-chips">' + ['In', 'Out'].map(w => '<button type="button" data-way="' + w + '" class="' + (w === t.way ? 'on' : '') + '">' + w + '</button>').join('') + '</div>' +
-          (list.length ? prBlock(t.way === 'In' ? 'Arrivals' : 'Departures', 'LAST 12 MONTHS', list.map(m => '<button type="button" class="tm-row" data-player-id="' + m.player.id + '" data-name="' + escapeHtml(m.player.name) + '">' + faceImg({ photo: photoOf(m.player.id) }, m.player.name) + '<span><b>' + escapeHtml(m.player.name) + '</b><small>' + escapeHtml((t.way === 'In' ? 'From ' : 'To ') + (m.other.name || 'Unknown') + ' · ' + new Date(m.date).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })) + '</small></span><em class="tm-tag fee">' + escapeHtml(fee(m.type)) + '</em></button>').join('')) : NA('No transfers listed in the last 12 months.'));
+          (list.length ? prBlock(t.way === 'In' ? 'Arrivals' : 'Departures', 'LAST 12 MONTHS', list.map(m => '<button type="button" class="tm-row" data-player-id="' + m.player.id + '" data-name="' + escapeHtml(m.player.name) + '">' + faceImg({ photo: photoOf(m.player.id) }, m.player.name) + '<span><b>' + escapeHtml(m.player.name) + '</b><small>' + escapeHtml((t.way === 'In' ? 'From ' : 'To ') + (m.other.name || 'Unknown') + ' · ' + new Date(m.date).toLocaleDateString(LOC, { month: 'short', year: 'numeric' })) + '</small></span><em class="tm-tag fee">' + escapeHtml(fee(m.type)) + '</em></button>').join('')) : NA('No transfers listed in the last 12 months.'));
       }
 
       function drawTeam() {
@@ -2406,7 +2505,7 @@ body.on-news .top-header{display:none}
         const nth = n => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');
         const tabs = { Overview: teamOverview, Fixtures: teamFixtures, Squad: teamSquad, Table: teamTable, Transfers: teamTransfers };
         box.innerHTML = '<div class="pr-wrap"><div class="pr-head"><button type="button" class="pr-back" aria-label="Back">‹</button><b>' + escapeHtml(name) + '</b><button type="button" class="pr-share" aria-label="Share">↗</button><button type="button" class="pr-follow' + (following ? ' on' : '') + '">' + (following ? '✓ Following' : '+ Follow') + '</button></div>' +
-          '<section class="pr-card"><div class="pr-id">' + (info.logo ? logo(info.logo, 'tm-crest') : '') + '<div><b>' + escapeHtml(name) + '</b>' + (row ? '<span><u>' + nth(row.rank).toUpperCase() + ' · ' + escapeHtml(t.league.name) + '</u></span>' : '') + '</div></div>' +
+          '<section class="pr-card"><div class="pr-id">' + (info.logo ? logo(info.logo, 'tm-crest') : '') + '<div><b>' + escapeHtml(name) + '</b>' + (row ? '<span><u>' + nth(row.rank).toUpperCase() + ' · ' + lgLink(lidOf(t.league.id), t.league.name) + '</u></span>' : '') + '</div></div>' +
           (form.length ? '<div class="tm-form"><small>LAST 5 FORM</small><span>' + form.map(r => '<i class="tm-res ' + r + '">' + r + '</i>').join('') + '</span></div>' : '') + '</section>' +
           (row ? '<div class="pr-tiles">' + [[row.all.played, 'Played'], [row.all.win + '-' + row.all.draw + '-' + row.all.lose, 'W-D-L'], [(row.goalsDiff > 0 ? '+' : '') + row.goalsDiff, 'GD'], [row.points, 'Pts']].map(x => '<div><b>' + x[0] + '</b><small>' + x[1] + '</small></div>').join('') + '</div>' : '') +
           '<nav class="pr-tabs tm-tabs">' + Object.keys(tabs).map(k => '<button type="button" data-tmtab="' + k + '" class="' + (k === t.tab ? 'on' : '') + '">' + k + '</button>').join('') + '</nav>' +
@@ -2954,7 +3053,7 @@ body.on-news .top-header{display:none}
       const screenHash = () => PAGES.includes(state.activeTab) ? '#' + state.activeTab : state.selectedDate === toIsoDate(new Date()) ? '' : '#date=' + state.selectedDate;
 
       function syncScreenUrl() {
-        if (pm || /^#(match|player|team)=/.test(location.hash)) return;
+        if (pm || /^#(match|player|team|league)=/.test(location.hash)) return;
         const hash = screenHash();
         if (hash === location.hash) return;
         // a new tab is a new step for the back button; flicking through dates is not
@@ -3006,6 +3105,10 @@ body.on-news .top-header{display:none}
 
       let opening = '';
       async function route() {
+        const comp = location.hash.match(/^#league=([a-z0-9._]+)$/i);
+        if (comp) { hideProfile(); hideTeam(); if (pm) hideMatch(); showLeague(comp[1]); return; }
+        // a player, team or match opens on top of the league page, so back returns to it
+        if (!/^#(player|team|match)=/.test(location.hash)) hideLeague();
         const player = location.hash.match(/^#player=(\d+)$/);
         if (player) { hideTeam(); showProfile(player[1], playerHits[player[1]]); return; }
         hideProfile();
@@ -3135,7 +3238,7 @@ body.on-news .top-header{display:none}
         const anyOpen = leagueNames.some(n => !isCollapsed(n));
         html += '<div class="hide-all-wrap"><button id="hideAllBtn" class="hide-all-btn" type="button">' + (anyOpen ? 'Hide all ▴' : 'Show all ▾') + '</button></div>';
         const mine = m => state.favorites.some(f => sameClub(f, m.home) || sameClub(f, m.away));
-        const next = state.statusFilter === 'ALL' ? filtered.filter(m => mine(m) && m.status === 'SCHEDULED' && m.time !== 'Off').sort((a, b) => rank(a.league) - rank(b.league) || a.time.localeCompare(b.time)).slice(0, 8) : [];
+        const next = state.statusFilter === 'ALL' ? filtered.filter(m => mine(m) && m.status === 'SCHEDULED' && m.time !== 'Off').sort((a, b) => rank(a.league) - rank(b.league) || String(a.date || '').localeCompare(String(b.date || ''))).slice(0, 8) : [];
         if (next.length) {
           html += '<div class="feat' + (next.length < 3 ? ' few' : '') + '">' + next.map(m => {
             // the club you follow is the one shown big
@@ -3150,7 +3253,7 @@ body.on-news .top-header{display:none}
           const collapsed = isCollapsed(league);
           html += '<section class="league-card">' +
             '<div class="league-header" data-league="' + league.replace(/"/g, '&quot;') + '">' +
-              '<div class="league-title-wrap">' + compIcon(matches[0].lid, matches[0].flag) + '<span>' + league + '</span></div>' +
+              '<div class="league-title-wrap">' + compIcon(matches[0].lid, matches[0].flag) + (AF_LEAGUES[matches[0].lid] ? '<span class="lg-link" data-lg="' + matches[0].lid + '">' + league + '&nbsp;›</span>' : '<span>' + league + '</span>') + '</div>' +
               '<div class="league-meta"><span>' + matches.length + '</span><span>' + (collapsed ? '▾' : '▴') + '</span></div>' +
             '</div>';
           if (!collapsed) {
@@ -3531,7 +3634,7 @@ body.on-news .top-header{display:none}
           }).join('');
           return (t.groups.length > 1 ? msg(escapeHtml(group.name)) : '') + '<div class="table-wrap"><table class="st"><tr><th>#</th><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr>' + body + '</table></div>';
         }).join('');
-        const stamp = new Date(t.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        const stamp = new Date(t.at).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
         return '<div class="st-msg">' + (t.partial ? '' : 'Updated ' + stamp) + '</div>' + tables + (L.label ? '<div class="st-msg">▲▼ Places moved ' + L.label + '</div>' : '') + '<div class="st-key">' + Array.from(zones, ([name, c]) => '<span><i style="background:' + c + '"></i>' + escapeHtml(name) + '</span>').join('') + '</div>' +
           (zones.has(ZONE.el[0]) && PLACES[lid] ? '<div class="st-msg">European places can move depending on cup winners and bonus places.</div>' : '');
       }
@@ -3660,7 +3763,7 @@ body.on-news .top-header{display:none}
           const head = form ? '<th>P</th><th class="tb-form">Last 5</th>' : '<th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th>';
           return (t.groups.length > 1 ? msg(escapeHtml(group.name)) : '') + '<div class="tb-box"><table class="tb"><tr><th>#</th><th class="tb-club">Club</th>' + head + '<th>Pts</th></tr>' + body + '</table></div>';
         }).join('');
-        const stamp = new Date(t.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        const stamp = new Date(t.at).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
         return tables + msg((t.partial ? 'Some results are missing' + (split ? ', so this view may be short' : '') : 'Updated ' + stamp) + (view === 'All' && L.label ? ' · ▲▼ places moved ' + L.label : '') + (form ? ' · Pts from the last 5 games' : '')) +
           (zones.size ? '<div class="st-key">' + Array.from(zones, ([name, c]) => '<span><i style="background:' + c + '"></i>' + escapeHtml(name) + '</span>').join('') + '</div>' : '');
       }
@@ -3680,7 +3783,7 @@ body.on-news .top-header{display:none}
         const now = new Date(), year = now.getFullYear() - (now.getMonth() < 6 ? 1 : 0);
         // leagues that run within one calendar year show just that year
         const season = /^(usa|bra|arg|jpn)\.|libertadores/.test(id) ? String(now.getFullYear()) : year + '/' + String(year + 1).slice(2);
-        main.querySelector('.tb-card').innerHTML = '<div class="tb-title"><div><b>' + escapeHtml(leagueShort(league)) + '</b><small>' + season + (week ? ' · Matchweek ' + week : '') + '</small></div>' +
+        main.querySelector('.tb-card').innerHTML = '<div class="tb-title"><div><b>' + lgLink(id, leagueShort(league)) + '</b><small>' + season + (week ? ' · Matchweek ' + week : '') + '</small></div>' +
           '<button type="button" data-star-league="' + id + '" class="' + (fav.includes(id) ? 'on' : '') + '">' + (fav.includes(id) ? '★ Favourite' : '☆ Favourite') + '</button></div>' +
           '<div class="tb-views">' + ['All', 'Home', 'Away', 'Form'].map(v => '<button type="button" data-view="' + v + '" class="' + (v === tables_.view ? 'on' : '') + '">' + v.toUpperCase() + '</button>').join('') + '</div>';
         main.querySelector('.tb-body').innerHTML = tableView(id);
@@ -3713,6 +3816,260 @@ body.on-news .top-header{display:none}
         return card('Standings', 'LATEST', standingsHtml(me.m.lid, [0, 1].map(s => String(fullName(s).id))));
       }
 
+      // League pages: opened by tapping a league's name
+      const lidOf = afId => Object.keys(AF_LEAGUES).find(k => AF_LEAGUES[k] === afId) || '';
+      const lgLink = (lid, text) => AF_LEAGUES[lid] ? '<span class="lg-link" role="link" data-lg="' + lid + '">' + escapeHtml(text) + ' ›</span>' : escapeHtml(text);
+      let lg = null, lgTimer = null;
+
+      function openLeague(lid) {
+        if (location.hash !== '#league=' + lid) setUrl('#league=' + lid, true);
+        route();
+      }
+      function hideLeague() {
+        lg = null;
+        clearInterval(lgTimer);
+        document.getElementById('league').classList.remove('open');
+      }
+      function closeLeague() {
+        if (history.state && history.state.pp) history.back();
+        else { setUrl(screenHash()); hideLeague(); render(); }
+      }
+      function showLeague(lid) {
+        if (!AF_LEAGUES[lid]) return hideLeague();
+        if (lg && lg.lid === lid) return;
+        lg = { lid, season: seasonYear(lid), tab: 'Overview', view: 'All', stat: 'Goals', round: null, got: {} };
+        const box = document.getElementById('league');
+        box.classList.add('open');
+        drawLeague();
+        box.scrollTop = 0;
+        loadLeague(lg);
+        clearInterval(lgTimer);
+        lgTimer = setInterval(() => { if (lg && !document.hidden && (lg.got.fixtures || []).some(f => lgLive(f) || (f.fixture.status.short === 'NS' && Date.parse(f.fixture.date) < Date.now()))) lgLoad(lg, 'fixtures', true); }, 60000);
+      }
+
+      const LG_DONE = ['FT', 'AET', 'PEN', 'AWD', 'WO'];
+      const lgLive = f => ['1H', 'HT', '2H', 'ET', 'BT', 'P', 'LIVE', 'INT'].includes(f.fixture.status.short);
+      const lgPaths = l => {
+        const q = 'league=' + AF_LEAGUES[l.lid] + '&season=' + l.season;
+        return { table: 'standings?' + q, fixtures: 'fixtures?' + q, Goals: 'players/topscorers?' + q, Assists: 'players/topassists?' + q, Discipline: 'players/topyellowcards?' + q, teams: 'teams?' + q,
+          before: 'standings?league=' + AF_LEAGUES[l.lid] + '&season=' + (l.season - 1) };
+      };
+      function lgLoad(l, key, again) {
+        const path = lgPaths(l)[key];
+        if (again) delete profileMemo[path];
+        return bigGet(path).then(d => {
+          if (lg !== l) return;
+          l.got[key] = d;
+          delete l.got['fail_' + key];
+          drawLeague();
+        }, () => {
+          if (lg !== l) return;
+          if (!l.got[key]) l.got['fail_' + key] = true;
+          drawLeague();
+        });
+      }
+      function loadLeague(l) {
+        if (!hasAf()) { l.got.fail_table = l.got.fail_fixtures = true; return drawLeague(); }
+        ['table', 'fixtures', 'before', 'Goals', 'Assists'].forEach(k => lgLoad(l, k, k === 'fixtures'));
+      }
+
+      const lgGroups = l => (l.got.table && l.got.table[0] && l.got.table[0].league.standings) || [];
+      const lgFixtures = l => byDate(l.got.fixtures || [], 1);
+      const lgRounds = l => Array.from(new Set(lgFixtures(l).map(f => f.league.round)));
+      const lgWeek = r => { const m = String(r).match(/^Regular Season - (\d+)$/); return m ? Number(m[1]) : 0; };
+      const lgRoundName = r => lgWeek(r) ? 'MW ' + lgWeek(r) : String(r || '').replace(/^League Stage - /, 'Round ');
+      // the round being played now: the first with a game still to come
+      function lgNow(l) {
+        const all = lgFixtures(l), next = all.find(f => lgLive(f) || (['NS', 'TBD'].includes(f.fixture.status.short) && Date.parse(f.fixture.date) > Date.now() - 3 * 36e5));
+        return next ? next.league.round : all.length ? all[all.length - 1].league.round : null;
+      }
+      const lgWait = (l, key, what) => NA(l.got['fail_' + key] ? 'Couldn’t load ' + what + '. If this is new, update worker.js in Cloudflare.' : l.got[key] ? 'No ' + what + ' for this season yet.' : 'Loading ' + what + '…');
+      const lgFollowed = name => state.favorites.find(f => sameClub(f, name));
+      const lgClock = f => new Date(f.fixture.date).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
+      const lgStatus = f => lgLive(f) ? (f.fixture.status.short === 'HT' ? 'HT' : 'LIVE ' + (f.fixture.status.elapsed || '') + '’') : LG_DONE.includes(f.fixture.status.short) ? 'FT' : ['PST', 'CANC', 'ABD', 'SUSP'].includes(f.fixture.status.short) ? 'Off' : lgClock(f);
+      const lgHasScore = f => (lgLive(f) || LG_DONE.includes(f.fixture.status.short)) && f.goals.home != null;
+
+      function lgTable(l, rows, short) {
+        const zones = new Map(), view = short ? 'All' : l.view;
+        const list = rows.map(r => {
+          const side = view === 'Home' ? r.home : view === 'Away' ? r.away : r.all, goals = (side && side.goals) || {};
+          const last = String(r.form || '').slice(-5).split('').filter(Boolean);
+          const W = (side && side.win) || 0, D = (side && side.draw) || 0, L = (side && side.lose) || 0;
+          const GD = view === 'Home' || view === 'Away' ? (goals.for || 0) - (goals.against || 0) : r.goalsDiff || 0;
+          const Pts = view === 'Home' || view === 'Away' ? W * 3 + D : view === 'Form' ? last.filter(x => x === 'W').length * 3 + last.filter(x => x === 'D').length : r.points;
+          return { r, P: (side && side.played) || 0, W, D, L, GD, Pts, last };
+        });
+        if (view !== 'All') list.sort((a, b) => b.Pts - a.Pts || b.GD - a.GD || a.r.rank - b.r.rank);
+        const body = (short ? list.slice(0, 6) : list).map((n, i) => {
+          const r = n.r, zone = zoneAt(l.lid, rows.length, r.rank, { description: r.description }), mine = lgFollowed(r.team.name);
+          if (zone) zones.set(zone[0], zone[1]);
+          const middle = view === 'Form' ? '<td class="tb-form">' + n.last.map(x => '<i class="tm-res ' + x + '">' + x + '</i>').join('') + '</td>' :
+            (short ? '' : '<td class="lg-wdl">' + n.W + '-' + n.D + '-' + n.L + '</td>') + '<td>' + (n.GD > 0 ? '+' : '') + n.GD + '</td>';
+          return '<tr class="' + (mine ? 'tb-mine' : '') + '"><td style="box-shadow:inset 4px 0 0 ' + (zone ? zone[1] : 'transparent') + '">' + (i + 1) + '</td><td class="tb-club tm-link" data-team="' + r.team.id + '"><div>' + crest(r.team.logo) + '<span>' + escapeHtml(r.team.name) + '</span>' + (mine ? '<em>★</em>' : '') + '</div></td><td>' + n.P + '</td>' + middle + '<td><b>' + n.Pts + '</b></td></tr>';
+        }).join('');
+        const head = view === 'Form' ? '<th class="tb-form">Last 5</th>' : (short ? '' : '<th>W-D-L</th>') + '<th>GD</th>';
+        return '<div class="tb-box"><table class="tb"><tr><th>#</th><th class="tb-club">Club</th><th>MP</th>' + head + '<th>Pts</th></tr>' + body + '</table></div>' +
+          (!short && zones.size ? '<div class="st-key">' + Array.from(zones, ([name, c]) => '<span><i style="background:' + c + '"></i>' + escapeHtml(name) + '</span>').join('') + '</div>' : '');
+      }
+
+      function lgLeader(l, key, title, unit, field) {
+        const x = (l.got[key] || [])[0];
+        if (!x) return '';
+        const s = x.statistics[0];
+        return '<div class="lg-box lg-leader" data-lgpl="' + x.player.id + '"><small>' + title + '</small><div>' + crest(x.player.photo) + '<span><b>' + escapeHtml(x.player.name) + '</b><i>' + escapeHtml(s.team.name) + '</i></span></div><p><strong>' + (field(s) || 0) + '</strong><i>' + unit + ' · ' + (s.games.appearences || 0) + ' apps</i></p></div>';
+      }
+
+      function lgOverview(l) {
+        const all = lgFixtures(l), live = all.filter(lgLive), soon = all.filter(f => ['NS', 'TBD'].includes(f.fixture.status.short) && Date.parse(f.fixture.date) > Date.now() - 36e5);
+        const last = all.filter(f => LG_DONE.includes(f.fixture.status.short)).reverse();
+        const picks = live.concat(soon, last).slice(0, Math.max(2, Math.min(live.length, 4)));
+        const cards = picks.map(f => '<div class="lg-box lg-game' + (lgLive(f) ? ' live' : '') + '" data-lgfx="' + f.fixture.id + '"><div><b>' + escapeHtml(lgStatus(f)) + '</b><small>' + escapeHtml(new Date(f.fixture.date).toLocaleDateString(LOC, { day: 'numeric', month: 'short' })) + '</small></div>' +
+          ['home', 'away'].map(s => '<p>' + crest(f.teams[s].logo) + '<span>' + escapeHtml(f.teams[s].name) + '</span><b>' + (lgHasScore(f) ? f.goals[s] : '-') + '</b></p>').join('') + '</div>').join('');
+        const groups = lgGroups(l), done = all.filter(f => LG_DONE.includes(f.fixture.status.short) && f.goals.home != null);
+        const goals = done.reduce((n, f) => n + f.goals.home + f.goals.away, 0), homeWins = done.filter(f => f.goals.home > f.goals.away).length;
+        const tiles = done.length ? '<div class="lg-tiles">' + [[(goals / done.length).toFixed(2), 'Goals / Match'], [goals.toLocaleString(LOC), 'Total Goals'], [Math.round(homeWins * 100 / done.length) + '%', 'Home Wins']].map(x => '<div class="lg-box"><b>' + x[0] + '</b><small>' + x[1] + '</small></div>').join('') + '</div>' : '';
+        return (cards ? '<div class="lg-games">' + cards + '</div>' : lgWait(l, 'fixtures', 'fixtures')) +
+          (groups.length === 1 ? '<div class="lg-h"><b>TOP 6 PREVIEW</b><button type="button" data-lgtab="Table">VIEW FULL TABLE →</button></div>' + lgTable(l, groups[0], true) : groups.length ? '<div class="lg-h"><b>GROUPS</b><button type="button" data-lgtab="Table">VIEW TABLES →</button></div>' : lgWait(l, 'table', 'table')) +
+          '<div class="lg-games">' + lgLeader(l, 'Goals', 'GOLDEN BOOT', 'goals', s => s.goals.total) + lgLeader(l, 'Assists', 'PLAYMAKER', 'assists', s => s.goals.assists) + '</div>' + tiles;
+      }
+
+      function lgTableTab(l) {
+        const groups = lgGroups(l);
+        if (!groups.length) return lgWait(l, 'table', 'table');
+        return '<div class="lg-chips">' + ['All', 'Home', 'Away', 'Form'].map(v => '<button type="button" data-lgview="' + v + '" class="' + (v === l.view ? 'on' : '') + '">' + v.toUpperCase() + '</button>').join('') + '</div>' +
+          groups.map(g => (groups.length > 1 && g[0].group ? '<div class="tb-msg">' + escapeHtml(g[0].group) + '</div>' : '') + lgTable(l, g)).join('');
+      }
+
+      function lgFixturesTab(l) {
+        const rounds = lgRounds(l);
+        if (!rounds.length) return lgWait(l, 'fixtures', 'fixtures');
+        if (!rounds.includes(l.round)) l.round = lgNow(l);
+        const at = rounds.indexOf(l.round), near = rounds.slice(Math.max(0, Math.min(at - 1, rounds.length - 3)), Math.max(0, Math.min(at - 1, rounds.length - 3)) + 3);
+        let day = '', html = '';
+        lgFixtures(l).filter(f => f.league.round === l.round).forEach(f => {
+          const d = new Date(f.fixture.date).toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' });
+          if (d !== day) { html += (day ? '</div>' : '') + '<div class="lg-box lg-day"><h4>' + escapeHtml(d) + '</h4>'; day = d; }
+          const score = lgHasScore(f);
+          html += '<div class="lg-fx" data-lgfx="' + f.fixture.id + '"><div><span>' + escapeHtml(f.teams.home.name) + '</span>' + crest(f.teams.home.logo) + '<b class="' + (lgLive(f) ? 'live' : '') + '">' + (score ? f.goals.home + ' - ' + f.goals.away : escapeHtml(lgStatus(f))) + '</b>' + crest(f.teams.away.logo) + '<span>' + escapeHtml(f.teams.away.name) + '</span></div><small>' +
+            escapeHtml([f.fixture.venue && f.fixture.venue.name, score ? lgStatus(f) : ''].filter(Boolean).join(' · ')) + '</small></div>';
+        });
+        return '<div class="lg-box lg-rounds"><button type="button" data-lgstep="-1"' + (at <= 0 ? ' disabled' : '') + '>‹</button><span>' + near.map(r => '<button type="button" data-lground="' + rounds.indexOf(r) + '" class="' + (r === l.round ? 'on' : '') + '">' + escapeHtml(lgRoundName(r)) + '</button>').join('') + '</span><button type="button" data-lgstep="1"' + (at >= rounds.length - 1 ? ' disabled' : '') + '>›</button></div>' + html + (day ? '</div>' : '');
+      }
+
+      function lgStats(l) {
+        const chips = '<div class="lg-chips">' + ['Goals', 'Assists', 'Clean sheets', 'Discipline'].map(v => '<button type="button" data-lgstat="' + v + '" class="' + (v === l.stat ? 'on' : '') + '">' + v.toUpperCase() + '</button>').join('') + '</div>';
+        let rows = [], title, wait;
+        if (l.stat === 'Clean sheets') {
+          // worked out from the results: games where the team let nothing in
+          title = 'TEAM CLEAN SHEETS';
+          const count = new Map();
+          lgFixtures(l).filter(f => LG_DONE.includes(f.fixture.status.short) && f.goals.home != null).forEach(f => [['home', 'away'], ['away', 'home']].forEach(([us, them]) => {
+            if (f.goals[them] !== 0) return;
+            const t = f.teams[us], row = count.get(t.id) || { team: t.id, pic: t.logo, name: t.name, sub: '', n: 0 };
+            row.n++;
+            count.set(t.id, row);
+          }));
+          rows = Array.from(count.values()).sort((a, b) => b.n - a.n).slice(0, 10);
+          wait = lgWait(l, 'fixtures', 'clean sheets');
+        } else {
+          title = { Goals: 'TOP SCORERS', Assists: 'TOP ASSISTS', Discipline: 'YELLOW CARDS' }[l.stat];
+          rows = (l.got[l.stat] || []).slice(0, 10).map(x => {
+            const s = x.statistics[0];
+            return { player: x.player.id, pic: x.player.photo, name: x.player.name, sub: s.team.name, n: (l.stat === 'Goals' ? s.goals.total : l.stat === 'Assists' ? s.goals.assists : s.cards.yellow) || 0 };
+          });
+          wait = lgWait(l, l.stat, l.stat === 'Discipline' ? 'cards' : l.stat.toLowerCase());
+        }
+        const top = Math.max(1, ...rows.map(r => r.n));
+        return chips + (rows.length ? '<div class="lg-box lg-rank"><h4>' + title + '</h4>' + rows.map((r, i) => '<div ' + (r.player ? 'data-lgpl="' + r.player + '"' : 'data-team="' + r.team + '"') + '><u>' + (i + 1) + '</u>' + crest(r.pic) + '<span><b>' + escapeHtml(r.name) + '</b><i>' + escapeHtml(r.sub) + '</i><em><s style="width:' + Math.round(r.n * 100 / top) + '%"></s></em></span><strong>' + r.n + '</strong></div>').join('') + '</div>' : wait);
+      }
+
+      function lgClubs(l) {
+        const list = l.got.teams;
+        if (!list || !list.length) return lgWait(l, 'teams', 'clubs');
+        const rank = new Map(lgGroups(l).length === 1 ? lgGroups(l)[0].map(r => [r.team.id, r.rank]) : []);
+        const nth = n => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');
+        return '<div class="lg-clubs">' + list.slice().sort((a, b) => (rank.get(a.team.id) || 99) - (rank.get(b.team.id) || 99) || a.team.name.localeCompare(b.team.name)).map(x => {
+          const on = lgFollowed(x.team.name);
+          return '<div class="lg-box" data-team="' + x.team.id + '">' + (rank.has(x.team.id) ? '<u>' + nth(rank.get(x.team.id)) + '</u>' : '') + crest(x.team.logo) + '<b>' + escapeHtml(x.team.name) + '</b><small>' + escapeHtml([x.venue && x.venue.name, x.venue && x.venue.city].filter(Boolean).join(' · ')) + '</small>' +
+            '<button type="button" data-lgclub="' + escapeHtml(x.team.name) + '" class="' + (on ? 'on' : '') + '">' + (on ? '✓ FOLLOWING' : '+ FOLLOW') + '</button></div>';
+        }).join('') + '</div>';
+      }
+
+      function drawLeague() {
+        const l = lg;
+        if (!l) return;
+        const box = document.getElementById('league'), top = box.scrollTop;
+        const info = (l.got.table && l.got.table[0] && l.got.table[0].league) || (lgFixtures(l)[0] || {}).league || {};
+        const major = MAJOR_LEAGUES.find(x => x.id === l.lid);
+        const name = info.name || (major ? major.name.replace(/^.* - /, '') : 'League');
+        const groups = lgGroups(l), rounds = lgRounds(l).filter(lgWeek), all = lgFixtures(l);
+        const now = lgWeek(lgNow(l)), weeks = rounds.length ? Math.max(...rounds.map(lgWeek)) : 0;
+        const clubs = l.got.teams ? l.got.teams.length : groups.reduce((n, g) => n + g.length, 0);
+        const before = (l.got.before && l.got.before[0] && l.got.before[0].league.standings) || [];
+        // only a single league table has a champion on top of it
+        const champ = before.length === 1 && !/^uefa|cup|libertadores/.test(l.lid) && before[0][0] ? before[0][0].team.name : '';
+        const played = all.length ? Math.round(all.filter(f => LG_DONE.includes(f.fixture.status.short)).length * 100 / all.length) : null;
+        const fav = favLeagues().includes(l.lid), current = seasonYear(l.lid);
+        const oneYear = /^(usa|bra|arg|jpn)\.|libertadores/.test(l.lid);
+        const season = y => oneYear ? String(y) : y + '/' + String(y + 1).slice(2);
+        const tabs = { Overview: lgOverview, Table: lgTableTab, Fixtures: lgFixturesTab, Stats: lgStats, Clubs: lgClubs };
+        box.innerHTML = '<div class="lg-wrap"><div class="lg-top"><button type="button" data-lgback aria-label="Back">‹</button><b>PITCHPULSE</b><button type="button" data-lgstar class="' + (fav ? 'on' : '') + '">' + (fav ? '✓ FOLLOWING' : 'FOLLOW') + '</button></div>' +
+          '<div class="lg-hero"><div class="lg-id"><i><img src="https://media.api-sports.io/football/leagues/' + AF_LEAGUES[l.lid] + '.png" alt="" onerror="this.remove()"></i><div><span>' + (info.country ? '<em>' + escapeHtml(info.country) + '</em>' : '') +
+          '<select aria-label="Season">' + [current, current - 1, current - 2].map(y => '<option value="' + y + '"' + (y === l.season ? ' selected' : '') + '>' + season(y) + '</option>').join('') + '</select></span><h2>' + escapeHtml(name) + '</h2></div></div>' +
+          '<p>' + [now && weeks ? 'Matchweek ' + now + ' of ' + weeks : '', clubs ? clubs + ' Clubs' : '', champ ? 'Defending Champs: <b>' + escapeHtml(champ) + '</b>' : ''].filter(Boolean).join(' • ') + '</p>' +
+          (played === null ? '' : '<div class="lg-prog"><span>SEASON PROGRESS</span><span>' + played + '% COMPLETE</span><em><s style="width:' + played + '%"></s></em></div>') + '</div>' +
+          '<nav class="lg-tabs">' + Object.keys(tabs).map(k => '<button type="button" data-lgtab="' + k + '" class="' + (k === l.tab ? 'on' : '') + '">' + k.toUpperCase() + '</button>').join('') + '</nav>' +
+          '<div class="lg-body">' + tabs[l.tab](l) + '</div></div>';
+        box.scrollTop = top;
+        box.querySelector('select').onchange = e => { l.season = Number(e.target.value); l.got = {}; l.round = null; drawLeague(); loadLeague(l); if (l.tab === 'Clubs') lgLoad(l, 'teams'); if (l.tab === 'Stats') lgLoad(l, 'Discipline'); };
+      }
+
+      // a fixture from the league page opens the same match screen as everywhere else
+      async function lgOpenMatch(f, lid) {
+        const iso = toIsoDate(new Date(f.fixture.date));
+        const same = (a, b) => sameClub(a, b) || bare(b).includes(bare(a)) || bare(a).includes(bare(b));
+        const find = () => (((state.dateCache[iso] || {}).matches) || []).find(m => m.lid === lid && (same(m.home, f.teams.home.name) || same(m.away, f.teams.away.name)));
+        try {
+          if (!find()) { showToast('Opening match…'); await loadDate(iso, false); }
+          const m = find();
+          if (m) openMatchCenter(m); else showToast('No match page for this game');
+        } catch (_) { showToast('Couldn’t open that match'); }
+      }
+
+      document.getElementById('league').addEventListener('click', e => {
+        const l = lg, hit = sel => e.target.closest(sel);
+        if (!l) return;
+        let el;
+        if (hit('[data-lgback]')) return closeLeague();
+        if (hit('[data-lgstar]')) {
+          const fav = favLeagues();
+          safeSet('pp_fav_leagues', JSON.stringify(fav.includes(l.lid) ? fav.filter(x => x !== l.lid) : fav.concat(l.lid)));
+          drawLeague();
+        } else if ((el = hit('[data-lgclub]'))) {
+          e.stopPropagation();
+          toggleFavorite(lgFollowed(el.dataset.lgclub) || el.dataset.lgclub);
+          drawLeague();
+        } else if ((el = hit('[data-lgtab]'))) {
+          l.tab = el.dataset.lgtab;
+          if (l.tab === 'Clubs') lgLoad(l, 'teams');
+          if (l.tab === 'Stats') lgLoad(l, 'Discipline');
+          drawLeague();
+        } else if ((el = hit('[data-lgview]'))) { l.view = el.dataset.lgview; drawLeague(); }
+        else if ((el = hit('[data-lgstat]'))) { l.stat = el.dataset.lgstat; drawLeague(); }
+        else if ((el = hit('[data-lground]'))) { l.round = lgRounds(l)[Number(el.dataset.lground)]; drawLeague(); }
+        else if ((el = hit('[data-lgstep]'))) { l.round = lgRounds(l)[lgRounds(l).indexOf(l.round) + Number(el.dataset.lgstep)] || l.round; drawLeague(); }
+        else if ((el = hit('[data-lgfx]'))) { const f = lgFixtures(l).find(x => String(x.fixture.id) === el.dataset.lgfx); if (f) lgOpenMatch(f, l.lid); }
+        else if ((el = hit('[data-lgpl]'))) openProfile(el.dataset.lgpl);
+      });
+
+      // any league name opens its page, without also triggering whatever it sits on
+      document.addEventListener('click', e => {
+        const el = e.target.closest && e.target.closest('[data-lg]');
+        if (!el) return;
+        e.stopPropagation();
+        openLeague(el.dataset.lg);
+      }, true);
+
       // My Clubs: each followed team's place, form and next game
       const myClubs = Object.create(null);
       const muted = () => { try { return JSON.parse(safeGet('pp_muted', '[]')) || []; } catch (_) { return []; } };
@@ -3744,6 +4101,7 @@ body.on-news .top-header{display:none}
           const found = leagues.find(x => x.league.type === 'League' && x.country.name !== 'World') || leagues.find(x => x.league.type === 'League');
           if (found) {
             c.league = found.league.name;
+            c.lid = found.league.id;
             const table = await soft(afGet('standings?league=' + found.league.id + '&season=' + found.seasons[0].year));
             const row = ((table[0] && table[0].league.standings) || []).flat().find(r => r.team.id === id);
             c.rank = row && row.rank;
@@ -3757,7 +4115,7 @@ body.on-news .top-header{display:none}
 
       const clubCrest = (url, name) => '<i class="mc-crest">' + escapeHtml(initials(name)) + (/^https:/.test(url || '') ? '<img src="' + escapeHtml(url) + '" alt="" onerror="this.remove()">' : '') + '</i>';
       const nth_ = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
-      const whenShort = f => new Date(f.fixture.date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + fxTime(f);
+      const whenShort = f => new Date(f.fixture.date).toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + fxTime(f);
 
       // crest and name as they are known so far
       function clubFace(name, c) {
@@ -3772,11 +4130,11 @@ body.on-news .top-header{display:none}
         const list = [], seen = new Set();
         state.favorites.forEach(name => {
           const live = liveGame(name), c = myClubs[name];
-          const item = live ? { key: live.id, live: true, at: 0, league: live.league.replace(/^.* - /, ''), when: String(live.statusText || 'LIVE'), h: live.home, a: live.away, hl: live.homeBadge, al: live.awayBadge, score: (live.homeScore ?? 0) + ' - ' + (live.awayScore ?? 0) } :
-            c && c.next ? { key: 'af' + c.next.fixture.id, at: Date.parse(c.next.fixture.date), league: c.next.league.name, when: whenShort(c.next), h: c.next.teams.home.name, a: c.next.teams.away.name, hl: c.next.teams.home.logo, al: c.next.teams.away.logo, score: 'vs' } : null;
+          const item = live ? { key: live.id, live: true, at: 0, league: live.league.replace(/^.* - /, ''), lid: live.lid, when: String(live.statusText || 'LIVE'), h: live.home, a: live.away, hl: live.homeBadge, al: live.awayBadge, score: (live.homeScore ?? 0) + ' - ' + (live.awayScore ?? 0) } :
+            c && c.next ? { key: 'af' + c.next.fixture.id, at: Date.parse(c.next.fixture.date), league: c.next.league.name, lid: lidOf(c.next.league.id), when: whenShort(c.next), h: c.next.teams.home.name, a: c.next.teams.away.name, hl: c.next.teams.home.logo, al: c.next.teams.away.logo, score: 'vs' } : null;
           if (item && !seen.has(item.key)) { seen.add(item.key); list.push(item); }
         });
-        return list.sort((a, b) => a.at - b.at).map(x => '<div class="mc-up' + (x.live ? ' live' : '') + '"><div><small>' + escapeHtml(x.league) + '</small><b>' + (x.live ? '● ' : '') + escapeHtml(x.when) + '</b></div><div>' + clubCrest(x.hl, x.h) + '<span>' + escapeHtml(x.h) + '</span><strong>' + escapeHtml(x.score) + '</strong><span>' + escapeHtml(x.a) + '</span>' + clubCrest(x.al, x.a) + '</div></div>').join('');
+        return list.sort((a, b) => a.at - b.at).map(x => '<div class="mc-up' + (x.live ? ' live' : '') + '"><div><small>' + lgLink(x.lid, x.league) + '</small><b>' + (x.live ? '● ' : '') + escapeHtml(x.when) + '</b></div><div>' + clubCrest(x.hl, x.h) + '<span>' + escapeHtml(x.h) + '</span><strong>' + escapeHtml(x.score) + '</strong><span>' + escapeHtml(x.a) + '</span>' + clubCrest(x.al, x.a) + '</div></div>').join('');
       }
 
       function clubCard(name) {
@@ -3790,7 +4148,7 @@ body.on-news .top-header{display:none}
           const home = c.next.teams.home.id === c.id;
           strip = '<div class="mc-strip"><b>NEXT</b><span>' + 'vs ' + escapeHtml((home ? c.next.teams.away : c.next.teams.home).name) + ' · ' + whenShort(c.next) + '</span></div>';
         } else strip = '<div class="mc-strip"><b>NEXT</b><span>' + (!hasAf() ? 'Not available' : c.failed ? 'Couldn’t load. Try again shortly.' : c.busy || !c.at ? 'Loading…' : 'No match listed') + '</span></div>';
-        return '<article class="mc-card"><div class="mc-top"' + (c.id ? ' data-team="' + c.id + '"' : '') + '>' + clubCrest(clubFace(name, c), name) + '<div><b>' + escapeHtml(name) + '</b><small>' + escapeHtml(c.league || '') + (c.rank ? ' · <u>' + nth_(c.rank) + '</u>' : '') + '</small></div><span>' + form + '</span></div>' + strip +
+        return '<article class="mc-card"><div class="mc-top"' + (c.id ? ' data-team="' + c.id + '"' : '') + '>' + clubCrest(clubFace(name, c), name) + '<div><b>' + escapeHtml(name) + '</b><small>' + lgLink(lidOf(c.lid), c.league || '') + (c.rank ? ' · <u>' + nth_(c.rank) + '</u>' : '') + '</small></div><span>' + form + '</span></div>' + strip +
           '<div class="mc-acts"><button type="button" data-alert="' + escapeHtml(name) + '" class="' + (off ? '' : 'on') + '">' + (off ? '🔕 Muted' : '🔔 Alerts On') + '</button><button type="button" data-unfollow="' + escapeHtml(name) + '">★ Unfollow</button></div></article>';
       }
 
@@ -3902,7 +4260,7 @@ body.on-news .top-header{display:none}
         for (let m = -6; m <= 6; m++) {
           const first = new Date(sel.getFullYear(), sel.getMonth() + m, 1);
           const y = first.getFullYear(), mo = first.getMonth();
-          html += '<h3' + (m === 0 ? ' id="calCurrent"' : '') + '>' + first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + '</h3><div class="cal-grid">' + '<span></span>'.repeat((first.getDay() + 6) % 7);
+          html += '<h3' + (m === 0 ? ' id="calCurrent"' : '') + '>' + first.toLocaleDateString(LOC, { month: 'long', year: 'numeric' }) + '</h3><div class="cal-grid">' + '<span></span>'.repeat((first.getDay() + 6) % 7);
           for (let d = 1; d <= new Date(y, mo + 1, 0).getDate(); d++) {
             const iso = toIsoDate(new Date(y, mo, d));
             html += '<button type="button" class="cal-day' + (iso === today ? ' today' : '') + (iso === state.selectedDate ? ' sel' : '') + '" data-day="' + iso + '">' + d + '</button>';
@@ -4016,7 +4374,7 @@ body.on-news .top-header{display:none}
         document.getElementById('plSheet').onclick = e => { if (e.target.id === 'plSheet') closePlayer(); };
         window.addEventListener('popstate', route);
         window.addEventListener('hashchange', route);
-        if (!location.hash || /^#(player|team)=/.test(location.hash)) render();
+        if (!location.hash || /^#(player|team|league)=/.test(location.hash)) render();
         route();
       });
     })();
