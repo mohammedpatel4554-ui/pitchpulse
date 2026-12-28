@@ -298,8 +298,8 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
         { id: 'conmebol.libertadores', name: 'Copa Libertadores', flag: '🏆' },
       ];
 
-      // Leagues that start open: the top five plus the Championship
-      const OPEN_LEAGUES = ['eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'eng.2']
+      // Shown first and open, in this order: the big cups, the top five and the Championship
+      const OPEN_LEAGUES = ['uefa.champions', 'uefa.europa', 'eng.1', 'eng.fa', 'eng.league_cup', 'uefa.europa.conf', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'eng.2']
         .map(id => MAJOR_LEAGUES.find(l => l.id === id).name);
 
       const TSDB_SEASON = '2026-2027';
