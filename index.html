@@ -59,7 +59,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .modal-backdrop{position:fixed;inset:0;z-index:80;background:#10231Acc;display:none;align-items:flex-end;justify-content:center}.modal-backdrop.open{display:flex}
 .modal-sheet{width:100%;max-width:680px;max-height:88vh;overflow-y:auto;background:var(--paper);border-radius:14px 14px 0 0;padding:18px 16px 32px;display:flex;flex-direction:column;gap:14px}
 .modal-head{display:flex;justify-content:space-between;align-items:center}.modal-head .circle-btn{border-color:var(--chalk);width:34px}
-.field{display:flex;flex-direction:column;gap:6px}.field input,.field select{background:var(--card);border:1px solid var(--chalk);border-radius:8px;padding:10px;font-size:16px}
+.field[hidden]{display:none}.field{display:flex;flex-direction:column;gap:6px}.field input,.field select{background:var(--card);border:1px solid var(--chalk);border-radius:8px;padding:10px;font-size:16px}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:120;background:var(--ink);color:#fff;padding:9px 16px;border-radius:8px;display:none}.toast.show{display:block}
 .hidden{display:none!important}
 .cal-head{display:flex;justify-content:space-between;align-items:center}
@@ -387,16 +387,16 @@ body.on-news .top-header{display:none}
         <span class="modal-title">Live Data &amp; API Settings</span>
         <button id="closeSettingsBtn" class="circle-btn" type="button">✕</button>
       </div>
-      <div class="field">
+      <div class="field" hidden>
         <label for="providerSelect">Data Provider</label>
         <select id="providerSelect">
-          <option value="espn">ESPN Public Scoreboard (Default — No Key)</option>
+          <option value="API-Football">API-Football</option>
           <option value="thesportsdb">TheSportsDB (Free Key: 123)</option>
           <option value="footballdata">Football-Data.org (v4 API Key)</option>
           <option value="apifootball">API-Football (v3 API-Sports Key)</option>
         </select>
       </div>
-      <div class="field">
+      <div class="field" hidden>
         <label for="apiKeyInput">API Key</label>
         <input id="apiKeyInput" type="text" placeholder="123 for TheSportsDB" />
       </div>
@@ -455,7 +455,7 @@ body.on-news .top-header{display:none}
           'esp.1': 'Premier Sports · Disney+', 'ita.1': 'DAZN · TNT Sports · BBC', 'ger.1': 'Sky Sports · BBC', 'fra.1': 'Ligue 1+', 'sco.1': 'Sky Sports · Premier Sports' },
         US: { 'eng.1': 'NBC · USA Network · Peacock', 'uefa.champions': 'Paramount+ · CBS', 'uefa.europa': 'Paramount+ · CBS', 'uefa.europa.conf': 'Paramount+ · CBS', 'esp.1': 'ESPN', 'ita.1': 'Paramount+', 'ger.1': 'USA Network · Fandango', 'fra.1': 'beIN Sports' }
       };
-      // ESPN only lists American channels for each match
+      // usual broadcasters for the viewer's country
       function whereToWatch(lid, broadcasts) {
         const listed = COUNTRY === 'US' ? (broadcasts || []).map(x => x.media && x.media.shortName).filter(Boolean) : [];
         if (listed.length) return { list: listed, usual: false };
@@ -559,7 +559,7 @@ body.on-news .top-header{display:none}
       }
 
       const state = {
-        provider: safeGet('pp_provider_v4', 'espn'),
+        provider: 'API-Football',
         apiKey: safeGet('pp_apikey_v4', '123'),
         customProxy: safeGet('pp_proxy_v4', ''),
         selectedDate: toIsoDate(new Date()),
@@ -704,123 +704,15 @@ body.on-news .top-header{display:none}
         };
       }
 
-      async function fetchFromEspn(iso, onPart) {
-        const yyyymmdd = iso.replace(/-/g, '');
-        // One request per major league, so each match gets the right league name
-        const rank = l => { const i = OPEN_LEAGUES.indexOf(l.name); return i === -1 ? OPEN_LEAGUES.length : i; };
-        const queue = MAJOR_LEAGUES.slice().sort((a, b) => rank(a) - rank(b));
-        const results = [];
-        const one = async (l) => {
-          const url = 'https://site.api.espn.com/apis/site/v2/sports/soccer/' + l.id + '/scoreboard?dates=' + yyyymmdd;
-          const data = await fetchJsonWithFallback(url);
-          keepLogo(l.id, data);
-          const found = ((data && data.events) || []).map(ev => Object.assign(ev, { ppLeague: l }));
-          if (onPart && found.length) onPart(found.map(toMatch));
-          return found;
-        };
-        // ask the Worker for every league at once; anything it can't get is fetched directly below
-        if (WORKER_URL && !state.noWorkerScores) {
-          try {
-            const res = await fetch(WORKER_URL + '/scores?date=' + yyyymmdd + '&leagues=' + queue.map(l => l.id).join(','), { signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined });
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            const data = (await res.json()).data;
-            queue.slice().forEach(l => {
-              if (!data[l.id]) return;
-              keepLogo(l.id, data[l.id]);
-              const found = (data[l.id].events || []).map(ev => Object.assign(ev, { ppLeague: l }));
-              results.push({ status: 'fulfilled', value: found });
-              queue.splice(queue.indexOf(l), 1);
-            });
-            if (!results.length) state.noWorkerScores = true;
-          } catch (err) {
-            state.noWorkerScores = true;
-          }
-        }
-        await Promise.all([0, 1, 2, 3, 4, 5].map(async () => {
-          while (queue.length) {
-            const l = queue.shift();
-            try { results.push({ status: 'fulfilled', value: await one(l) }); }
-            catch (reason) {
-              results.push({ status: 'rejected', reason });
-              // if the provider is refusing us, stop asking
-              if (/403|429/.test(reason.message) && !results.some(r => r.status === 'fulfilled')) queue.length = 0;
-            }
-          }
-        }));
-        if (results.every(r => r.status === 'rejected')) throw results[0].reason;
-        const events = results.flatMap(r => r.status === 'fulfilled' ? r.value : []);
-        const list = events.map(toMatch);
-        list.incomplete = results.length < MAJOR_LEAGUES.length || results.some(r => r.status === 'rejected');
-        return list;
-      }
-
-      async function fetchFromFootballData(iso) {
-        if (!state.apiKey) throw new Error('Enter a Football-Data.org API key in Settings.');
-        const url = 'https://api.football-data.org/v4/matches?dateFrom=' + iso + '&dateTo=' + iso;
-        const data = await fetchJsonWithFallback(url, { 'X-Auth-Token': state.apiKey });
-        const matches = Array.isArray(data && data.matches) ? data.matches : [];
-        return matches.map((m) => {
-          const st = (m.status === 'IN_PLAY' || m.status === 'PAUSED') ? 'LIVE' : (m.status === 'FINISHED' ? 'FINISHED' : 'SCHEDULED');
-          const dt = m.utcDate ? new Date(m.utcDate) : null;
-          const timeStr = dt ? dt.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }) : '--:--';
-          return {
-            id: String(m.id),
-            league: (m.competition && m.competition.name) || 'Football',
-            flag: '⚽',
-            home: (m.homeTeam && (m.homeTeam.shortName || m.homeTeam.name)) || 'Home',
-            away: (m.awayTeam && (m.awayTeam.shortName || m.awayTeam.name)) || 'Away',
-            homeBadge: (m.homeTeam && m.homeTeam.crest) || '',
-            awayBadge: (m.awayTeam && m.awayTeam.crest) || '',
-            homeScore: m.score && m.score.fullTime ? m.score.fullTime.home : null,
-            awayScore: m.score && m.score.fullTime ? m.score.fullTime.away : null,
-            status: st,
-            statusText: st === 'LIVE' ? 'LIVE' : (st === 'FINISHED' ? 'FT' : timeStr),
-            time: timeStr,
-            venue: m.venue || '',
-            isSample: false
-          };
-        });
-      }
-
-      async function fetchFromApiFootball(iso) {
-        if (!state.apiKey) throw new Error('Enter an API-Football key in Settings.');
-        const url = 'https://v3.football.api-sports.io/fixtures?date=' + iso;
-        const data = await fetchJsonWithFallback(url, { 'x-apisports-key': state.apiKey });
-        const list = Array.isArray(data && data.response) ? data.response : [];
-        return list.map((item) => {
-          const fix = item.fixture || {};
-          const sh = (fix.status && fix.status.short) || 'NS';
-          const st = (['1H', '2H', 'HT', 'ET', 'P'].includes(sh)) ? 'LIVE' : (['FT', 'AET', 'PEN'].includes(sh) ? 'FINISHED' : 'SCHEDULED');
-          const dt = fix.date ? new Date(fix.date) : null;
-          const timeStr = dt ? dt.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }) : '--:--';
-          return {
-            id: String(fix.id),
-            league: (item.league && item.league.name) || 'Football',
-            flag: '⚽',
-            home: (item.teams && item.teams.home && item.teams.home.name) || 'Home',
-            away: (item.teams && item.teams.away && item.teams.away.name) || 'Away',
-            homeBadge: (item.teams && item.teams.home && item.teams.home.logo) || '',
-            awayBadge: (item.teams && item.teams.away && item.teams.away.logo) || '',
-            homeScore: item.goals ? item.goals.home : null,
-            awayScore: item.goals ? item.goals.away : null,
-            status: st,
-            statusText: (fix.status && fix.status.elapsed) ? fix.status.elapsed + "'" : (st === 'FINISHED' ? 'FT' : timeStr),
-            time: timeStr,
-            venue: (fix.venue && fix.venue.name) || '',
-            isSample: false
-          };
-        });
-      }
-
       // Fixtures are kept on the device, so a date seen before appears straight away
       function savedDay(iso) {
-        try { return JSON.parse(localStorage.getItem('pp_fx_' + iso)); } catch (e) { return null; }
+        try { return JSON.parse(localStorage.getItem('pp_fx2_' + iso)); } catch (e) { return null; }
       }
       function saveDay(iso, day) {
         try {
-          const keys = Object.keys(localStorage).filter(k => k.startsWith('pp_fx_')).sort();
+          const keys = Object.keys(localStorage).filter(k => k.startsWith('pp_fx2_')).sort();
           if (keys.length > 40) keys.slice(0, keys.length - 40).forEach(k => localStorage.removeItem(k));
-          localStorage.setItem('pp_fx_' + iso, JSON.stringify(day));
+          localStorage.setItem('pp_fx2_' + iso, JSON.stringify(day));
         } catch (e) { /* storage full or switched off */ }
       }
 
@@ -830,7 +722,7 @@ body.on-news .top-header{display:none}
           render();
           return;
         }
-        const saved = state.provider === 'espn' ? savedDay(iso) : null;
+        const saved = savedDay(iso);
         if (!had && saved) {
           had = state.dateCache[iso] = { matches: saved.matches, error: null, isSample: false, fetchedAt: saved.fetchedAt };
           // results from a few days ago won't change, so don't ask again
@@ -840,19 +732,7 @@ body.on-news .top-header{display:none}
         state.loadingDate = iso;
         render();
         try {
-          let matches = [];
-          // show each league as soon as it arrives
-          const soFar = [];
-          const show = found => {
-            soFar.push(...found);
-            if (had && !had.partial) return;
-            state.dateCache[iso] = { matches: soFar.slice(), error: null, partial: true };
-            if (state.selectedDate === iso) render();
-          };
-          if (state.provider === 'espn') matches = await fetchFromEspn(iso, show);
-          else if (state.provider === 'footballdata') matches = await fetchFromFootballData(iso);
-          else if (state.provider === 'apifootball') matches = await fetchFromApiFootball(iso);
-          else matches = await fetchFromTheSportsDB(iso);
+          const matches = await fetchDay(iso);
 
           state.dateCache[iso] = {
             matches,
@@ -860,7 +740,7 @@ body.on-news .top-header{display:none}
             isSample: false,
             fetchedAt: new Date().toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' })
           };
-          if (state.provider === 'espn') saveDay(iso, { matches, fetchedAt: state.dateCache[iso].fetchedAt, complete: !matches.incomplete });
+          saveDay(iso, { matches, fetchedAt: state.dateCache[iso].fetchedAt, complete: true });
         } catch (err) {
           state.dateCache[iso] = {
             matches: had ? had.matches : [],
@@ -879,27 +759,12 @@ body.on-news .top-header{display:none}
       let refreshing = false;
       async function refreshScores() {
         const iso = state.selectedDate, day = state.dateCache[iso];
-        if (refreshing || document.hidden || state.provider !== 'espn' || !day || day.isSample || day.partial || state.loadingDate === iso) return;
+        if (refreshing || document.hidden || !day || day.isSample || day.partial || state.loadingDate === iso) return;
         const due = m => m.status === 'LIVE' || (m.status === 'SCHEDULED' && m.time !== 'Off' && Date.now() - new Date(m.date) > 0 && Date.now() - new Date(m.date) < 4 * 3600000);
-        const lids = Array.from(new Set(day.matches.filter(due).map(m => m.lid)));
-        if (!lids.length) return;
+        if (!day.matches.some(due)) return;
         refreshing = true;
-        const yyyymmdd = iso.replace(/-/g, ''), got = Object.create(null);
         try {
-          if (WORKER_URL && !state.noWorkerScores) {
-            try {
-              const res = await fetch(WORKER_URL + '/scores?date=' + yyyymmdd + '&leagues=' + lids.join(','), { signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined });
-              if (res.ok) Object.assign(got, (await res.json()).data);
-            } catch (e) { /* ask ESPN directly */ }
-          }
-          for (const lid of lids.filter(l => !got[l])) {
-            try { got[lid] = await fetchJsonWithFallback(ESPN + lid + '/scoreboard?dates=' + yyyymmdd); } catch (e) { /* try again next time */ }
-          }
-          const fresh = new Map();
-          lids.forEach(lid => {
-            const league = MAJOR_LEAGUES.find(l => l.id === lid);
-            ((got[lid] && got[lid].events) || []).forEach(ev => { const m = toMatch(Object.assign(ev, { ppLeague: league })); fresh.set(String(m.id), m); });
-          });
+          const fresh = new Map((await fetchDay(iso)).map(m => [String(m.id), m]));
           const now = state.dateCache[iso];
           const matches = now.matches.map(m => fresh.get(String(m.id)) || m);
           if (JSON.stringify(matches) === JSON.stringify(now.matches)) return;
@@ -907,7 +772,7 @@ body.on-news .top-header{display:none}
           now.fetchedAt = new Date().toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
           saveDay(iso, { matches, fetchedAt: now.fetchedAt, complete: false });
           if (!pm && state.selectedDate === iso && state.activeTab === 'matches') render();
-        } finally {
+        } catch (e) { /* try again next time */ } finally {
           refreshing = false;
         }
       }
@@ -919,8 +784,7 @@ body.on-news .top-header{display:none}
         if (checking || document.hidden || !me || me.live || Date.now() < new Date(me.m.date)) return;
         checking = true;
         try {
-          const d = await fetchJsonWithFallback(ESPN + me.m.lid + '/summary?event=' + me.m.id);
-          const c = d && d.header && d.header.competitions[0], type = c && c.status && c.status.type;
+          const c = afEvent(await fixtureOf(me.m.id, 30000)).competitions[0], type = c.status.type;
           if (pm !== me || !type || !(type.state === 'in' || (type.state === 'post' && type.completed !== false))) return;
           const score = side => Number((c.competitors.find(t => t.homeAway === side) || {}).score) || 0;
           const tab = me.tab === 'Table' ? 'Standings' : me.tab;
@@ -1042,7 +906,6 @@ body.on-news .top-header{display:none}
       let pm = null, pmTimer = null;
       const NA = t => '<div class="pm-na">' + escapeHtml(t) + '</div>';
       const card = (title, tag, body) => '<section class="pm-card"><div class="pm-h"><b>' + title + '</b><small>' + tag + '</small></div>' + body + '</section>';
-      const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/soccer/';
       const sameTeam = (t, name) => t && [t.displayName, t.shortDisplayName, t.name].includes(name);
       const day = d => d ? new Date(d).toLocaleDateString(LOC, { day: 'numeric', month: 'short', year: '2-digit' }) : '';
 
@@ -1053,11 +916,12 @@ body.on-news .top-header{display:none}
         drawPre();
         clearInterval(pmTimer);
         pmTimer = setInterval(tick, 1000);
-        try { me.data = await fetchJsonWithFallback(ESPN + match.lid + '/summary?event=' + match.id); }
+        try { me.data = await afSummary(match.lid, match.id); }
         catch (_) { me.error = true; me.data = {}; }
         if (pm !== me) return;
         drawPre();
         loadWeather(me);
+        addExtras(me);
       }
 
       function tick() {
@@ -1102,7 +966,7 @@ body.on-news .top-header{display:none}
         let found = null;
         for (const ev of formFor(side).slice(0, 2)) {
           try {
-            const r = rosterFrom(await fetchJsonWithFallback(ESPN + 'all/summary?event=' + ev.id), side);
+            const r = rosterFrom({ rosters: afRosters(await fixtureOf(ev.id, 600000)) }, side);
             if (pm !== me) return;
             if (r) { found = { r, date: ev.gameDate }; break; }
           } catch (_) {}
@@ -1133,9 +997,7 @@ body.on-news .top-header{display:none}
         const clean = n => String(n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\b(afc|fc|cf)\b/g, '').replace(/[^a-z0-9]/g, '');
         const same = (a, b) => clean(a).includes(clean(b)) || clean(b).includes(clean(a));
         try {
-          const list = await afGet('fixtures?date=' + new Date(me.m.date).toISOString().slice(0, 10));
-          const f = list.find(x => same(x.teams.home.name, fullName(0).displayName) && same(x.teams.away.name, fullName(1).displayName));
-          if (!f) throw new Error('match not found on API-Football');
+          const f = await fixtureOf(me.m.id);
           me.faces = await Promise.all([f.teams.home.id, f.teams.away.id].map(async id => {
             const saved = JSON.parse(safeGet('pp_squad_' + id, 'null'));
             if (saved && Date.now() - saved.at < 7 * 86400000) return saved.players;
@@ -1212,15 +1074,7 @@ body.on-news .top-header{display:none}
       }
 
       function previewTab() {
-        const odds = (pm.data.pickcenter || [])[0];
-        const prob = ml => ml ? (ml < 0 ? -ml / (100 - ml) : 100 / (ml + 100)) : 0;
-        const raw = odds ? [odds.homeTeamOdds, odds.drawOdds, odds.awayTeamOdds].map(o => prob(o && o.moneyLine)) : [];
-        let win = NA('Not available for this match yet.');
-        if (raw.length && raw.every(Boolean)) {
-          const sum = raw[0] + raw[1] + raw[2], pc = raw.map(x => Math.round(x / sum * 100));
-          win = '<div class="pm-three">' + [pm.m.home, 'Draw', pm.m.away].map((n, i) => '<div>' + escapeHtml(n) + '<b>' + pc[i] + '%</b></div>').join('') + '</div><div class="pm-bar">' + pc.map(p => '<i style="width:' + p + '%"></i>').join('') + '</div>';
-        }
-        return card('Win Probability', 'FROM BETTING ODDS', win) + card('Key Storylines', 'FROM MATCH DATA', storylines()) + formCard() + teamNews() + infoTab();
+        return card('Key Storylines', 'FROM MATCH DATA', storylines()) + formCard() + teamNews() + infoTab();
       }
 
       // Each meeting as { date, home, away, hs, as, ourHomeAtHome }
@@ -1239,20 +1093,7 @@ body.on-news .top-header{display:none}
       async function loadH2h(me) {
         if (me.h2h !== undefined) return;
         me.h2h = null;
-        const mine = fullName(0).id, theirs = fullName(1).id;
-        const d = new Date(me.m.date), season = d.getFullYear() - (d.getMonth() < 6 ? 1 : 0);
-        const lists = await Promise.allSettled([0, 1, 2, 3].map(n => fetchJsonWithFallback(ESPN + me.m.lid + '/teams/' + mine + '/schedule?season=' + (season - n))));
-        const found = [];
-        lists.forEach(r => ((r.status === 'fulfilled' && r.value.events) || []).forEach(e => {
-          const c = e.competitions && e.competitions[0];
-          const home = c && c.competitors.find(t => t.homeAway === 'home'), away = c && c.competitors.find(t => t.homeAway === 'away');
-          if (!home || !away || ![String(home.team.id), String(away.team.id)].includes(String(theirs))) return;
-          const score = t => t.score && typeof t.score === 'object' ? t.score.displayValue : t.score;
-          if (score(home) == null || new Date(e.date) >= d) return;
-          found.push({ date: e.date, home: home.team.displayName, away: away.team.displayName, hs: score(home), as: score(away), ourHomeAtHome: String(home.team.id) === String(mine) });
-        }));
-        me.h2h = found;
-        if (pm === me) drawPre();
+        me.h2h = []; // past meetings come from loadApiFootball
       }
 
       function h2hTab() {
@@ -1262,7 +1103,7 @@ body.on-news .top-header{display:none}
           const k = String(e.date).slice(0, 10);
           return seen.has(k) ? false : seen.add(k);
         }).sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 10);
-        if (!list.length) return card('Head-to-Head', '', NA(pm.h2h === null ? 'Looking for past meetings…' : 'No recent meetings found for these teams.'));
+        if (!list.length) return card('Head-to-Head', '', NA(pm.h2h === null || pm.af === null ? 'Looking for past meetings…' : 'No recent meetings found for these teams.'));
         const tally = [0, 0, 0];
         list.forEach(e => {
           if (e.hs === '' || e.hs == null) return;
@@ -1318,7 +1159,7 @@ body.on-news .top-header{display:none}
       async function loadApiFootball(me) {
         if (!hasAf() || me.af !== undefined) return;
         me.af = null;
-        const store = 'pp_af_' + me.m.id;
+        const store = 'pp_af2_' + me.m.id;
         const clean = n => String(n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\b(afc|fc|cf)\b/g, '').replace(/[^a-z0-9]/g, '');
         const same = (a, b) => clean(a).includes(clean(b)) || clean(b).includes(clean(a));
         const names = [fullName(0).displayName, fullName(1).displayName];
@@ -1326,9 +1167,7 @@ body.on-news .top-header{display:none}
           const saved = JSON.parse(safeGet(store, 'null'));
           if (saved && Date.now() - saved.at < 4 * 3600000) me.af = saved;
           else {
-            const list = await afGet('fixtures?date=' + new Date(me.m.date).toISOString().slice(0, 10));
-            const f = list.find(x => same(x.teams.home.name, names[0]) && same(x.teams.away.name, names[1]));
-            if (!f) throw new Error('This match wasn’t found on API-Football.');
+            const f = await fixtureOf(me.m.id);
             const got = await Promise.allSettled([afGet('injuries?fixture=' + f.fixture.id), afGet('fixtures/headtohead?h2h=' + f.teams.home.id + '-' + f.teams.away.id)]);
             const out = { at: Date.now(), injuries: null, h2h: [], note: '' };
             if (got[0].status === 'fulfilled') out.injuries = got[0].value.map(x => ({ name: x.player.name, team: x.team.name, status: x.player.type, reason: x.player.reason }));
@@ -1355,21 +1194,11 @@ body.on-news .top-header{display:none}
           return card('Injuries &amp; Suspensions', 'FROM API-FOOTBALL', '<div class="inj-cols">' + column(0) + column(1) + '</div>');
         }
         const why = !hasAf() ? 'Add your API-Football key in ☰ settings.' : af === null ? 'Loading…' : (af && af.note) || 'None listed for this match. That doesn’t mean everyone is fit.';
-        return card('Injuries', espnRows ? 'FROM ESPN' : '', espnRows || NA(why));
+        return card('Injuries', '', espnRows || NA(why));
       }
 
-      // Only what ESPN actually sends; often nothing for football
       function teamNews() {
-        const hurt = [];
-        (pm.data.injuries || []).forEach(t => (t.injuries || []).forEach(i => {
-          if (i.athlete) hurt.push('<div class="pm-row"><span>' + escapeHtml(i.athlete.displayName) + '<br><small>' + escapeHtml((t.team && t.team.displayName) || '') + '</small></span><b>' + escapeHtml(i.status || '') + '</b></div>');
-        }));
-        const names = [pm.m.home, pm.m.away, fullName(0).displayName, fullName(1).displayName];
-        const news = ((pm.data.news && pm.data.news.articles) || []).filter(n => names.some(x => (n.headline + ' ' + (n.description || '')).includes(x))).slice(0, 4).map(n => {
-          const url = n.links && n.links.web && n.links.web.href;
-          return '<div class="pm-row">' + (url && /^https:/.test(url) ? '<a target="_blank" rel="noopener" href="' + escapeHtml(url) + '">' + escapeHtml(n.headline) + '</a>' : escapeHtml(n.headline)) + '</div>';
-        });
-        return guardianCard() + card('Team News', 'FROM ESPN', news.join('') || NA('No headlines about these teams right now.'));
+        return guardianCard();
       }
 
       function formTab() {
@@ -1408,14 +1237,16 @@ body.on-news .top-header{display:none}
         clearInterval(pmTimer);
         const refresh = async () => {
           try {
-            const d = await fetchJsonWithFallback(ESPN + match.lid + '/summary?event=' + match.id);
+            const d = await afSummary(match.lid, match.id);
             if (pm !== me) return;
             me.data = d; me.error = false;
           } catch (_) {
             if (pm !== me) return;
             me.error = true;
           }
+          withExtras(me);
           drawPre();
+          if (!me.error) addExtras(me);
           const c = me.data && me.data.header && me.data.header.competitions[0];
           if (c && c.status && c.status.type.state === 'post') clearInterval(pmTimer);
         };
@@ -1428,7 +1259,7 @@ body.on-news .top-header{display:none}
       const icon = t => /own goal|^goal|penalty - scored/i.test(t) ? '⚽' : /yellow/i.test(t) ? '🟨' : /\bred\b/i.test(t) ? '🟥' : /substitution/i.test(t) ? '🔄' : /penalty.*save/i.test(t) ? '🧤' : /penalty/i.test(t) ? '❌' : '';
       const events = () => (pm.data.keyEvents || []).filter(e => e.type && (icon(e.type.text) || e.scoringPlay));
 
-      // Each side's kit colour from ESPN, swapped if too pale to see or too alike
+      // Each side's kit colour, swapped if too pale to see or too alike
       function teamColours() {
         const c = pm.data.header && pm.data.header.competitions[0];
         const rgb = h => /^[0-9a-f]{6}$/i.test(h || '') ? [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)) : null;
@@ -1448,7 +1279,7 @@ body.on-news .top-header{display:none}
         const minuteOf = x => parseInt(x && x.displayValue, 10);
         const sideOfName = n => isSide({ displayName: n }, 0) ? 0 : isSide({ displayName: n }, 1) ? 1 : -1;
         const hits = [];
-        (pm.data.commentary || []).forEach(c => {
+        (pm.data.espn ? pm.data.commentary : []).forEach(c => {
           const p = c.play, min = minuteOf(c.time) || minuteOf(p && p.clock);
           if (isNaN(min)) return;
           const t = (p && p.type && p.type.text) || '', text = c.text || '';
@@ -1460,7 +1291,7 @@ body.on-news .top-header{display:none}
           else if (/off target|blocked|woodwork|shot|attempt|corner/i.test(t)) w = 2;
           if (w && side >= 0) hits.push({ min, side, w });
         });
-        if (!hits.length) return card('Momentum', '', NA('Not enough data yet.'));
+        if (!hits.length) return '';
         const end = Math.max(90, ...hits.map(h => h.min));
         const wave = [0, 1].map(() => new Array(end + 1).fill(0));
         hits.forEach(h => [1, 0.5, 0.25].forEach((f, i) => { if (h.min + i <= end) wave[h.side][h.min + i] += h.w * f; }));
@@ -1506,15 +1337,10 @@ body.on-news .top-header{display:none}
         me.next = null;
         const from = new Date(me.m.date);
         const find = async side => {
-          const id = fullName(side).id;
-          for (const league of ['all', me.m.lid]) {
-            try {
-              const d = await fetchJsonWithFallback(ESPN + league + '/teams/' + id + '/schedule?fixture=true');
-              const e = (d.events || []).filter(x => String(x.id) !== String(me.m.id) && new Date(x.date) > from).sort((a, b) => new Date(a.date) - new Date(b.date))[0];
-              if (e) return e;
-            } catch (_) {}
-          }
-          return null;
+          try {
+            const list = await afGet('fixtures?team=' + fullName(side).id + '&next=10');
+            return list.map(afEvent).filter(x => x.id !== String(me.m.id) && new Date(x.date) > from).sort((a, b) => new Date(a.date) - new Date(b.date))[0] || null;
+          } catch (_) { return null; }
         };
         const both = await Promise.all([find(0), find(1)]);
         if (pm !== me) return;
@@ -1587,7 +1413,7 @@ body.on-news .top-header{display:none}
           const c = teamColours(), hi = (on, i) => on ? ' class="hi" style="background:' + c[i] + '"' : '';
           return '<div class="lv-stat"><div><b' + hi(x >= y, 0) + '>' + escapeHtml(h.displayValue) + '</b><span>' + escapeHtml(h.label || h.name) + '</span><b' + hi(y >= x, 1) + '>' + escapeHtml(a.displayValue) + '</b></div><p><i style="width:' + (x / sum * 100) + '%"></i><i style="width:' + (y / sum * 100) + '%"></i></p></div>';
         }).join('');
-        return card(pm.post ? 'Full-Time Stats' : 'Live Match Stats', xg ? 'ESPN + API-FOOTBALL' : 'FROM ESPN', rows || NA('No stats available for this match.'));
+        return card(pm.post ? 'Full-Time Stats' : 'Live Match Stats', 'FROM API-FOOTBALL', rows || NA('No stats available for this match.'));
       }
 
       function liveLineupsTab() {
@@ -1599,9 +1425,10 @@ body.on-news .top-header{display:none}
       }
 
       function commentaryTab() {
-        const all = (pm.key ? events().map(e => ({ time: e.clock, text: e.text || e.type.text })) : (pm.data.commentary || [])).slice().reverse();
-        const toggle = '<div class="pm-toggle">' + ['All', 'Key Events'].map((n, i) => '<button type="button" data-key="' + i + '" class="' + (!!i === pm.key ? 'on' : '') + '">' + n + '</button>').join('') + '</div>';
-        return card('Live Commentary', 'FROM ESPN', toggle + (all.map(c => '<div class="pm-row"><b>' + escapeHtml((c.time && c.time.displayValue) || '') + '</b><span>' + escapeHtml(c.text) + '</span></div>').join('') || NA('No commentary for this match.')));
+        const full = !!pm.data.espn;
+        const all = ((full && pm.key ? pm.data.updates : pm.data.commentary) || []).slice().reverse();
+        const toggle = full ? '<div class="pm-toggle">' + ['All', 'Key Events'].map((n, i) => '<button type="button" data-key="' + i + '" class="' + (!!i === pm.key ? 'on' : '') + '">' + n + '</button>').join('') + '</div>' : '';
+        return card(full ? 'Live Commentary' : 'Match Updates', full ? 'FROM ESPN' : 'NEWEST FIRST', toggle + (all.map(c => '<div class="pm-row"><b>' + escapeHtml((c.time && c.time.displayValue) || '') + '</b><span>' + escapeHtml(c.text) + '</span></div>').join('') || NA('Nothing has happened yet.')));
       }
 
       // Player ratings come from API-Football. Saved after full time so they are fetched once.
@@ -1611,16 +1438,14 @@ body.on-news .top-header{display:none}
         if (!hasAf() || me.ratingsBusy || (me.ratings !== undefined && !(inPlay && Date.now() - me.ratingsAt > 60000))) return;
         me.ratingsBusy = true;
         if (me.ratings === undefined) me.ratings = null;
-        const store = 'pp_rate3_' + me.m.id;
+        const store = 'pp_rate4_' + me.m.id;
         const clean = n => String(n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\b(afc|fc|cf)\b/g, '').replace(/[^a-z0-9]/g, '');
         const same = (a, b) => clean(a).includes(clean(b)) || clean(b).includes(clean(a));
         try {
           let list = inPlay ? null : JSON.parse(safeGet(store, 'null'));
           if (!list) {
-            const day_ = await afGet('fixtures?date=' + new Date(me.m.date).toISOString().slice(0, 10));
-            const f = day_.find(x => same(x.teams.home.name, fullName(0).displayName) && same(x.teams.away.name, fullName(1).displayName));
-            if (!f) throw new Error('This match wasn’t found on API-Football.');
-            const data = ((await afGet('fixtures?id=' + f.fixture.id))[0] || {}).players || [];
+            const f = await fixtureOf(me.m.id);
+            const data = f.players || [];
             list = [];
             data.forEach(t => t.players.forEach(p => {
               const x = p.statistics[0] || {}, g = x.games || {};
@@ -2183,7 +2008,7 @@ body.on-news .top-header{display:none}
       let club = null;
       const clubs = Object.create(null);
 
-      // ESPN and API-Football don't always spell a club the same way
+      // saved names and the data don't always spell a club the same way
       const ALIASES = { 'wolverhampton wanderers': 'wolves', 'internazionale': 'inter', 'bayern munich': 'bayern munchen', 'brighton hove albion': 'brighton', 'fc cologne': '1 fc koln', 'tottenham hotspur': 'tottenham', 'west ham united': 'west ham', 'newcastle united': 'newcastle', 'leeds united': 'leeds', 'man utd': 'manchester united', 'man united': 'manchester united', 'man city': 'manchester city', 'nottm forest': 'nottingham forest' };
       const COUNTRIES = { eng: ['England', 'Wales'], esp: ['Spain'], ita: ['Italy'], ger: ['Germany'], fra: ['France', 'Monaco'], sco: ['Scotland'], ned: ['Netherlands'], por: ['Portugal'], usa: ['USA', 'Canada'] };
       const teamWords = n => plain(n).replace(/[^a-z0-9]+/g, ' ').replace(/\b(afc|fc|cf)\b/g, '').replace(/\s+/g, ' ').trim();
@@ -2793,6 +2618,217 @@ body.on-news .top-header{display:none}
         on('[data-key]', el => { pm.key = el.dataset.key === '1'; drawPre(); });
       }
 
+      // ---- API-Football, reshaped into the form the screens were built around ----
+      const AF_EXTRA = { 'eng.fa': 45, 'eng.league_cup': 48 }; // cups with fixtures but no league page
+      const afId = lid => AF_LEAGUES[lid] || AF_EXTRA[lid];
+      const lidFor = id => MAJOR_LEAGUES.map(l => l.id).find(l => afId(l) === id) || '';
+      // short-lived copies held in memory only: live data must be fresh and whole days are too big to store
+      const nowMemo = Object.create(null);
+      function afNow(path, ms) {
+        const old = nowMemo[path];
+        if (old && Date.now() - old.at < ms) return old.p;
+        const p = afRaw(path);
+        nowMemo[path] = { at: Date.now(), p };
+        p.catch(() => { delete nowMemo[path]; });
+        return p;
+      }
+      const fixtureOf = async (id, ms) => {
+        const f = (await afNow('fixtures?id=' + id, ms || 30000))[0];
+        if (!f) throw new Error('This match wasn’t found.');
+        return f;
+      };
+
+      const AF_ON = ['1H', 'HT', '2H', 'ET', 'BT', 'P', 'LIVE', 'INT', 'SUSP'], AF_OVER = ['FT', 'AET', 'PEN', 'AWD', 'WO'], AF_OFF = ['PST', 'CANC', 'ABD'];
+      function afState(s) {
+        const code = (s && s.short) || 'NS';
+        if (AF_ON.includes(code)) return { state: 'in', completed: false, shortDetail: code === 'HT' ? 'HT' : code === 'P' ? 'Pens' : s.elapsed ? s.elapsed + (s.extra ? '+' + s.extra : '') + "'" : 'LIVE' };
+        if (AF_OVER.includes(code)) return { state: 'post', completed: true, shortDetail: code === 'PEN' ? 'FT-Pens' : code === 'AET' ? 'AET' : 'FT' };
+        if (AF_OFF.includes(code)) return { state: 'post', completed: false, shortDetail: 'Off' };
+        return { state: 'pre', completed: false, shortDetail: '' };
+      }
+      const afTeam = (t, colour) => ({ id: String(t.id), displayName: t.name, shortDisplayName: t.name, name: t.name, logo: t.logo || '', logos: t.logo ? [{ href: t.logo }] : [], color: colour || '' });
+      // a fixture in the same shape as a scoreboard entry
+      function afEvent(f) {
+        const type = afState(f.fixture.status), pens = (f.score && f.score.penalty) || {}, round = String((f.league && f.league.round) || '');
+        const reds = (f.events || []).filter(e => e.type === 'Card' && /red|second yellow/i.test(e.detail));
+        const side = (name, i) => {
+          const t = f.teams[name], lineup = (f.lineups || []).find(x => x.team.id === t.id), colours = lineup && lineup.team.colors && lineup.team.colors.player;
+          return { homeAway: name, team: afTeam(t, colours && colours.primary), score: type.state === 'pre' || f.goals[name] == null ? undefined : String(f.goals[name]), shootoutScore: pens[name] == null ? undefined : pens[name] };
+        };
+        return {
+          id: String(f.fixture.id), date: new Date(f.fixture.date).toISOString(),
+          season: { slug: /regular|league stage|group|apertura|clausura|season/i.test(round) || !round ? 'league' : 'knockout' },
+          status: { type },
+          competitions: [{
+            competitors: [side('home'), side('away')], status: { type },
+            details: reds.map(e => ({ redCard: true, team: { id: String(e.team.id) } })),
+            venue: { fullName: (f.fixture.venue && f.fixture.venue.name) || '' }
+          }]
+        };
+      }
+
+      // Lineups: the grid ("row:column") gives each player's place in the formation
+      function afRosters(f) {
+        const cameOn = new Set(afSubs(f).map(s => s.on.id));
+        return (f.lineups || []).map(l => {
+          const player = starter => x => {
+            const p = x.player, row = starter && p.grid ? Number(p.grid.split(':')[0]) : 0;
+            const ab = row === 1 ? 'G' : row ? ['CD', 'DM', 'CM', 'AM', 'F'][Math.min(row - 2, 4)] : { G: 'G', D: 'CD', M: 'CM', F: 'F' }[p.pos] || 'CM';
+            return { starter, jersey: String(p.number ?? ''), athlete: { id: p.id, displayName: p.name, shortName: p.name }, position: { abbreviation: ab }, subbedIn: cameOn.has(p.id), grid: p.grid || '' };
+          };
+          const order = p => { const [r, c] = (p.grid || '9:9').split(':').map(Number); return r * 100 + c; };
+          return { homeAway: l.team.id === f.teams.home.id ? 'home' : 'away', team: afTeam(l.team.id === f.teams.home.id ? f.teams.home : f.teams.away), formation: l.formation || '',
+            roster: (l.startXI || []).map(player(true)).sort((a, b) => order(a) - order(b)).concat((l.substitutes || []).map(player(false))) };
+        }).filter(r => r.roster.length);
+      }
+      // who came on and who went off: whoever was already on the pitch is the one leaving
+      function afSubs(f) {
+        const on = new Set();
+        (f.lineups || []).forEach(l => (l.startXI || []).forEach(x => on.add(x.player.id)));
+        return (f.events || []).filter(e => e.type === 'subst').map(e => {
+          let a = e.player || {}, b = e.assist || {};
+          const aOut = on.has(a.id) || !on.has(b.id);
+          const out = aOut ? a : b, inn = aOut ? b : a;
+          on.delete(out.id); on.add(inn.id);
+          return { e, on: inn, out };
+        });
+      }
+
+      function afEvents(f) {
+        const subs = afSubs(f), names = Object.create(null);
+        (f.lineups || []).forEach(l => (l.startXI || []).concat(l.substitutes || []).forEach(x => { names[x.player.id] = x.player.name; }));
+        const person_ = p => p && (p.name || names[p.id]) ? { athlete: { displayName: names[p.id] || p.name } } : null;
+        const list = (f.events || []).map(e => {
+          const t = e.time || {}, shootout = /shootout/i.test(e.comments || '');
+          const text = e.type === 'subst' ? 'Substitution' : e.type === 'Card' ? (/red|second yellow/i.test(e.detail) ? 'Red Card' : 'Yellow Card') :
+            e.type === 'Goal' ? (/missed/i.test(e.detail) ? 'Penalty - Missed' : /own/i.test(e.detail) ? 'Own Goal' : /penalty/i.test(e.detail) ? 'Penalty - Scored' : 'Goal') : '';
+          if (!text) return null;
+          const s = subs.find(x => x.e === e);
+          return { type: { text }, clock: { displayValue: t.elapsed + "'" + (t.extra ? '+' + t.extra + "'" : '') }, period: { number: t.elapsed > 90 ? 3 : t.elapsed > 45 ? 2 : 1 },
+            team: { id: String(e.team.id), displayName: e.team.name }, participants: (s ? [person_(s.on), person_(s.out)] : [person_(e.player), person_(e.assist)]).filter(Boolean),
+            scoringPlay: e.type === 'Goal' && text !== 'Penalty - Missed', shootout };
+        }).filter(Boolean);
+        // own goals must count for the side that benefits; check against the score
+        const goals = id => list.filter(e => e.scoringPlay && !e.shootout && e.team.id === String(id)).length;
+        const own = list.filter(e => e.type.text === 'Own Goal');
+        if (own.length && (goals(f.teams.home.id) !== f.goals.home || goals(f.teams.away.id) !== f.goals.away)) {
+          own.forEach(e => { const other = String(e.team.id) === String(f.teams.home.id) ? f.teams.away : f.teams.home; e.team = { id: String(other.id), displayName: other.name }; });
+        }
+        list.forEach(e => {
+          const [a, b] = e.participants.map(p => p.athlete.displayName);
+          e.text = e.type.text === 'Substitution' ? e.team.displayName + ': ' + (a || '') + ' on' + (b ? ' for ' + b : '') + '.' :
+            e.scoringPlay ? (e.type.text === 'Own Goal' ? 'Own goal by ' + a + '. Goal for ' + e.team.displayName + '.' : 'Goal! ' + a + ' (' + e.team.displayName + ').' + (e.type.text === 'Penalty - Scored' ? ' Penalty.' : b ? ' Assist: ' + b + '.' : '')) :
+            e.type.text + ': ' + (a || '') + ' (' + e.team.displayName + ').';
+        });
+        return list;
+      }
+
+      const AF_STATS = { 'Ball Possession': ['possessionPct', 'Possession %'], 'Total Shots': ['totalShots', 'Shots'], 'Shots on Goal': ['shotsOnTarget', 'Shots on target'], 'Fouls': ['foulsCommitted', 'Fouls'], 'Corner Kicks': ['wonCorners', 'Corners'], 'Passes %': ['passPct', 'Pass accuracy %'], 'Total passes': ['passes', 'Passes'] };
+      const afBox = f => (f.statistics || []).map(t => ({ team: afTeam(t.team), statistics: t.statistics.filter(s => s.type !== 'expected_goals').map(s => {
+        const known = AF_STATS[s.type] || [s.type, s.type];
+        return { name: known[0], label: known[1], displayValue: String(parseFloat(s.value) || 0) };
+      }) }));
+
+      const afGroups = rows => ((rows && rows[0] && rows[0].league.standings) || []).map(group => ({ name: (group[0] && group[0].group) || '', standings: { entries: group.map(r => {
+        const a = r.all || {}, g = a.goals || {};
+        const stats = { rank: r.rank, points: r.points, gamesPlayed: a.played, wins: a.win, ties: a.draw, losses: a.lose, pointsFor: g.for, pointsAgainst: g.against, pointDifferential: r.goalsDiff };
+        return { id: String(r.team.id), team: afTeam(r.team), note: r.description ? { description: r.description } : null, stats: Object.keys(stats).map(name => ({ name, value: stats[name] || 0 })) };
+      }) } }));
+      const afStandings = lid => AF_LEAGUES[lid] ? afGet('standings?league=' + AF_LEAGUES[lid] + '&season=' + seasonYear(lid)) : Promise.resolve([]);
+
+      // ---- Extras from ESPN's unofficial feed: play-by-play, momentum and US channels ----
+      // Set to false to leave ESPN out completely (for example in the store apps).
+      const ESPN_EXTRAS = true;
+      const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/soccer/';
+      const espnIds = Object.create(null);
+      const roughly = (a, b) => { const x = bare(a).replace(/\b(afc|fc|cf)\b/g, '').trim(), y = bare(b).replace(/\b(afc|fc|cf)\b/g, '').trim(); return sameClub(a, b) || sameClub(b, a) || (!!x && !!y && (x.includes(y) || y.includes(x))); };
+      // ESPN numbers matches differently, so find the same one by league, day and clubs
+      async function espnMatch(m) {
+        if (espnIds[m.id]) return espnIds[m.id];
+        for (const back of [0, 1]) {
+          const d = new Date(Date.parse(m.date) - back * 864e5).toISOString().slice(0, 10).replace(/-/g, '');
+          const data = await fetchJsonWithFallback(ESPN + m.lid + '/scoreboard?dates=' + d);
+          const found = (data.events || []).find(e => {
+            const teams = (e.competitions && e.competitions[0] && e.competitions[0].competitors) || [];
+            const is = (side, name) => teams.some(t => t.homeAway === side && [t.team.displayName, t.team.shortDisplayName].some(n => n && roughly(n, name)));
+            const home = is('home', m.home), away = is('away', m.away);
+            return (home && away) || ((home || away) && Math.abs(Date.parse(e.date) - Date.parse(m.date)) < 600000);
+          });
+          if (found) return (espnIds[m.id] = found.id);
+        }
+        return '';
+      }
+      async function espnExtras(m) {
+        const id = await espnMatch(m);
+        if (!id) return null;
+        const d = await fetchJsonWithFallback(ESPN + m.lid + '/summary?event=' + id);
+        const head = d.header && d.header.competitions && d.header.competitions[0];
+        // use our own club names throughout, so each line lands on the right side
+        const swaps = ((head && head.competitors) || []).map(c => [c.team.displayName, c.homeAway === 'home' ? m.home : m.away]).filter(x => x[0]);
+        const rename = t => swaps.reduce((out, x) => out.split(x[0]).join(x[1]), String(t || ''));
+        const commentary = (d.commentary || []).map(c => {
+          const play = c.play && Object.assign({}, c.play, c.play.team ? { team: { displayName: rename(c.play.team.displayName) } } : {});
+          return Object.assign({}, c, { text: rename(c.text), play });
+        });
+        return { commentary, broadcasts: d.broadcasts || [] };
+      }
+      const withExtras = me => {
+        if (!me.extras || !me.data) return;
+        me.data.broadcasts = me.extras.broadcasts;
+        if (me.extras.commentary.length) { me.data.updates = me.data.updates || me.data.commentary; me.data.commentary = me.extras.commentary; me.data.espn = true; }
+      };
+      // loaded on the side, so a slow or missing ESPN never holds up the match page
+      async function addExtras(me) {
+        if (!ESPN_EXTRAS || me.extrasBusy || Date.now() - (me.extrasAt || 0) < 14000) return;
+        me.extrasBusy = true;
+        try { const x = await espnExtras(me.m); if (x) me.extras = x; } catch (_) { /* the page works without it */ }
+        me.extrasBusy = false;
+        me.extrasAt = Date.now();
+        if (pm === me && me.extras) { withExtras(me); drawPre(); }
+      }
+
+      // everything a match page needs
+      async function afSummary(lid, id) {
+        const f = await fixtureOf(id, 14000), ev = afEvent(f), events = afEvents(f);
+        const before = Date.parse(f.fixture.date);
+        const form = async t => {
+          const list = await afGet('fixtures?team=' + t.id + '&last=15').catch(() => []);
+          return { team: afTeam(t), events: list.filter(x => Date.parse(x.fixture.date) < before && AF_OVER.includes(x.fixture.status.short)).sort((a, b) => Date.parse(b.fixture.date) - Date.parse(a.fixture.date)).slice(0, 5).map(x => {
+            const home = x.teams.home.id === t.id, mine = home ? x.goals.home : x.goals.away, theirs = home ? x.goals.away : x.goals.home;
+            return { id: String(x.fixture.id), gameDate: x.fixture.date, gameResult: mine > theirs ? 'W' : mine < theirs ? 'L' : 'D' };
+          }) };
+        };
+        const [last, table] = await Promise.all([Promise.all([form(f.teams.home), form(f.teams.away)]), afStandings(lid).catch(() => [])]);
+        const venue = f.fixture.venue || {};
+        return {
+          header: { competitions: [ev.competitions[0]] },
+          rosters: afRosters(f), keyEvents: events, commentary: events.map(e => ({ time: e.clock, text: e.text })),
+          boxscore: { teams: afBox(f) },
+          gameInfo: { venue: { fullName: venue.name || '', address: { city: venue.city || '' } }, officials: f.fixture.referee ? [{ fullName: f.fixture.referee.split(',')[0], position: { name: 'Referee' } }] : [] },
+          lastFiveGames: last, standings: { groups: afGroups(table) }
+        };
+      }
+
+      // a whole day, all competitions, in one request
+      async function fetchDay(iso) {
+        const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        const path = 'fixtures?date=' + iso;
+        let list;
+        try { list = await afNow(path + (zone.includes('/') ? '&timezone=' + encodeURIComponent(zone) : ''), 20000); }
+        catch (e) { list = await afNow(path, 20000); } // an older Worker doesn't take a time zone
+        const wanted = list.filter(f => lidFor(f.league.id));
+        // red cards only come with the live feed
+        if (wanted.some(f => AF_ON.includes(f.fixture.status.short))) {
+          const live = await afNow('fixtures?live=all', 20000).catch(() => []);
+          wanted.forEach(f => { const x = live.find(y => y.fixture.id === f.fixture.id); if (x) Object.assign(f, x); });
+        }
+        return wanted.map(f => {
+          const lid = lidFor(f.league.id), league = MAJOR_LEAGUES.find(l => l.id === lid);
+          keepLogo(lid, { leagues: [{ logos: [{ href: f.league.logo }] }] });
+          return toMatch(Object.assign(afEvent(f), { ppLeague: league }));
+        });
+      }
+
       // One saved copy of each API-Football answer, shared by every feature, to stay under the limits
       const afMemo = Object.create(null);
       function afGet(path) {
@@ -2817,13 +2853,11 @@ body.on-news .top-header{display:none}
         const clean = n => plain(n).replace(/\b(afc|fc|cf)\b/g, '').replace(/[^a-z0-9]/g, '');
         const same = (a, b) => clean(a).includes(clean(b)) || clean(b).includes(clean(a));
         try {
-          const list = await afGet('fixtures?date=' + new Date(me.m.date).toISOString().slice(0, 10));
-          const f = list.find(x => same(x.teams.home.name, fullName(0).displayName) && same(x.teams.away.name, fullName(1).displayName));
-          if (!f) throw new Error('match not found on API-Football');
+          const f = await fixtureOf(me.m.id);
           const ids = [f.teams.home.id, f.teams.away.id];
           me.comp = { id: f.league && f.league.id, season: f.league && f.league.season, name: f.league && f.league.name, teams: ids };
           // One request: both lineups, plus ratings once the match has started
-          const full = (await afGet('fixtures?id=' + f.fixture.id))[0] || {};
+          const full = f;
           const played = full.players || [];
           const photo = id => id ? 'https://media.api-sports.io/football/players/' + id + '.png' : '';
           me.xg = ids.map(id => {
@@ -2879,7 +2913,7 @@ body.on-news .top-header{display:none}
       }
 
       // Everything that happened to one player, from the match events
-      // ESPN doesn't always name the keeper, so take whoever was in goal for the other side
+      // The keeper isn't always named, so take whoever was in goal for the other side
       function keeperFor(taker, minute) {
         const rosters = [0, 1].map(s => (rosterFrom(pm.data, s) || {}).roster || []);
         const side = rosters.findIndex(r => r.some(p => plain(p.athlete.displayName) === taker));
@@ -3091,19 +3125,12 @@ body.on-news .top-header{display:none}
       async function findMatch(league, id) {
         const same = x => String(x.id) === id && x.lid === league.id;
         const days = Object.values(state.dateCache);
-        try { Object.keys(localStorage).filter(k => k.startsWith('pp_fx_')).forEach(k => days.push(JSON.parse(localStorage.getItem(k)))); } catch (e) { /* nothing saved */ }
+        try { Object.keys(localStorage).filter(k => k.startsWith('pp_fx2_')).forEach(k => days.push(JSON.parse(localStorage.getItem(k)))); } catch (e) { /* nothing saved */ }
         for (const d of days) { const m = d && d.matches && d.matches.find(same); if (m && m.status === 'FINISHED') return m; }
-        const summary = await fetchJsonWithFallback(ESPN + league.id + '/summary?event=' + id);
-        const head = summary.header.competitions[0];
-        // the scoreboard gives the same details as the fixtures list; ESPN may file a late game under the day before
-        for (const back of [0, 1]) {
-          const d = new Date(new Date(head.date) - back * 864e5).toISOString().slice(0, 10).replace(/-/g, '');
-          const data = await fetchJsonWithFallback(ESPN + league.id + '/scoreboard?dates=' + d);
-          keepLogo(league.id, data);
-          const ev = (data.events || []).find(e => String(e.id) === id);
-          if (ev) return toMatch(Object.assign(ev, { ppLeague: league }));
-        }
-        throw new Error('Match not found');
+        const f = await fixtureOf(id);
+        if (lidFor(f.league.id) !== league.id) throw new Error('Match not found');
+        keepLogo(league.id, { leagues: [{ logos: [{ href: f.league.logo }] }] });
+        return toMatch(Object.assign(afEvent(f), { ppLeague: league }));
       }
 
       function showFixtures() {
@@ -3344,10 +3371,10 @@ body.on-news .top-header{display:none}
       };
       const news = { items: null, at: 0, busy: false, failed: false, partial: false, cat: 'All', club: '', q: '', finding: false };
       const NEWS_CATS = ['All', 'Breaking', 'Transfers', 'Injuries', 'Matchday', 'Saved'];
-      const NEWS_BADGE = { 'BBC Sport': 'BB', 'Sky Sports': 'SS', 'The Guardian': 'TG', 'ESPN': 'ES', 'The Mirror': 'MI', 'talkSPORT': 'TS', 'Arsenal.com': 'AFC', 'ManUtd.com': 'MU', 'Bundesliga.com': 'BL', 'Marca': 'MA', 'Football Scotland': 'FS' };
+      const NEWS_BADGE = { 'BBC Sport': 'BB', 'Sky Sports': 'SS', 'The Guardian': 'TG', 'The Mirror': 'MI', 'talkSPORT': 'TS', 'Arsenal.com': 'AFC', 'ManUtd.com': 'MU', 'Bundesliga.com': 'BL', 'Marca': 'MA', 'Football Scotland': 'FS' };
       const NEWS_STOP = new Set('the a an and or of to in on for with at as is are be has have he his her their its from after before over into vs v says say said will could can new news football live how why what who this that it not but by up out'.split(' '));
       const BIG_NAMES = /\b(arsenal|chelsea|liverpool|manchester|man utd|man city|tottenham|spurs|newcastle|real madrid|barcelona|bayern|psg|juventus|england|messi|ronaldo|salah|haaland|mbappe|bellingham|kane|yamal)\b/;
-      const CLUB_NAMES = [['man utd', 'manchester united', 'man united'], ['man city', 'manchester city'], ['spurs', 'tottenham'], ['nottm forest', 'nottingham forest', 'forest'], ['wolves', 'wolverhampton'], ['psg', 'paris saint germain'], ['inter', 'inter milan', 'internazionale'], ['newcastle', 'newcastle united'], ['west ham', 'west ham united'], ['leeds', 'leeds united'], ['coventry', 'coventry city'], ['brighton', 'brighton and hove albion'], ['bournemouth', 'afc bournemouth'], ['leicester', 'leicester city'], ['bayern', 'bayern munich']];
+      const CLUB_NAMES = [['man utd', 'manchester united', 'man united'], ['man city', 'manchester city'], ['spurs', 'tottenham'], ['nottm forest', 'nottingham forest', 'forest', 'nott m forest'], ['wolves', 'wolverhampton'], ['psg', 'paris saint germain', 'paris sg'], ['inter', 'inter milan', 'internazionale'], ['newcastle', 'newcastle united'], ['west ham', 'west ham united'], ['leeds', 'leeds united'], ['coventry', 'coventry city'], ['brighton', 'brighton and hove albion'], ['bournemouth', 'afc bournemouth'], ['leicester', 'leicester city'], ['bayern', 'bayern munich', 'bayern munchen'], ['atletico', 'atletico madrid'], ['athletic', 'athletic club', 'athletic bilbao'], ['dortmund', 'borussia dortmund'], ['leverkusen', 'bayer leverkusen'], ['ac milan', 'milan'], ['roma', 'as roma'], ['sheff utd', 'sheffield utd', 'sheffield united'], ['sheff wed', 'sheffield wednesday', 'sheffield wed'], ['west brom', 'west bromwich albion', 'west bromwich'], ['blackburn', 'blackburn rovers'], ['preston', 'preston north end'], ['stoke', 'stoke city'], ['norwich', 'norwich city'], ['hull', 'hull city'], ['ipswich', 'ipswich town']];
       const savedNews = () => { try { return JSON.parse(safeGet('pp_saved_news', '[]')) || []; } catch (_) { return []; } };
 
       const storyWords = title => new Set(bare(title).split(' ').filter(w => w.length > 2 && !NEWS_STOP.has(w)));
@@ -3412,11 +3439,6 @@ body.on-news .top-header{display:none}
           list = d.items || [];
           partial = !!(d.failed && d.failed.length);
         } catch (_) { partial = true; }
-        // until the new proxy code is in place, or if it fails, ESPN can still be asked directly
-        if (!list.length) {
-          const got = await Promise.allSettled(['eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'uefa.champions'].map(l => fetch(ESPN + l + '/news?limit=20').then(r => r.json())));
-          got.forEach(g => ((g.value && g.value.articles) || []).forEach(a => list.push({ title: a.headline, summary: a.description || '', url: a.links && a.links.web && a.links.web.href, image: a.images && a.images[0] && a.images[0].url, time: a.published, source: 'ESPN' })));
-        }
         const merged = mergeNews(list);
         news.busy = false;
         news.failed = !merged.length;
@@ -3507,38 +3529,20 @@ body.on-news .top-header{display:none}
         drawNews();
       }
 
-      // ESPN's table lags behind, so live and just-finished scores are added on top
+      // The table can lag behind, so live and just-finished scores are added on top
       const standings = Object.create(null);
-      // drop saved results from before knock-out games were told apart
-      try { Object.keys(localStorage).filter(k => k.startsWith('pp_month_')).forEach(k => localStorage.removeItem(k)); } catch (e) { /* storage off */ }
+      // drop results saved from the old scores service
+      try { Object.keys(localStorage).filter(k => /^pp_(month|fx_|af_|rate3_)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { /* storage off */ }
 
       function loadStandings(lid, done) {
         const old = standings[lid];
         if (old && (old.busy || Date.now() - old.at < 30000)) return;
         standings[lid] = Object.assign({}, old, { busy: true });
-        const now = new Date(), base = 'https://site.api.espn.com/apis/';
-        // Results a month at a time, so a long season is never cut off
-        const months = [];
-        for (let d = new Date(now.getFullYear() - (now.getMonth() < 6 ? 1 : 0), 6, 1); d <= now; d.setMonth(d.getMonth() + 1)) {
-          const end = new Date(d.getFullYear(), d.getMonth() + 1, 0);
-          months.push(toIsoDate(d).replace(/-/g, '') + '-' + toIsoDate(end).replace(/-/g, ''));
-        }
-        // a month that ended over three days ago won't change, so it is only fetched once
-        const month = m => {
-          const key = 'pp_month2_' + lid + '_' + m, end = m.slice(9);
-          const done = Date.now() - new Date(end.slice(0, 4) + '-' + end.slice(4, 6) + '-' + end.slice(6) + 'T23:59') > 3 * 864e5;
-          try { const kept = done && JSON.parse(localStorage.getItem(key)); if (kept) return Promise.resolve(kept); } catch (e) { /* fetch it */ }
-          return fetchJsonWithFallback(base + 'site/v2/sports/soccer/' + lid + '/scoreboard?limit=500&dates=' + m).then(d => {
-            const small = { events: (d.events || []).map(e => ({ id: e.id, date: e.date, season: { slug: e.season && e.season.slug }, status: e.status && { type: { state: e.status.type.state, completed: e.status.type.completed } }, competitions: [{ competitors: ((e.competitions && e.competitions[0] && e.competitions[0].competitors) || []).map(c => ({ homeAway: c.homeAway, score: c.score, team: { id: c.team && c.team.id } })) }] })) };
-            if (done) try { localStorage.setItem(key, JSON.stringify(small)); } catch (e) { /* storage full */ }
-            return small;
-          });
-        };
-        const results = Promise.allSettled(months.map(m => month(m).catch(() => new Promise(ok => setTimeout(ok, 1500)).then(() => month(m)))));
-        Promise.all([fetchJsonWithFallback(base + 'v2/sports/soccer/' + lid + '/standings'), results]).then(([d, list]) => {
-          const byId = new Map();
-          list.forEach(r => ((r.status === 'fulfilled' && r.value.events) || []).forEach(e => byId.set(e.id, e)));
-          standings[lid] = { lid, at: Date.now(), groups: (d.children || []).filter(g => g.standings && g.standings.entries.length), events: Array.from(byId.values()), partial: list.some(r => r.status === 'rejected') };
+        const season = AF_LEAGUES[lid] ? seasonYear(lid) : 0;
+        // the fixtures add games in play, and fill the gap until the table itself catches up
+        const games = season ? afNow('fixtures?league=' + AF_LEAGUES[lid] + '&season=' + season, 30000).then(l => ({ list: l }), () => ({ list: [], failed: true })) : Promise.resolve({ list: [] });
+        Promise.all([afStandings(lid), games]).then(([table, got]) => {
+          standings[lid] = { lid, at: Date.now(), groups: afGroups(table), events: got.list.map(afEvent), partial: !!got.failed };
         }).catch(() => { standings[lid] = old && old.groups ? Object.assign(old, { at: Date.now(), busy: false, partial: true }) : { at: 0, error: true }; }).then(done);
       }
 
@@ -3629,7 +3633,7 @@ body.on-news .top-header{display:none}
         return { move, label };
       }
 
-      // League places by position. ESPN only marks some of them, so the main leagues are listed here.
+      // League places by position. The data only marks some of them, so the main leagues are listed here.
       const ZONE = { cl: ['Champions League', '#1565d8'], clq: ['Champions League qualifying', '#6ec6ff'], el: ['Europa League', '#f57c00'], ecl: ['Conference League', '#00a58e'], up: ['Promotion', '#35b535'], po: ['Promotion play-offs', '#8e44ad'], rpo: ['Relegation play-off', '#f2c200'], down: ['Relegation', '#d7263d'], r16: ['Straight to last 16', '#1565d8'], ko: ['Knockout play-off', '#f57c00'], out: ['Eliminated', '#d7263d'] };
       const TOP = 'cl:1-4 el:5 ecl:6 ';
       const UEFA = 'r16:1-8 ko:9-24 out:25-36';
