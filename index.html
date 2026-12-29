@@ -764,6 +764,7 @@ html.dark .pk-dots i.next{border-color:#fff}
 .pk-log{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--chalk)}.pk-log span{flex:1;min-width:0}.pk-log em{font:800 18px var(--cond);font-style:normal;white-space:nowrap}
 .pk-num{display:grid;grid-template-columns:70px 1fr 70px;text-align:center;padding:8px 0;border-bottom:1px solid var(--chalk)}.pk-num span{color:var(--muted)}
 .pk-win{text-align:center}.pk-win .crest,.pk-win .crest-fallback{width:64px;height:64px;margin:0 auto}.pk-win b{display:block;margin:8px 0 4px;font:800 26px var(--cond);text-transform:uppercase}.pk-win small{color:var(--muted)}
+html.dark .mo-mark[style*="color"]{filter:brightness(1.9)}
 </style>
 </head>
 <body>
@@ -2008,7 +2009,7 @@ html.dark .pk-dots i.next{border-color:#fff}
         const sc = [0, 1].map(s => { const t = c && c.competitors.find(x => x.homeAway === (s ? 'away' : 'home')); return Number(t && t.score != null ? t.score : (s ? pm.m.awayScore : pm.m.homeScore)); });
         const so = shootout(), pens = so && so.winner != null ? ' ' + teamName(so.winner) + ' won ' + so.score[so.winner] + '-' + so.score[1 - so.winner] + ' on penalties.' : '';
         const colours = teamColours();
-        return (so ? penWinner(so) : '') + potmCard() + highlightsCard() + card('Full-Time Recap', 'MATCH VERDICT', '<p>' + escapeHtml(verdict(sc) + pens) + '</p>') + momentumCard(colours) + possessionCard(colours) + keyStatsCard(colours) + eventsCard() + matchInfoCard() + nextGamesCard();
+        return (so ? penWinner(so) : '') + potmCard() + highlightsCard() + card('Full-Time Recap', 'MATCH VERDICT', '<p>' + escapeHtml((so ? verdict(sc).replace('shared the points in', 'finished level in') : verdict(sc)) + pens) + '</p>') + momentumCard(colours) + possessionCard(colours) + keyStatsCard(colours) + eventsCard() + matchInfoCard() + nextGamesCard();
       }
 
       const pageLink = hash => location.origin + location.pathname + hash;
@@ -3124,7 +3125,8 @@ html.dark .pk-dots i.next{border-color:#fff}
         const code = (pm.data.clock || {}).code;
         const at = e => ((e.clock && e.clock.displayValue) || '').split('+').reduce((n, x, i) => n + (parseInt(x, 10) || 0) * (i ? 1 : 1000), 0);
         const list = events().filter(e => e.shootout).sort((a, b) => at(a) - at(b));
-        if (!list.length && code !== 'P') return null;
+        const sent = [0, 1].map(i => { const t = c.competitors.find(x => x.homeAway === (i ? 'away' : 'home')); return t && t.shootoutScore != null ? Number(t.shootoutScore) : null; });
+        if (!list.length && code !== 'P' && code !== 'PEN' && sent.includes(null)) return null;
         const got = [0, 0], taken = [0, 0];
         const kicks = list.map(e => {
           const side = isSide(e.team, 0) ? 0 : 1, scored = !!e.scoringPlay;
@@ -3132,16 +3134,32 @@ html.dark .pk-dots i.next{border-color:#fff}
           const k = { side, scored, name: who(e), round: taken[side], score: got.slice() };
           return Object.assign(k, penDetail(k));
         });
-        const official = [0, 1].map(i => { const t = c.competitors.find(x => x.homeAway === (i ? 'away' : 'home')); return t && t.shootoutScore != null ? Number(t.shootoutScore) : got[i]; });
+        // some matches come with the penalty score but no kicks: BSD's record fills in, if it agrees
+        if (!list.length && pm.shots) {
+          const all = pm.shots.slice().sort((a, b) => a.min - b.min);
+          const agrees = sent.includes(null) || [0, 1].every(i => all.filter(x => x.home === (i === 0) && x.type === 'goal').length === sent[i]);
+          if (agrees) [0, 1].forEach(side => all.filter(x => x.home === (side === 0)).forEach(x => {
+            const scored = x.type === 'goal';
+            taken[side]++; if (scored) got[side]++;
+            kicks.push(Object.assign({ side, scored, name: 'Kick ' + taken[side], round: taken[side] }, bsdDetail(x)));
+          }));
+          if (agrees) {
+            kicks.sort((a, b) => a.round - b.round || a.side - b.side);
+            const run = [0, 0];
+            kicks.forEach(k => { if (k.scored) run[k.side]++; k.score = run.slice(); });
+          }
+        }
+        const official = sent.map((v, i) => v != null ? v : got[i]);
+        const known = !sent.includes(null) || kicks.length > 0;
         const over = AF_OVER.includes(code) || !!(pm.data.header.competitions[0].status && pm.data.header.competitions[0].status.type.state === 'post');
         const winner = over && official[0] !== official[1] ? (official[0] > official[1] ? 0 : 1) : null;
         const sudden = Math.max(...taken) > 5 || (taken[0] === 5 && taken[1] === 5 && got[0] === got[1]);
-        return { kicks, got, taken, score: official, over, winner, sudden };
+        return { kicks, got, taken, score: official, over, winner, sudden, known };
       }
       // BSD records where each shootout kick crossed the line
       async function addShots(me) {
         const s = shootout();
-        if (!s || !s.kicks.length || me.shotsBusy || Date.now() - (me.shotsAt || 0) < 20000 || (s.over && s.kicks.every(k => k.src === 'BSD'))) return;
+        if (!s || me.shotsBusy || Date.now() - (me.shotsAt || 0) < 20000 || (s.over && s.kicks.length && s.kicks.every(k => k.src === 'BSD'))) return;
         me.shotsBusy = true;
         try {
           const url = WORKER_URL + '/bsd/shots?' + new URLSearchParams({ date: new Date(me.m.date).toISOString().slice(0, 10), home: me.m.home, away: me.m.away });
@@ -3250,6 +3268,7 @@ html.dark .pk-dots i.next{border-color:#fff}
       function penaltiesTab() {
         const s = shootout();
         if (!s) return NA('No shootout in this match.');
+        if (!s.kicks.length && s.over) return penWinner(s) + card('Kick by Kick', '', '<p>' + (s.known ? 'The data feed sent no kick-by-kick record for this shootout.' : 'This match went to penalties, but the data feed sent no shootout score.') + '</p>');
         return penWinner(s) + penTracker(s) + penNextCard(s) + penMap(s) + penNumbers(s) + penLog(s);
       }
 
@@ -3327,7 +3346,7 @@ html.dark .pk-dots i.next{border-color:#fff}
         if (pens) addShots(pm);
         const tabs = Object.assign(pens ? { Penalties: penaltiesTab } : {}, pm.post ? { Summary: summaryTab } : { Timeline: timelineTab }, { Commentary: commentaryTab, Stats: statsTab, Lineups: lineupsAll, H2H: h2hTab, Standings: tableTab });
         if (pm.data && !tabs[pm.tab]) pm.tab = pm.post ? 'Summary' : 'Timeline';
-        box.innerHTML = '<div class="pm-wrap"><div class="pm-top lv-top"><div class="pm-bar1"><button type="button" id="pmBack">‹</button><b style="flex:1"></b><span class="lv-pill">' + (pm.post || (state_ && state_.state === 'post') ? 'FULL TIME' : '● ' + (pens ? (pens.sudden ? 'SUDDEN DEATH' : 'PENALTIES') : 'LIVE ' + escapeHtml(clock))) + '</span></div><div class="pm-teams">' + team(0) + (pens ? '<div><small class="pk-label">PENALTIES</small><b class="pm-time">' + pens.score[0] + ' - ' + pens.score[1] + '</b><small>(Match ' + escapeHtml(score(0)) + '-' + escapeHtml(score(1)) + ')</small></div>' : '<div><b class="pm-time">' + escapeHtml(score(0)) + ' - ' + escapeHtml(score(1)) + '</b><small>' + escapeHtml(m.venue || '') + '</small></div>') + team(1) + '</div>' + (scorers(0) || scorers(1) ? '<div class="lv-scorers"><span>' + scorers(0) + '</span><span>⚽</span><span>' + scorers(1) + '</span></div>' : '') + '<div class="pm-actions">' +
+        box.innerHTML = '<div class="pm-wrap"><div class="pm-top lv-top"><div class="pm-bar1"><button type="button" id="pmBack">‹</button><b style="flex:1"></b><span class="lv-pill">' + (pm.post || (state_ && state_.state === 'post') ? 'FULL TIME' : '● ' + (pens ? (pens.sudden ? 'SUDDEN DEATH' : 'PENALTIES') : 'LIVE ' + escapeHtml(clock))) + '</span></div><div class="pm-teams">' + team(0) + (pens && pens.known ? '<div><small class="pk-label">PENALTIES</small><b class="pm-time">' + pens.score[0] + ' - ' + pens.score[1] + '</b><small>(Match ' + escapeHtml(score(0)) + '-' + escapeHtml(score(1)) + ')</small></div>' : '<div><b class="pm-time">' + escapeHtml(score(0)) + ' - ' + escapeHtml(score(1)) + '</b><small>' + escapeHtml(m.venue || '') + '</small></div>') + team(1) + '</div>' + (scorers(0) || scorers(1) ? '<div class="lv-scorers"><span>' + scorers(0) + '</span><span>⚽</span><span>' + scorers(1) + '</span></div>' : '') + '<div class="pm-actions">' +
           [0, 1].map(s => '<button type="button" data-fav="' + s + '">' + (state.favorites.includes(teamName(s)) ? '★ Following ' : '☆ Follow ') + escapeHtml(teamName(s)) + '</button>').join('') +
           '<button type="button" id="pmCard">↗ Share</button><button type="button" id="pmHide">🙈 Hide score</button></div></div><nav class="pm-tabs lv-tabs">' + Object.keys(tabs).map(k => '<button type="button" data-tab2="' + k + '" class="' + (k === pm.tab ? 'on' : '') + '">' + k + '</button>').join('') + '</nav>' +
           (pm.error ? NA('Couldn’t update. Trying again shortly.') + '<button type="button" class="pp-retry" id="pmRetry">Try now</button>' : '') + (pm.data ? tabs[pm.tab]() : NA('Loading live match…')) + '</div>';
