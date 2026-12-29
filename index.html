@@ -1811,6 +1811,7 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         a.click();
       }
 
+      const seenLive = Object.create(null);
       async function openLive(match) {
         const post = match.status === 'FINISHED';
         pm = { m: match, live: true, post, tab: post ? 'Summary' : 'Timeline', side: 0, data: null, key: false };
@@ -1821,12 +1822,14 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         clearInterval(pmTimer);
         let extra = null;
         const later = x => { extra = x; if (pm === me && me.data) { Object.assign(me.data, x); drawPre(); } };
+        if (!post && seenLive[match.id]) me.data = seenLive[match.id];
         const refresh = async () => {
           try {
             const d = await afSummary(match.lid, match.id, later);
             if (extra) Object.assign(d, extra);
             if (pm !== me) return;
             me.data = d; me.error = false;
+            if (!post) seenLive[match.id] = d;
           } catch (_) {
             if (pm !== me) return;
             me.error = true;
@@ -1839,10 +1842,12 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         };
         me.retry = refresh;
         drawPre();
-        if (!post && listed[match.id]) afSummary(match.lid, match.id, later, listed[match.id]).then(d => {
+        if (!post && !me.data && listed[match.id]) afSummary(match.lid, match.id, later, listed[match.id]).then(d => {
           if (pm !== me || me.data) return;
           me.data = Object.assign(d, extra || {}, { partial: true });
+          withExtras(me);
           drawPre();
+          addExtras(me);
         }).catch(() => {});
         pmTimer = setInterval(refresh, 15000);
         refresh().then(() => { if (pm === me && !me.error) loadApiFootball(me); });
@@ -3506,7 +3511,7 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         if (pm.data && !tabs[pm.tab]) pm.tab = pm.post ? 'Summary' : 'Timeline';
         box.innerHTML = '<div class="pm-wrap"><div class="pm-top lv-top"><div class="pm-bar1"><button type="button" id="pmBack">‹</button><b style="flex:1"></b><span class="lv-pill">' + (pm.post || (state_ && state_.state === 'post') ? 'FULL TIME' : '● ' + (pens ? (pens.sudden ? 'SUDDEN DEATH' : 'PENALTIES') : 'LIVE ' + escapeHtml(clock))) + '</span></div><div class="pm-teams">' + team(0) + (pens && pens.known ? '<div><small class="pk-label">PENALTIES</small><b class="pm-time">' + pens.score[0] + ' - ' + pens.score[1] + '</b><small>(Match ' + escapeHtml(score(0)) + '-' + escapeHtml(score(1)) + ')</small></div>' : '<div><b class="pm-time">' + escapeHtml(score(0)) + ' - ' + escapeHtml(score(1)) + '</b><small>' + escapeHtml(m.venue || '') + '</small></div>') + team(1) + '</div>' + (scorers(0) || scorers(1) ? '<div class="lv-scorers"><span>' + scorers(0) + '</span><span>⚽</span><span>' + scorers(1) + '</span></div>' : '') + '<div class="pm-actions">' +
           '<button type="button" id="pmCard">↗ Share</button><button type="button" id="pmHide">🙈 Hide score</button></div></div><nav class="pm-tabs lv-tabs">' + Object.keys(tabs).map(k => '<button type="button" data-tab2="' + k + '" class="' + (k === pm.tab ? 'on' : '') + '">' + k + '</button>').join('') + '</nav>' +
-          (pm.error ? NA('Couldn’t update. Trying again shortly.') + '<button type="button" class="pp-retry" id="pmRetry">Try now</button>' : '') + (!pm.data ? NA('Loading live match…') : !pm.data.partial || pm.tab === 'Commentary' || pm.tab === 'H2H' ? tabs[pm.tab]() : (pm.tab === 'Timeline' && events().length ? eventsCard() : '') + NA('Loading the rest…')) + '</div>';
+          (pm.error ? NA('Couldn’t update. Trying again shortly.') + '<button type="button" class="pp-retry" id="pmRetry">Try now</button>' : '') + (!pm.data ? NA('Loading live match…') : !pm.data.partial || pm.tab === 'Commentary' || pm.tab === 'H2H' ? tabs[pm.tab]() : (pm.tab === 'Timeline' ? momentumCard(teamColours()) + (events().length ? eventsCard() : '') : '') + NA('Loading the rest…')) + '</div>';
         box.scrollTop = top;
         const on = (sel, fn) => box.querySelectorAll(sel).forEach(el => { el.onclick = () => fn(el); });
         on('#pmBack', closeMatch);
@@ -3731,7 +3736,7 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
           return { team: afTeam(t), events: played.slice(0, 5), all: played };
         };
         const got = extrasGot[id];
-        if (!got) Promise.all([Promise.all([form(f.teams.home), form(f.teams.away)]), afStandings(lid).catch(() => [])]).then(([last, table]) => {
+        if (!got && !have) Promise.all([Promise.all([form(f.teams.home), form(f.teams.away)]), afStandings(lid).catch(() => [])]).then(([last, table]) => {
           const x = { lastFiveGames: last, standings: { groups: afGroups(table) } };
           if (table.length && last.every(t => t.events.length)) extrasGot[id] = x;
           if (later) later(x);
