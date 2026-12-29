@@ -205,7 +205,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .pm-boxes div{flex:1;border:1px solid var(--chalk);border-radius:8px;background:var(--paper);padding:10px 4px;text-align:center;font:700 11px Barlow,sans-serif;text-transform:uppercase}
 .pm-story{border-left:3px solid var(--pitch);padding:4px 0 4px 10px;margin-bottom:10px}.pm-story small{display:block;font-size:10px;font-weight:700;color:var(--pitch)}
 .lv-top{border-bottom:4px solid var(--flare)}.lv-rate{background:var(--pitch);color:#fff;border-radius:6px;padding:4px 8px}.lv-mine{background:var(--chalk);font-weight:700}.pm-bar1>b{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lv-pill{background:var(--flare);border-radius:20px;padding:3px 10px;font-size:15px;white-space:nowrap}
-.lv-scorers{display:grid;grid-template-columns:1fr 24px 1fr;font-size:12px;margin-bottom:12px}.lv-tabs button{font-size:12px;flex:1 1 auto;padding-left:4px;padding-right:4px}
+.lv-scorers{display:grid;grid-template-columns:1fr 24px 1fr;font-size:14px;line-height:1.5;margin-bottom:12px;align-items:start}.lv-tabs button{font-size:12px;flex:1 1 auto;padding-left:4px;padding-right:4px}
 .lv-ev{display:grid;grid-template-columns:1fr 56px 1fr;align-items:center;padding:8px 0;border-bottom:1px solid var(--chalk)}.lv-ev>div:first-child{text-align:right}.lv-ev>div:nth-child(2){text-align:center}.lv-ev small{display:block;color:var(--muted)}
 .lv-min{border:1px solid var(--chalk);border-radius:6px;padding:2px 7px}.lv-min.goal{background:var(--pitch);color:#fff}.lv-min.away{background:var(--flare);color:#fff}
 .lv-stat{margin-bottom:12px}.lv-stat div{display:flex;justify-content:space-between}.lv-stat p{display:flex;justify-content:space-between;gap:4px;height:8px}.lv-stat i{background:var(--pitch)}.lv-stat i+i{background:var(--flare)}
@@ -220,6 +220,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .ev{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--chalk)}.ev.away{flex-direction:row-reverse;text-align:right}.ev>div{min-width:0}.ev small{display:block;color:var(--muted)}.ev-min{width:40px;font:800 16px var(--cond)}.ev-score{border:2px solid var(--pitch);border-radius:20px;padding:2px 9px;white-space:nowrap;font:800 16px var(--cond)}
 .ev-half{text-align:center;font:800 15px var(--cond);background:var(--paper);padding:5px;border-radius:6px;margin:6px 0}
 .lv-tabs{overflow-x:auto}
+.off-tag{font:700 10px var(--cond);letter-spacing:-.2px;color:var(--flare);text-align:center;line-height:1.15}
 .nm+.nm{margin-top:14px}.nm-label{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
 .nm-game{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:start;border:1px solid var(--chalk);border-radius:12px;padding:12px 8px}.nm-none{border:1px dashed var(--chalk);border-radius:12px;padding:14px;text-align:center;color:var(--muted)}
 .nm-team{text-align:center;min-width:0}.nm-team .st-crest{display:block;width:40px;height:40px;margin:0 auto 6px}.nm-team b{display:block;font:700 15px/1.15 var(--cond);overflow-wrap:anywhere}.nm-team.me b{font-weight:800;text-decoration:underline;text-decoration-color:var(--pitch);text-decoration-thickness:3px;text-underline-offset:3px}.nm-team small{display:block;font-size:10px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-top:3px}
@@ -1172,8 +1173,9 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
           away: (away.team && (away.team.shortDisplayName || away.team.name)) || 'Away',
           homeBadge: (home.team && home.team.logo) || '',
           awayBadge: (away.team && away.team.logo) || '',
-          homeScore: home.score !== undefined && status !== 'SCHEDULED' ? Number(home.score) : null,
-          awayScore: away.score !== undefined && status !== 'SCHEDULED' ? Number(away.score) : null,
+          homeScore: home.score !== undefined && (status !== 'SCHEDULED' || ev.status.type.stopped) ? Number(home.score) : null,
+          awayScore: away.score !== undefined && (status !== 'SCHEDULED' || ev.status.type.stopped) ? Number(away.score) : null,
+          stopped: (notPlayed && ev.status.type.stopped) || '',
           status,
           statusText: (ev.status && ev.status.type && ev.status.type.shortDetail) || timeStr,
           time: notPlayed ? 'Off' : timeStr,
@@ -1238,7 +1240,7 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
       async function refreshScores() {
         const iso = state.selectedDate, day = state.dateCache[iso];
         if (refreshing || document.hidden || !day || day.isSample || day.partial || state.loadingDate === iso) return;
-        const due = m => m.status === 'LIVE' || (m.status === 'SCHEDULED' && m.time !== 'Off' && Date.now() - new Date(m.date) > 0 && Date.now() - new Date(m.date) < 4 * 3600000);
+        const due = m => m.status === 'LIVE' || (m.status === 'SCHEDULED' && (m.time !== 'Off' || m.statusText === 'Suspended') && Date.now() - new Date(m.date) > 0 && Date.now() - new Date(m.date) < 4 * 3600000);
         if (!day.matches.some(due)) return;
         refreshing = true;
         try {
@@ -1981,6 +1983,9 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         return card('Next Match', '', rows);
       }
 
+      // surname only, without the leading initial
+      const surname = n => String(n || '').replace(/^(\p{L}\.\s*)+/u, '');
+
       function eventsCard() {
         const score = [0, 0], halves = [];
         events().filter(e => !e.shootout).forEach(e => {
@@ -2002,8 +2007,9 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         const started = pm.post || playing || ['HT', 'BT', 'P'].includes(code);
         if (started && playing !== 1 && !halves[1]) halves[1] = { rows: [], score: '0 - 0' };
         const last = Math.max(2, halves.length - 1);
-        if (pm.post && !halves[last]) halves[last] = { rows: [], score: score.join(' - ') };
-        const head = (h, n) => playing && n >= playing ? '' : '<div class="ev-half">' + (pm.post && n === last ? 'Full time · ' + score.join(' - ') : (names[n] || 'Period ' + n) + ' · ' + h.score) + '</div>';
+        const ended = pm.post && !AF_OFF.includes(code);
+        if (ended && !halves[last]) halves[last] = { rows: [], score: score.join(' - ') };
+        const head = (h, n) => playing && n >= playing ? '' : '<div class="ev-half">' + (ended && n === last ? 'Full time · ' + score.join(' - ') : (names[n] || 'Period ' + n) + ' · ' + h.score) + '</div>';
         const html = halves.map((h, n) => h ? head(h, n) + h.rows.join('') : '').reverse().join('');
         return card('Match Events', 'NEWEST FIRST', html || NA('No goals, cards or substitutions yet.'));
       }
@@ -3515,14 +3521,14 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         write(new Date(m.date).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }), 540, 335, 36, '#cfe9da', 1000);
         write(sc(0) + ' - ' + sc(1), 540, 520, 180, '#ffffff', 700);
         const so = shootout(), result = so && so.winner != null ? teamName(so.winner) + ' WIN ' + so.score[so.winner] + '-' + so.score[1 - so.winner] + ' ON PENALTIES' : so ? 'PENALTIES ' + so.score[0] + ' - ' + so.score[1] : '';
-        write(result ? result.toUpperCase() : over ? 'FULL TIME' : '● LIVE ' + ((c.status && c.status.type.shortDetail) || ''), 540, 625, 48, over ? '#6fdc9a' : '#ff4d57', 900);
+        write(result ? result.toUpperCase() : c.status && c.status.type && calledOff(c.status.type.shortDetail) ? c.status.type.shortDetail.toUpperCase() : over ? 'FULL TIME' : '● LIVE ' + ((c.status && c.status.type.shortDetail) || ''), 540, 625, 48, over ? '#6fdc9a' : '#ff4d57', 900);
         write(m.home, 280, 730, 70, '#ffffff', 470);
         write(m.away, 800, 730, 70, '#ffffff', 470);
         [0, 1].forEach(s => {
           const by = new Map();
           (pm.data ? events() : []).filter(e => e.scoringPlay && !e.shootout && isSide(e.team, s)).forEach(e => {
-            const name = who(e) + (/own/i.test(e.type.text) ? ' (OG)' : '');
-            by.set(name, (by.get(name) || []).concat((e.clock && e.clock.displayValue) || ''));
+            const name = surname(who(e)) + (/own/i.test(e.type.text) ? ' (OG)' : '');
+            by.set(name, (by.get(name) || []).concat(((e.clock && e.clock.displayValue) || '') + (/penalty/i.test(e.type.text) ? ' (Pen)' : '')));
           });
           Array.from(by).slice(0, 8).forEach(([name, mins], i) => write(name + ' ' + mins.join(', '), s ? 800 : 280, 800 + i * 50, 38, '#cfe9da', 470));
         });
@@ -3555,11 +3561,11 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         const scorers = s => {
           const by = new Map();
           (pm.data ? events() : []).filter(e => e.scoringPlay && !e.shootout && isSide(e.team, s)).forEach(e => {
-            const name = who(e) + (/own/i.test(e.type.text) ? ' (OG)' : '');
+            const name = surname(who(e)) + (/own/i.test(e.type.text) ? ' (OG)' : '');
             if (!by.has(name)) by.set(name, []);
-            by.get(name).push(((e.clock && e.clock.displayValue) || '') + (/penalty/i.test(e.type.text) ? ' (P)' : ''));
+            by.get(name).push(((e.clock && e.clock.displayValue) || '') + (/penalty/i.test(e.type.text) ? ' (Pen)' : ''));
           });
-          return escapeHtml(Array.from(by, ([name, mins]) => name + ' ' + mins.join(', ')).join(' · '));
+          return Array.from(by, ([name, mins]) => '<div>' + escapeHtml(name + ' ' + mins.join(', ')) + '</div>').join('');
         };
         const reds = s => pm.data ? events().filter(e => !e.shootout && /\bred\b/i.test(e.type.text) && isSide(e.team, s)).length : (s ? m.awayRed : m.homeRed) || 0;
         const team = s => '<div class="tm-link"' + ' data-tname="' + escapeHtml(fullName(s).displayName || teamName(s)) + '" data-tl="' + m.lid + '"' + '><span class="crest-wrap">' + renderBadge(teamName(s), s ? m.awayBadge : m.homeBadge) + redBadge(reds(s)) + '</span><b>' + escapeHtml(teamName(s)) + '</b></div>';
@@ -3569,7 +3575,7 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         if (pens) addShots(pm);
         const tabs = Object.assign(pens ? { Penalties: penaltiesTab } : {}, pm.post ? { Summary: summaryTab } : { Timeline: timelineTab }, { Commentary: commentaryTab, Stats: statsTab, Lineups: lineupsAll, H2H: h2hTab, Standings: tableTab });
         if (pm.data && !tabs[pm.tab]) pm.tab = pm.post ? 'Summary' : 'Timeline';
-        box.innerHTML = '<div class="pm-wrap"><div class="pm-top lv-top"><div class="pm-bar1"><button type="button" id="pmBack">‹</button><b style="flex:1"></b><span class="lv-pill">' + (pm.post || (state_ && state_.state === 'post') ? 'FULL TIME' : '● ' + (pens ? (pens.sudden ? 'SUDDEN DEATH' : 'PENALTIES') : 'LIVE ' + escapeHtml(clock))) + '</span></div><div class="pm-teams">' + team(0) + (pens && pens.known ? '<div><small class="pk-label">PENALTIES</small><b class="pm-time">' + pens.score[0] + ' - ' + pens.score[1] + '</b><small>(Match ' + escapeHtml(score(0)) + '-' + escapeHtml(score(1)) + ')</small></div>' : '<div><b class="pm-time">' + escapeHtml(score(0)) + ' - ' + escapeHtml(score(1)) + '</b><small>' + escapeHtml(m.venue || '') + '</small></div>') + team(1) + '</div>' + (scorers(0) || scorers(1) ? '<div class="lv-scorers"><span>' + scorers(0) + '</span><span>⚽</span><span>' + scorers(1) + '</span></div>' : '') + '<div class="pm-actions">' +
+        box.innerHTML = '<div class="pm-wrap"><div class="pm-top lv-top"><div class="pm-bar1"><button type="button" id="pmBack">‹</button><b style="flex:1"></b><span class="lv-pill">' + (state_ && calledOff(state_.shortDetail) ? state_.shortDetail.toUpperCase() : pm.post || (state_ && state_.state === 'post') ? 'FULL TIME' : '● ' + (pens ? (pens.sudden ? 'SUDDEN DEATH' : 'PENALTIES') : 'LIVE ' + escapeHtml(clock))) + '</span></div><div class="pm-teams">' + team(0) + (pens && pens.known ? '<div><small class="pk-label">PENALTIES</small><b class="pm-time">' + pens.score[0] + ' - ' + pens.score[1] + '</b><small>(Match ' + escapeHtml(score(0)) + '-' + escapeHtml(score(1)) + ')</small></div>' : '<div><b class="pm-time">' + escapeHtml(score(0)) + ' - ' + escapeHtml(score(1)) + '</b><small>' + escapeHtml(m.venue || '') + '</small></div>') + team(1) + '</div>' + (scorers(0) || scorers(1) ? '<div class="lv-scorers"><span>' + scorers(0) + '</span><span>⚽</span><span>' + scorers(1) + '</span></div>' : '') + '<div class="pm-actions">' +
           '<button type="button" id="pmCard">↗ Share</button><button type="button" id="pmHide">🙈 Hide score</button></div></div><nav class="pm-tabs lv-tabs">' + Object.keys(tabs).map(k => '<button type="button" data-tab2="' + k + '" class="' + (k === pm.tab ? 'on' : '') + '">' + k + '</button>').join('') + '</nav>' +
           (pm.error ? NA('Couldn’t update. Trying again shortly.') + '<button type="button" class="pp-retry" id="pmRetry">Try now</button>' : '') + (!pm.data ? NA('Loading live match…') : !pm.data.partial || pm.tab === 'Commentary' || pm.tab === 'H2H' ? tabs[pm.tab]() : (pm.tab === 'Timeline' ? momentumCard(teamColours()) + (events().length ? eventsCard() : '') : '') + NA('Loading the rest…')) + '</div>';
         box.scrollTop = top;
@@ -3607,12 +3613,14 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         return f;
       };
 
-      const AF_ON = ['1H', 'HT', '2H', 'ET', 'BT', 'P', 'LIVE', 'INT', 'SUSP'], AF_OVER = ['FT', 'AET', 'PEN', 'AWD', 'WO'], AF_OFF = ['PST', 'CANC', 'ABD'];
+      const AF_ON = ['1H', 'HT', '2H', 'ET', 'BT', 'P', 'LIVE', 'INT'], AF_OVER = ['FT', 'AET', 'PEN', 'AWD', 'WO'], AF_OFF = ['PST', 'CANC', 'ABD', 'SUSP'];
+      const OFF_NAMES = { PST: 'Postponed', CANC: 'Cancelled', ABD: 'Abandoned', SUSP: 'Suspended' };
+      const calledOff = label => Object.values(OFF_NAMES).includes(label);
       function afState(s) {
         const code = (s && s.short) || 'NS';
         if (AF_ON.includes(code)) return { state: 'in', completed: false, shortDetail: code === 'HT' ? 'HT' : code === 'P' ? 'Pens' : s.elapsed ? s.elapsed + (s.extra ? '+' + s.extra : '') + "'" : 'LIVE' };
         if (AF_OVER.includes(code)) return { state: 'post', completed: true, shortDetail: code === 'PEN' ? 'FT-Pens' : code === 'AET' ? 'AET' : 'FT' };
-        if (AF_OFF.includes(code)) return { state: 'post', completed: false, shortDetail: 'Off' };
+        if (AF_OFF.includes(code)) return { state: 'post', completed: false, shortDetail: OFF_NAMES[code], stopped: /ABD|SUSP/.test(code) && s.elapsed ? s.elapsed + "'" : '' };
         return { state: 'pre', completed: false, shortDetail: '' };
       }
       const afTeam = (t, colour) => ({ id: String(t.id), displayName: t.name, shortDisplayName: t.name, name: t.name, logo: t.logo || '', logos: t.logo ? [{ href: t.logo }] : [], color: colour || '' });
@@ -4221,7 +4229,9 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
           return;
         }
         document.getElementById('matchModalLeague').textContent = match.league;
-        const scoreDisplay = match.status === 'SCHEDULED'
+        const scoreDisplay = match.time === 'Off' && calledOff(match.statusText)
+          ? (match.stopped && match.homeScore != null ? '<div style="font-size:32px;font-weight:900;">' + match.homeScore + ' - ' + match.awayScore + '</div>' : '') + '<div style="font-size:14px;font-weight:800;color:#d7263d;">' + match.statusText + '</div>' + (match.stopped ? '<div style="font-size:12px;">Stopped at ' + match.stopped + '</div>' : '')
+          : match.status === 'SCHEDULED'
           ? '<div style="font-size:28px;font-weight:900;">' + match.time + '</div><div style="font-size:12px;color:#5C6B62;">Scheduled</div>'
           : '<div style="font-size:32px;font-weight:900;">' + (match.homeScore ?? 0) + ' - ' + (match.awayScore ?? 0) + '</div><div style="font-size:12px;color:#0B5D3B;font-weight:700;">' + (match.statusText || match.status) + '</div>';
 
@@ -4237,9 +4247,10 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
 
       function matchRow(m) {
         const live = m.status === 'LIVE', done = m.status === 'FINISHED';
-        const pill = live ? String(m.statusText || 'LIVE') : done ? 'FT' : m.time === 'Off' ? 'PP' : '';
+        const pill = live ? String(m.statusText || 'LIVE') : done ? 'FT' : m.time === 'Off' ? ({ Postponed: 'PPD', Cancelled: 'CANC', Abandoned: 'ABD', Suspended: 'SUSP' }[m.statusText] || 'OFF') : '';
         const hide = (live || done) && isHidden(m.id);
-        const center = m.status === 'SCHEDULED' ? '<div class="kickoff-time">' + escapeHtml(m.time) + '</div>' : hide ? '<div class="sp-tag">🙈<small>Hidden</small></div>' : '<div class="score-line">' + (m.homeScore ?? 0) + ' - ' + (m.awayScore ?? 0) + '</div>' + (live && m.pulse ? pulseLine(m.pulse) : '');
+        const off = m.time === 'Off' && calledOff(m.statusText);
+        const center = off ? (m.stopped && m.homeScore != null && !isHidden(m.id) ? '<div class="score-line">' + m.homeScore + ' - ' + m.awayScore + '</div>' : '') + '<div class="off-tag">' + m.statusText + (m.stopped ? ' ' + m.stopped : '') + '</div>' : m.status === 'SCHEDULED' ? '<div class="kickoff-time">' + escapeHtml(m.time) + '</div>' : hide ? '<div class="sp-tag">🙈<small>Hidden</small></div>' : '<div class="score-line">' + (m.homeScore ?? 0) + ' - ' + (m.awayScore ?? 0) + '</div>' + (live && m.pulse ? pulseLine(m.pulse) : '');
         return '<div class="match-row" data-mid="' + escapeHtml(m.id) + '"><div>' + (pill ? '<span class="pill' + (live ? ' on' : '') + '">' + escapeHtml(pill) + '</span>' : '') + '</div>' +
           '<div class="team home">' + redBadge(hide ? 0 : m.homeRed) + '<span class="team-name">' + escapeHtml(m.home) + '</span>' + renderBadge(m.home, m.homeBadge) + '</div>' +
           '<div class="match-center">' + center + '</div>' +
@@ -4973,8 +4984,8 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
       const lgWait = (l, key, what) => NA(l.got['fail_' + key] ? 'Couldn’t load ' + what + '. Try again shortly.' : l.got[key] ? 'No ' + what + ' for this season yet.' : 'Loading ' + what + '…');
       const lgFollowed = name => state.favorites.find(f => sameClub(f, name));
       const lgClock = f => new Date(f.fixture.date).toLocaleTimeString(LOC, clockOpts());
-      const lgStatus = f => lgLive(f) ? (f.fixture.status.short === 'HT' ? 'HT' : 'LIVE ' + (f.fixture.status.elapsed || '') + '’') : LG_DONE.includes(f.fixture.status.short) ? 'FT' : ['PST', 'CANC', 'ABD', 'SUSP'].includes(f.fixture.status.short) ? 'Off' : lgClock(f);
-      const lgHasScore = f => (lgLive(f) || LG_DONE.includes(f.fixture.status.short)) && f.goals.home != null;
+      const lgStatus = f => lgLive(f) ? (f.fixture.status.short === 'HT' ? 'HT' : 'LIVE ' + (f.fixture.status.elapsed || '') + '’') : LG_DONE.includes(f.fixture.status.short) ? 'FT' : OFF_NAMES[f.fixture.status.short] || lgClock(f);
+      const lgHasScore = f => (lgLive(f) || LG_DONE.includes(f.fixture.status.short) || /ABD|SUSP/.test(f.fixture.status.short)) && f.goals.home != null;
 
       function lgTable(l, rows, short) {
         const zones = new Map(), view = short ? 'All' : l.view;
