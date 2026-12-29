@@ -195,7 +195,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .pm-top button{background:none;border:1px solid #ffffff55;border-radius:8px;padding:6px 10px}.pm-bar1{display:flex;gap:10px;align-items:center;font:800 19px var(--cond)}
 .pm-teams{display:grid;grid-template-columns:1fr 120px 1fr;margin:16px 0}.pm-teams>div{display:flex;flex-direction:column;align-items:center;gap:4px;font:600 18px var(--cond)}.pm-teams .crest,.pm-teams .crest-fallback{width:48px;height:48px;color:var(--ink)}
 .pm-teams small{font:600 12px Barlow,sans-serif;opacity:.85}.pm-time{font:800 36px var(--cond)}.pm-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:12px}
-.pm-tabs{position:sticky;top:0;z-index:2;display:flex;background:var(--card);padding-top:env(safe-area-inset-top,0px)}.pm-tabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:12px 0;font:800 15px var(--cond);text-transform:uppercase;color:var(--muted)}.pm-tabs button.on{color:var(--pitch);border-color:var(--pitch)}
+.pm-tabs{position:sticky;top:0;z-index:20;display:flex;background:var(--card);padding-top:env(safe-area-inset-top,0px)}.pm-tabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:12px 0;font:800 15px var(--cond);text-transform:uppercase;color:var(--muted)}.pm-tabs button.on{color:var(--pitch);border-color:var(--pitch)}
 .pm-card{background:var(--card);border:1px solid var(--chalk);border-radius:10px;margin:10px 12px 0;padding:12px}.pm-h{display:flex;justify-content:space-between;align-items:center;border-left:4px solid var(--pitch);padding-left:8px;margin-bottom:10px;font:800 19px var(--cond)}.pm-h small{font:700 10px Barlow,sans-serif;color:var(--muted)}
 .pm-na{color:var(--muted);text-align:center;padding:16px}.pm-three,.pm-bar{display:flex;justify-content:space-between;gap:4px}.pm-three b{display:block;text-align:center;font:800 26px var(--cond)}.pm-bar i{height:8px;background:var(--pitch)}.pm-bar i:nth-child(2){background:var(--chalk)}.pm-bar i:nth-child(3){background:var(--flare)}
 .pm-toggle{display:flex;gap:4px;margin-bottom:10px}.pm-toggle button{flex:1;border:1px solid var(--chalk);border-radius:8px;background:var(--paper);padding:8px;font-weight:700}.pm-toggle .on{background:var(--pitch);color:#fff}
@@ -776,6 +776,9 @@ html.dark .mo-mark[style*="color"]{filter:brightness(1.9)}
 html.dark .ks-tile:not(:first-child){background:rgba(255,255,255,.06)}html.dark .ks-team:not(.away) .ks-head svg,html.dark .ks-team:not(.away) .ks-tile:not(:first-child){stroke:#6fdc9a;border-top-color:#6fdc9a}
 .tn-row{display:block;padding:10px 0;border-bottom:1px solid rgba(127,127,127,.22);color:inherit;text-decoration:none}.tn-row:last-child{border-bottom:0}.tn-row small{display:block;font-size:11px;font-weight:700;opacity:.65;margin-bottom:2px}.tn-row b{font-size:14px;font-weight:600;line-height:1.35}
 html.dark .in-team p{background:rgba(255,255,255,.06)}
+
+.mo-now{position:absolute;width:10px;height:10px;border-radius:50%;border:2px solid #fff;transform:translate(-50%,-50%);z-index:2;animation:mo-beat 1.4s ease-out infinite}@keyframes mo-beat{0%{box-shadow:0 0 0 0 rgba(224,54,74,.7)}100%{box-shadow:0 0 0 9px rgba(224,54,74,0)}}@media (prefers-reduced-motion:reduce){.mo-now{animation:none}}
+.ev-live{font-style:normal;color:#e0364a}
 </style>
 </head>
 <body>
@@ -1643,7 +1646,10 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
           const k = String(e.date).slice(0, 10);
           return seen.has(k) ? false : seen.add(k);
         }).sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 10);
-        if (!list.length) return card('Head-to-Head', '', NA(pm.h2h === null || pm.af === null ? 'Looking for past meetings…' : 'No recent meetings found for these teams.'));
+        const waiting = pm.h2h === null || pm.af === null || (pm.af && pm.af.pending && !pm.af.h2h.length);
+        // a failed request is not the same as two teams never having met
+        if (!list.length && !waiting && pm.af && pm.af.failed) return card('Head-to-Head', '', NA('Couldn’t load past meetings.') + '<button type="button" class="pp-retry" data-h2h-retry>Try again</button>');
+        if (!list.length) return card('Head-to-Head', '', NA(waiting ? 'Looking for past meetings…' : 'No recent meetings found for these teams.'));
         const tally = [0, 0, 0];
         list.forEach(e => {
           if (e.hs === '' || e.hs == null) return;
@@ -1689,7 +1695,7 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
       // Direct requests only, so the key is never sent through a proxy
       async function afRaw(path) {
         const res = WORKER_URL && !safeGet('pp_apif', '') ? await fetch(WORKER_URL + '/af/' + path) : await fetch('https://v3.football.api-sports.io/' + path, { headers: { 'x-apisports-key': safeGet('pp_apif', '') } });
-        const data = await res.json();
+        const data = JSON.parse((await res.text()).replace(/&apos;|&#0?39;/g, "'").replace(/&amp;/g, '&'));
         const errors = Object.values(data.errors || {});
         if (!res.ok || errors.length) throw new Error(errors.join(' ') || 'HTTP ' + res.status);
         return data.response || [];
@@ -1699,26 +1705,28 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
       async function loadApiFootball(me) {
         if (!hasAf() || me.af !== undefined) return;
         me.af = null;
-        const store = 'pp_af2_' + me.m.id;
-        const clean = n => String(n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\b(afc|fc|cf)\b/g, '').replace(/[^a-z0-9]/g, '');
-        const same = (a, b) => clean(a).includes(clean(b)) || clean(b).includes(clean(a));
-        const names = [fullName(0).displayName, fullName(1).displayName];
+        const store = 'pp_af2_' + me.m.id, redraw = () => { if (pm === me) drawPre(); };
+        let saved = null;
+        try { saved = JSON.parse(safeGet(store, 'null')); } catch (_) {}
+        if (saved && Date.now() - saved.at < 4 * 3600000) { me.af = saved; return redraw(); }
+        const out = { at: Date.now(), injuries: null, h2h: [], note: '', pending: 2, failed: false };
         try {
-          const saved = JSON.parse(safeGet(store, 'null'));
-          if (saved && Date.now() - saved.at < 4 * 3600000) me.af = saved;
-          else {
-            const f = await fixtureOf(me.m.id);
-            const got = await Promise.allSettled([afGet('injuries?fixture=' + f.fixture.id), afGet('fixtures/headtohead?h2h=' + f.teams.home.id + '-' + f.teams.away.id)]);
-            const out = { at: Date.now(), injuries: null, h2h: [], note: '' };
-            if (got[0].status === 'fulfilled') out.injuries = got[0].value.map(x => ({ name: x.player.name, team: x.team.name, status: x.player.type, reason: x.player.reason }));
-            else out.note = got[0].reason.message;
-            if (got[1].status === 'fulfilled') out.h2h = got[1].value.filter(x => x.goals.home != null && new Date(x.fixture.date) < new Date(me.m.date)).map(x => ({ date: x.fixture.date, home: x.teams.home.name, away: x.teams.away.name, hs: x.goals.home, as: x.goals.away, ourHomeAtHome: x.teams.home.id === f.teams.home.id }));
-            me.af = out;
-            if (!out.note) safeSet(store, JSON.stringify(out));
-          }
-        } catch (err) { me.af = { injuries: null, h2h: [], note: err.message }; }
-        if (pm === me) drawPre();
+          // the day's list already names both teams, so there is usually nothing to wait for
+          const f = listed[me.m.id] || await fixtureOf(me.m.id);
+          me.af = out;
+          const past = afGet('fixtures/headtohead?h2h=' + f.teams.home.id + '-' + f.teams.away.id).then(list => {
+            out.h2h = list.filter(x => x.goals.home != null && new Date(x.fixture.date) < new Date(me.m.date)).map(x => ({ date: x.fixture.date, home: x.teams.home.name, away: x.teams.away.name, hs: x.goals.home, as: x.goals.away, ourHomeAtHome: x.teams.home.id === f.teams.home.id }));
+          }, () => { out.failed = true; }).then(() => { out.pending--; redraw(); });
+          const hurt = afGet('injuries?fixture=' + f.fixture.id).then(list => {
+            out.injuries = list.map(x => ({ name: x.player.name, team: x.team.name, status: x.player.type, reason: x.player.reason }));
+          }, err => { out.note = err.message; }).then(() => { out.pending--; redraw(); });
+          await Promise.all([past, hurt]);
+          if (!out.note && !out.failed) safeSet(store, JSON.stringify(out));
+        } catch (err) { me.af = { injuries: null, h2h: [], note: err.message, failed: true }; redraw(); }
       }
+      document.addEventListener('click', e => {
+        if (pm && e.target.closest && e.target.closest('[data-h2h-retry]')) { pm.af = undefined; loadApiFootball(pm); drawPre(); }
+      });
 
       function injuryCard(espnRows) {
         if (!pm.error) loadApiFootball(pm);
@@ -1733,7 +1741,7 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
           };
           return card('Injuries &amp; Suspensions', 'FROM API-FOOTBALL', '<div class="inj-cols">' + column(0) + column(1) + '</div>');
         }
-        const why = !hasAf() ? 'Not available right now.' : af === null ? 'Loading…' : (af && af.note) || 'None listed for this match. That doesn’t mean everyone is fit.';
+        const why = !hasAf() ? 'Not available right now.' : af === null || (af && af.pending && !af.injuries) ? 'Loading…' : (af && af.note) || 'None listed for this match. That doesn’t mean everyone is fit.';
         return card('Injuries', '', espnRows || NA(why));
       }
 
@@ -1831,8 +1839,13 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         };
         me.retry = refresh;
         drawPre();
+        if (!post && listed[match.id]) afSummary(match.lid, match.id, later, listed[match.id]).then(d => {
+          if (pm !== me || me.data) return;
+          me.data = Object.assign(d, extra || {}, { partial: true });
+          drawPre();
+        }).catch(() => {});
         pmTimer = setInterval(refresh, 15000);
-        refresh();
+        refresh().then(() => { if (pm === me && !me.error) loadApiFootball(me); });
       }
 
       const who = (e, i) => { const p = (e.participants || [])[i || 0]; return p && p.athlete ? p.athlete.displayName : ''; };
@@ -1888,8 +1901,16 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
           if (!mark || side < 0 || isNaN(min)) return '';
           return '<span class="mo-mark" title="' + escapeHtml(min + "' " + t) + '" style="left:' + (Math.min(min, end) / end * 100).toFixed(1) + '%;' + (side ? 'bottom:0' : 'top:0') + (mark === '⇄' ? ';color:' + colours[side] : '') + '">' + mark + '</span>';
         }).join('');
+        // a dot on the line at the latest minute of a match that is still going
+        let dot = '';
+        const clock = pm.data.clock || {};
+        if (!pm.post && AF_ON.includes(clock.code)) {
+          const at = Math.min(end, Math.max(clock.elapsed || 0, ...hits.map(h => h.min)));
+          const side = wave[1][at] > wave[0][at] ? 1 : 0, v = Math.min(wave[side][at], 7) / 7 * 36;
+          dot = '<span class="mo-now" style="left:' + (at / end * 100).toFixed(1) + '%;top:' + (50 + (side ? v : -v)).toFixed(1) + '%;background:' + (v ? colours[side] : '#e0364a') + '"></span>';
+        }
         const key = [0, 1].map(s => '<span><i style="background:' + colours[s] + '"></i>' + escapeHtml(teamName(s)) + '</span>').join('');
-        return card('Momentum', '', '<div class="mo"><svg viewBox="0 0 ' + end + ' 100" preserveAspectRatio="none">' + area(0) + area(1) + '<line x1="0" x2="' + end + '" y1="50" y2="50" stroke="#5C6B62" stroke-width="0.6"/><line x1="45" x2="45" y1="10" y2="90" stroke="#5C6B62" stroke-width="0.3" stroke-dasharray="3"/></svg>' + marks + '</div><div class="lv-key">' + key + '</div>');
+        return card('Momentum', '', '<div class="mo"><svg viewBox="0 0 ' + end + ' 100" preserveAspectRatio="none">' + area(0) + area(1) + '<line x1="0" x2="' + end + '" y1="50" y2="50" stroke="#5C6B62" stroke-width="0.6"/><line x1="45" x2="45" y1="10" y2="90" stroke="#5C6B62" stroke-width="0.3" stroke-dasharray="3"/></svg>' + marks + dot + '</div><div class="lv-key">' + key + '</div>');
       }
 
       function possessionCard(colours) {
@@ -1964,7 +1985,9 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
           halves[half].score = score.join(' - ');
         });
         const names = { 1: '1st half', 2: '2nd half', 3: 'Extra time', 4: 'Extra time' };
-        const html = halves.map((h, n) => h ? '<div class="ev-half">' + (names[n] || 'Period ' + n) + ' · ' + h.score + '</div>' + h.rows.join('') : '').reverse().join('');
+        // a half that is still being played is marked live rather than given a score
+        const playing = !pm.post && { '1H': 1, '2H': 2, ET: 3 }[(pm.data.clock || {}).code];
+        const html = halves.map((h, n) => h ? '<div class="ev-half">' + (names[n] || 'Period ' + n) + (playing && n >= playing ? ' · <em class="ev-live">● LIVE</em>' : ' · ' + h.score) + '</div>' + h.rows.join('') : '').reverse().join('');
         return card('Match Events', 'NEWEST FIRST', html || NA('No goals, cards or substitutions yet.'));
       }
 
@@ -2176,17 +2199,44 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         return { r, info, st, num, pos, keeper, role, captain: !!g.captain, total, done, pct, played, mins: Number(g.minutes) || 0, m: marksFor(who_.name) };
       }
 
-      // Commentary lines that mention the player, newest first
+      // letters that don't lose their accent the usual way, so Guðjohnsen matches Gudjohnsen
+      const fold = t => plain(t).replace(/ð/g, 'd').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/æ/g, 'ae').replace(/ß/g, 'ss').replace(/’/g, "'");
+      // team sheets say "N. Broadhead" where commentary says "Nathan Broadhead"
+      function namePattern(name) {
+        const parts = fold(name).trim().split(/\s+/), short = /^\w\.$/.test(parts[0]);
+        const surname = (short ? parts.slice(1).join(' ') : parts[parts.length - 1]).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        // when two players share a surname the first initial has to match too
+        const shared = [0, 1].flatMap(i => (rosterFrom(pm.data, i) || {}).roster || [])
+          .filter(p => fold(p.athlete.displayName).split(/\s+/).slice(-1)[0] === parts[parts.length - 1]).length > 1;
+        return (shared && parts.length > 1 ? '\\b' + parts[0][0] + "[a-z'.-]*\\s+(?:[a-z'-]+\\s+)?" : '(?<![a-z])') + surname + '(?![a-z])';
+      }
+
+      // Commentary lines and match events that involve the player, newest first
       function playerMoments(name) {
-        const n = plain(name);
-        const lines = (pm.data.commentary || []).length ? pm.data.commentary : events().map(e => ({ time: e.clock, text: e.text || e.type.text }));
-        return lines.filter(c => plain(c.text).includes(n)).map(c => {
-          const t = plain(c.text), helped = t.includes('assisted by ' + n), goal = /^goal!|own goal/.test(t);
+        const who_ = namePattern(name), has = new RegExp(who_);
+        const big = title => /^(goal|assist|own goal|red card|penalty save)$/i.test(title);
+        const lines = (pm.data.commentary || []).length ? pm.data.commentary : [];
+        const list = lines.filter(c => has.test(fold(c.text))).map(c => {
+          const t = fold(c.text), helped = new RegExp('assisted by [a-z\' .-]{0,20}?' + who_).test(t), goal = /^goal!|own goal/.test(t);
           const title = helped ? (goal ? 'Assist' : 'Chance created') : goal ? (t.includes('own goal') ? 'Own goal' : 'Goal') :
             /penalty.*saved|saves the penalty/.test(t) ? 'Penalty save' : /attempt saved/.test(t) ? 'Shot saved' : /attempt missed/.test(t) ? 'Shot missed' : /attempt blocked/.test(t) ? 'Shot blocked' :
             /red card/.test(t) ? 'Red card' : /yellow card/.test(t) ? 'Yellow card' : /^substitution/.test(t) ? 'Substitution' : /^foul by/.test(t) ? 'Foul' : /wins a free kick/.test(t) ? 'Free kick won' : /offside/.test(t) ? 'Offside' : 'Involved';
-          return { min: (c.time && c.time.displayValue) || '', title, text: c.text, big: /^(goal|assist|own goal|red card|penalty save)$/i.test(title) };
-        }).reverse();
+          return { min: (c.time && c.time.displayValue) || '', title, text: c.text, big: big(title) };
+        });
+        // goals, cards and substitutions always show, even if the commentary has no line for them
+        events().filter(e => !e.shootout).forEach(e => {
+          const at = (e.participants || []).findIndex((x, i) => has.test(fold(who(e, i))));
+          if (at < 0) return;
+          const type = e.type.text, sub = /substitution/i.test(type);
+          const title = sub ? (at ? 'Subbed off' : 'Came on') : e.scoringPlay ? (at ? 'Assist' : /own/i.test(type) ? 'Own goal' : 'Goal') : /red/i.test(type) ? 'Red card' : /yellow/i.test(type) ? 'Yellow card' : /missed/i.test(type) ? 'Penalty missed' : '';
+          const min = (e.clock && e.clock.displayValue) || '';
+          const same = x => Math.abs(parseInt(x.min, 10) - parseInt(min, 10)) <= 1 && (x.title === title || (sub && x.title === 'Substitution'));
+          if (!title || list.some(same)) return;
+          const other = who(e, at ? 0 : 1);
+          list.push({ min, title, text: sub ? (other ? (at ? other + ' came on.' : 'Replaced ' + other + '.') : '') : e.scoringPlay && other ? (at ? 'Set up ' + other + '.' : 'Assisted by ' + other + '.') : '', big: big(title) });
+        });
+        const minute = x => String(x.min).split('+').reduce((n, part) => n + (parseInt(part, 10) || 0) / (n ? 100 : 1), 0);
+        return list.sort((a, b) => minute(b) - minute(a));
       }
 
       const plLine = (label, value) => '<div class="pl-row"><span>' + label + '</span><b>' + value + '</b></div>';
@@ -3170,9 +3220,9 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
       function excitement(goals, h, a, reds, minute) {
         const gap = Math.abs(h - a), total = h + a, live = minute != null;
         let n = (gap === 0 ? 25 : gap === 1 ? 22 : gap === 2 ? 5 : -10) + Math.min(total * 8, 40) + Math.min(reds * 10, 20);
-        // was anyone behind who didn't lose?
+        // was anyone two or more behind who didn't lose?
         let x = 0, y = 0, downH = false, downA = false;
-        goals.forEach(g => { if (g.home) x++; else y++; if (x < y) downH = true; if (y < x) downA = true; });
+        goals.forEach(g => { if (g.home) x++; else y++; if (y - x >= 2) downH = true; if (x - y >= 2) downA = true; });
         if (x === h && y === a && ((downH && h >= a) || (downA && a >= h))) n += 25;
         if (live) {
           if (minute >= 75 && gap <= 1) n += 25;
@@ -3456,7 +3506,7 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         if (pm.data && !tabs[pm.tab]) pm.tab = pm.post ? 'Summary' : 'Timeline';
         box.innerHTML = '<div class="pm-wrap"><div class="pm-top lv-top"><div class="pm-bar1"><button type="button" id="pmBack">‹</button><b style="flex:1"></b><span class="lv-pill">' + (pm.post || (state_ && state_.state === 'post') ? 'FULL TIME' : '● ' + (pens ? (pens.sudden ? 'SUDDEN DEATH' : 'PENALTIES') : 'LIVE ' + escapeHtml(clock))) + '</span></div><div class="pm-teams">' + team(0) + (pens && pens.known ? '<div><small class="pk-label">PENALTIES</small><b class="pm-time">' + pens.score[0] + ' - ' + pens.score[1] + '</b><small>(Match ' + escapeHtml(score(0)) + '-' + escapeHtml(score(1)) + ')</small></div>' : '<div><b class="pm-time">' + escapeHtml(score(0)) + ' - ' + escapeHtml(score(1)) + '</b><small>' + escapeHtml(m.venue || '') + '</small></div>') + team(1) + '</div>' + (scorers(0) || scorers(1) ? '<div class="lv-scorers"><span>' + scorers(0) + '</span><span>⚽</span><span>' + scorers(1) + '</span></div>' : '') + '<div class="pm-actions">' +
           '<button type="button" id="pmCard">↗ Share</button><button type="button" id="pmHide">🙈 Hide score</button></div></div><nav class="pm-tabs lv-tabs">' + Object.keys(tabs).map(k => '<button type="button" data-tab2="' + k + '" class="' + (k === pm.tab ? 'on' : '') + '">' + k + '</button>').join('') + '</nav>' +
-          (pm.error ? NA('Couldn’t update. Trying again shortly.') + '<button type="button" class="pp-retry" id="pmRetry">Try now</button>' : '') + (pm.data ? tabs[pm.tab]() : NA('Loading live match…')) + '</div>';
+          (pm.error ? NA('Couldn’t update. Trying again shortly.') + '<button type="button" class="pp-retry" id="pmRetry">Try now</button>' : '') + (!pm.data ? NA('Loading live match…') : !pm.data.partial || pm.tab === 'Commentary' || pm.tab === 'H2H' ? tabs[pm.tab]() : (pm.tab === 'Timeline' && events().length ? eventsCard() : '') + NA('Loading the rest…')) + '</div>';
         box.scrollTop = top;
         const on = (sel, fn) => box.querySelectorAll(sel).forEach(el => { el.onclick = () => fn(el); });
         on('#pmBack', closeMatch);
@@ -3665,10 +3715,10 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         safeSet('pp_m_' + id, JSON.stringify(f));
       }
       // the match itself comes first; form and table are handed to later() when they arrive
-      async function afSummary(lid, id, later) {
+      async function afSummary(lid, id, later, have) {
         // lineups aren't out this early, so there is nothing to wait for
         const soon = listed[id], early = soon && soon.fixture.status.short === 'NS' && Date.parse(soon.fixture.date) - Date.now() > 75 * 60000;
-        const f = oldMatches[id] || savedMatch(id) || (early ? soon : await fixtureOf(id, 14000));
+        const f = have || oldMatches[id] || savedMatch(id) || (early ? soon : await fixtureOf(id, 14000));
         if (AF_OVER.includes(f.fixture.status.short) && Date.now() - Date.parse(f.fixture.date) > 6 * 3600000 && (f.lineups || []).length) { oldMatches[id] = f; keepMatch(id, f); }
         const ev = afEvent(f), events = afEvents(f);
         const before = Date.parse(f.fixture.date);
