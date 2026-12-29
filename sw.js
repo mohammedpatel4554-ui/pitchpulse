@@ -22,7 +22,7 @@ self.addEventListener('fetch', e => {
   });
   // the newest version when the signal is good, the saved one when it isn't
   const saved = () => caches.match(key);
-  const slow = new Promise(done => setTimeout(done, 3000)).then(saved);
+  const slow = new Promise(done => setTimeout(done, 800)).then(saved);
   e.respondWith(Promise.race([fresh, slow.then(hit => hit || fresh)]).catch(() => saved().then(hit => hit || Response.error())));
   e.waitUntil(fresh.catch(() => {}));
 });

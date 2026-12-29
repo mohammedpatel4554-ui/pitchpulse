@@ -12,6 +12,8 @@
   <link rel="manifest" href="manifest.json" />
   <script>try { if (localStorage.getItem('pp_theme') === 'dark') { document.documentElement.classList.add('dark'); document.querySelector('meta[name=theme-color]').content = '#101512'; } } catch (e) {}</script>
   <title>PitchPulse — Live Football Scores</title>
+  <link rel="preconnect" href="https://pitchpulse.mohammed-patel4554.workers.dev" crossorigin>
+  <link rel="preconnect" href="https://media.api-sports.io">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@600;800&display=swap">
 <style>
 :root{--paper:#F3F5EF;--card:#fff;--ink:#10231A;--muted:#5C6B62;--pitch:#0B5D3B;--chalk:#D5DDD3;--flare:#D7263D;--cond:"Barlow Condensed","Arial Narrow",sans-serif}
@@ -3651,10 +3653,23 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
       // everything a match page needs
       // old results don't change, so they are kept while the app is open
       const oldMatches = Object.create(null), extrasGot = Object.create(null);
+      const savedMatch = id => { try { return JSON.parse(safeGet('pp_m_' + id, 'null')); } catch (_) { return null; } };
+      // only the last 15, so the phone's storage doesn't fill up
+      function keepMatch(id, f) {
+        if (safeGet('pp_m_' + id, '')) return;
+        let ids = [];
+        try { ids = JSON.parse(safeGet('pp_m_ids', '[]')); } catch (_) {}
+        ids.push(String(id));
+        while (ids.length > 15) { try { localStorage.removeItem('pp_m_' + ids.shift()); } catch (_) {} }
+        safeSet('pp_m_ids', JSON.stringify(ids));
+        safeSet('pp_m_' + id, JSON.stringify(f));
+      }
       // the match itself comes first; form and table are handed to later() when they arrive
       async function afSummary(lid, id, later) {
-        const f = oldMatches[id] || await fixtureOf(id, 14000);
-        if (AF_OVER.includes(f.fixture.status.short) && Date.now() - Date.parse(f.fixture.date) > 6 * 3600000 && (f.lineups || []).length) oldMatches[id] = f;
+        // lineups aren't out this early, so there is nothing to wait for
+        const soon = listed[id], early = soon && soon.fixture.status.short === 'NS' && Date.parse(soon.fixture.date) - Date.now() > 75 * 60000;
+        const f = oldMatches[id] || savedMatch(id) || (early ? soon : await fixtureOf(id, 14000));
+        if (AF_OVER.includes(f.fixture.status.short) && Date.now() - Date.parse(f.fixture.date) > 6 * 3600000 && (f.lineups || []).length) { oldMatches[id] = f; keepMatch(id, f); }
         const ev = afEvent(f), events = afEvents(f);
         const before = Date.parse(f.fixture.date);
         const form = async t => {
@@ -3683,6 +3698,7 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
       }
 
       // a whole day, all competitions, in one request
+      const listed = Object.create(null);
       async function fetchDay(iso) {
         const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
         const path = 'fixtures?date=' + iso;
@@ -3690,6 +3706,7 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         try { list = await afNow(path + (zone.includes('/') ? '&timezone=' + encodeURIComponent(zone) : ''), 20000); }
         catch (e) { list = await afNow(path, 20000); } // an older Worker doesn't take a time zone
         const wanted = list.filter(f => lidFor(f.league.id));
+        wanted.forEach(f => { listed[f.fixture.id] = f; });
         // red cards only come with the live feed
         if (wanted.some(f => AF_ON.includes(f.fixture.status.short))) {
           const live = await afNow('fixtures?live=all', 20000).catch(() => []);
@@ -3702,6 +3719,16 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         });
       }
 
+      function saveCopy(key, value) {
+        try { localStorage.setItem(key, value); return; } catch (_) {}
+        try {
+          const when = k => Number((/"at":(\d+)/.exec(localStorage.getItem(k)) || [])[1]) || 0;
+          const old = Object.keys(localStorage).filter(k => k.startsWith('pp_c_')).sort((a, b) => when(a) - when(b));
+          old.slice(0, Math.ceil(old.length / 2)).forEach(k => localStorage.removeItem(k));
+          localStorage.setItem(key, value);
+        } catch (_) {}
+      }
+
       // One saved copy of each API-Football answer, shared by every feature, to stay under the limits
       const afMemo = Object.create(null);
       function afGet(path) {
@@ -3711,9 +3738,12 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         let saved = null;
         try { saved = JSON.parse(safeGet(key, 'null')); } catch (_) {}
         if (fresh(saved)) return Promise.resolve(saved.d);
-        const p = afRaw(path).then(d => { if (d.length) safeSet(key, JSON.stringify({ at: Date.now(), d })); return d; });
+        const p = afRaw(path).then(d => { if (d.length) saveCopy(key, JSON.stringify({ at: Date.now(), d })); return d; });
         afMemo[key] = { at: Date.now(), p };
         p.catch(() => { delete afMemo[key]; });
+        // a recently saved copy shows straight away while the new one arrives
+        const keep = /squads|headtohead/.test(path) ? 7 * 86400000 : /^(players[?\/]|transfers|trophies|teams\?|coachs|leagues)/.test(path) ? 3 * 86400000 : /^teams\/statistics/.test(path) ? 86400000 : /fixtures\?id=|fixtures\/players|injuries/.test(path) ? 0 : 2 * 3600000;
+        if (saved && Date.now() - saved.at < keep) return Promise.resolve(saved.d);
         return p;
       }
 
