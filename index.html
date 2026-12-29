@@ -220,6 +220,10 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .ev{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--chalk)}.ev.away{flex-direction:row-reverse;text-align:right}.ev>div{min-width:0}.ev small{display:block;color:var(--muted)}.ev-min{width:40px;font:800 16px var(--cond)}.ev-score{border:2px solid var(--pitch);border-radius:20px;padding:2px 9px;white-space:nowrap;font:800 16px var(--cond)}
 .ev-half{text-align:center;font:800 15px var(--cond);background:var(--paper);padding:5px;border-radius:6px;margin:6px 0}
 .lv-tabs{overflow-x:auto}
+.nm+.nm{margin-top:14px}.nm-label{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.nm-game{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:start;border:1px solid var(--chalk);border-radius:12px;padding:12px 8px}.nm-none{border:1px dashed var(--chalk);border-radius:12px;padding:14px;text-align:center;color:var(--muted)}
+.nm-team{text-align:center;min-width:0}.nm-team .st-crest{display:block;width:40px;height:40px;margin:0 auto 6px}.nm-team b{display:block;font:700 15px/1.15 var(--cond);overflow-wrap:anywhere}.nm-team.me b{font-weight:800;text-decoration:underline;text-decoration-color:var(--pitch);text-decoration-thickness:3px;text-underline-offset:3px}.nm-team small{display:block;font-size:10px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.nm-when{align-self:center;text-align:center;white-space:nowrap}.nm-when b{display:block;font:800 24px var(--cond)}.nm-when span{display:block;font-size:12px;font-weight:600}.nm-when em{display:inline-block;margin-top:5px;font:800 11px Barlow,sans-serif;background:var(--pitch);color:#fff;border-radius:10px;padding:2px 8px}
 .brand-wrap{flex:none;gap:6px}.brand-wrap svg{width:32px;height:32px}.brand em{color:#6fdc9a}.brand{font-style:italic}
 .header-row .head-search{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:#00000033;border:1px solid #ffffff44;border-radius:20px;padding:8px 12px;color:#ffffffaa;white-space:nowrap;overflow:hidden}.head-search svg{width:16px;height:16px;flex:none}.head-search span{overflow:hidden;text-overflow:ellipsis}
 .day-nav{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:10px}.day-nav button{background:none;border:0;font:800 20px var(--cond);text-transform:uppercase}.day-nav #prevDay,.day-nav #nextDay{width:34px;height:34px;border-radius:50%;background:#ffffff1a}
@@ -778,7 +782,6 @@ html.dark .ks-tile:not(:first-child){background:rgba(255,255,255,.06)}html.dark 
 html.dark .in-team p{background:rgba(255,255,255,.06)}
 
 .mo-now{position:absolute;width:10px;height:10px;border-radius:50%;border:2px solid #fff;transform:translate(-50%,-50%);z-index:2;animation:mo-beat 1.4s ease-out infinite}@keyframes mo-beat{0%{box-shadow:0 0 0 0 rgba(224,54,74,.7)}100%{box-shadow:0 0 0 9px rgba(224,54,74,0)}}@media (prefers-reduced-motion:reduce){.mo-now{animation:none}}
-.ev-live{font-style:normal;color:#e0364a}
 </style>
 </head>
 <body>
@@ -1893,11 +1896,15 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         const end = Math.max(90, ...hits.map(h => h.min));
         const wave = [0, 1].map(() => new Array(end + 1).fill(0));
         hits.forEach(h => [1, 0.5, 0.25].forEach((f, i) => { if (h.min + i <= end) wave[h.side][h.min + i] += h.w * f; }));
+        // while the match is on, the colour ends on the latest action, with the dot on its tip
+        const clock = pm.data.clock || {}, running = !pm.post && AF_ON.includes(clock.code);
+        const latest = hits.reduce((a, h) => h.min >= a.min ? h : a);
+        const upto = running ? Math.min(end, latest.min) : end;
         const area = s => {
           const y = v => (50 + (s ? 1 : -1) * Math.min(v, 7) / 7 * 36).toFixed(1);
           let d = 'M0 50 L0 ' + y(wave[s][0]);
-          for (let m = 0; m < end; m++) d += ' Q' + m + ' ' + y(wave[s][m]) + ' ' + (m + 0.5) + ' ' + y((wave[s][m] + wave[s][m + 1]) / 2);
-          return '<path d="' + d + ' L' + end + ' ' + y(wave[s][end]) + ' L' + end + ' 50 Z" fill="' + colours[s] + '"/>';
+          for (let m = 0; m < upto; m++) d += ' Q' + m + ' ' + y(wave[s][m]) + ' ' + (m + 0.5) + ' ' + y((wave[s][m] + wave[s][m + 1]) / 2);
+          return '<path d="' + d + ' L' + upto + ' ' + y(wave[s][upto]) + ' L' + upto + ' 50 Z" fill="' + colours[s] + '"/>';
         };
         const marks = (pm.data.keyEvents || []).filter(e => e.type && !e.shootout).map(e => {
           const t = e.type.text, min = minuteOf(e.clock);
@@ -1906,12 +1913,11 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
           if (!mark || side < 0 || isNaN(min)) return '';
           return '<span class="mo-mark" title="' + escapeHtml(min + "' " + t) + '" style="left:' + (Math.min(min, end) / end * 100).toFixed(1) + '%;' + (side ? 'bottom:0' : 'top:0') + (mark === '⇄' ? ';color:' + colours[side] : '') + '">' + mark + '</span>';
         }).join('');
-        // a dot on the line at the latest minute of a match that is still going
+        // the pin for a match that is still going
         let dot = '';
-        const clock = pm.data.clock || {};
-        if (!pm.post && AF_ON.includes(clock.code)) {
-          const at = Math.min(end, Math.max(clock.elapsed || 0, ...hits.map(h => h.min)));
-          const side = wave[1][at] > wave[0][at] ? 1 : 0, v = Math.min(wave[side][at], 7) / 7 * 36;
+        if (running) {
+          const at = upto;
+          const side = latest.side, v = Math.min(wave[side][at], 7) / 7 * 36;
           dot = '<span class="mo-now" style="left:' + (at / end * 100).toFixed(1) + '%;top:' + (50 + (side ? v : -v)).toFixed(1) + '%;background:' + (v ? colours[side] : '#e0364a') + '"></span>';
         }
         const key = [0, 1].map(s => '<span><i style="background:' + colours[s] + '"></i>' + escapeHtml(teamName(s)) + '</span>').join('');
@@ -1960,17 +1966,17 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
       function nextGamesCard() {
         loadNextGames(pm);
         const rows = [0, 1].map(s => {
-          const e = pm.next && pm.next[s];
-          let text = pm.next ? 'Not announced yet' : 'Loading…', when = '';
-          const c = e && e.competitions && e.competitions[0];
-          if (c) {
-            const mine = c.competitors.find(t => String(t.team.id) === String(fullName(s).id));
-            const other = c.competitors.find(t => t !== mine);
-            if (other) text = 'vs ' + other.team.displayName;
-            const d = new Date(e.date);
-            when = d.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' }) + '<br>' + d.toLocaleTimeString(LOC, clockOpts());
-          }
-          return '<div class="pm-row"><span><small>' + escapeHtml(teamName(s)) + '</small><br><b>' + escapeHtml(text) + '</b></span><small style="text-align:right">' + when + '</small></div>';
+          const e = pm.next && pm.next[s], c = e && e.competitions && e.competitions[0];
+          const label = '<div class="nm-label">' + escapeHtml(teamName(s)) + ' play next</div>';
+          if (!c) return '<div class="nm">' + label + '<div class="nm-none">' + (pm.next ? 'Not announced yet' : 'Loading…') + '</div></div>';
+          const d = new Date(e.date), mine = String(fullName(s).id);
+          const days = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86400000);
+          const away = days <= 0 ? 'Today' : days === 1 ? 'Tomorrow' : 'In ' + days + ' days';
+          const side = t => '<div class="nm-team tm-link' + (String(t.team.id) === mine ? ' me' : '') + '" data-team="' + escapeHtml(t.team.id) + '">' + crest(t.team.logo) + '<b>' + escapeHtml(t.team.displayName) + '</b><small>' + (t.homeAway === 'home' ? 'Home' : 'Away') + '</small></div>';
+          const at = x => c.competitors.find(t => t.homeAway === x);
+          return '<div class="nm">' + label + '<div class="nm-game">' + side(at('home')) +
+            '<div class="nm-when"><b>' + d.toLocaleTimeString(LOC, clockOpts()) + '</b><span>' + d.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' }) + '</span><em>' + away + '</em></div>' +
+            side(at('away')) + '</div></div>';
         }).join('');
         return card('Next Match', '', rows);
       }
@@ -1990,9 +1996,15 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
           halves[half].score = score.join(' - ');
         });
         const names = { 1: '1st half', 2: '2nd half', 3: 'Extra time', 4: 'Extra time' };
-        // a half that is still being played is marked live rather than given a score
-        const playing = !pm.post && { '1H': 1, '2H': 2, ET: 3 }[(pm.data.clock || {}).code];
-        const html = halves.map((h, n) => h ? '<div class="ev-half">' + (names[n] || 'Period ' + n) + (playing && n >= playing ? ' · <em class="ev-live">● LIVE</em>' : ' · ' + h.score) + '</div>' + h.rows.join('') : '').reverse().join('');
+        // a half gets its heading only once it is over, and the end of the match reads Full time
+        const code = (pm.data.clock || {}).code;
+        const playing = !pm.post && { '1H': 1, '2H': 2, ET: 3 }[code];
+        const started = pm.post || playing || ['HT', 'BT', 'P'].includes(code);
+        if (started && playing !== 1 && !halves[1]) halves[1] = { rows: [], score: '0 - 0' };
+        const last = Math.max(2, halves.length - 1);
+        if (pm.post && !halves[last]) halves[last] = { rows: [], score: score.join(' - ') };
+        const head = (h, n) => playing && n >= playing ? '' : '<div class="ev-half">' + (pm.post && n === last ? 'Full time · ' + score.join(' - ') : (names[n] || 'Period ' + n) + ' · ' + h.score) + '</div>';
+        const html = halves.map((h, n) => h ? head(h, n) + h.rows.join('') : '').reverse().join('');
         return card('Match Events', 'NEWEST FIRST', html || NA('No goals, cards or substitutions yet.'));
       }
 
@@ -2429,11 +2441,47 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         else { setUrl(pm ? matchHash() : screenHash()); hideProfile(); }
       }
 
+      // Pages you've opened before are kept on the device, so they show at once and then update
+      const seenBox = () => caches.open('pp-seen'), seenUrl = key => 'seen/' + key, seenWaits = Object.create(null);
+      async function recall(key) {
+        try {
+          const hit = await (await seenBox()).match(seenUrl(key));
+          const x = hit && await hit.json();
+          return x && Date.now() - x.at < 7 * 86400000 ? x.v : null;
+        } catch (_) { return null; }
+      }
+      function remember(key, make) {
+        clearTimeout(seenWaits[key]);
+        seenWaits[key] = setTimeout(async () => {
+          try {
+            const box = await seenBox();
+            await box.put(seenUrl(key), new Response(JSON.stringify({ at: Date.now(), v: make() })));
+            const all = await box.keys();
+            for (const old of all.slice(0, Math.max(0, all.length - 60))) await box.delete(old);
+          } catch (_) {}
+        }, 800);
+      }
+      const kept = (from, fields) => { const out = {}; fields.forEach(f => { if (from[f] !== undefined && from[f] !== false && from[f] !== null) out[f] = from[f]; }); return out; };
+      // fills only what hasn't arrived from the network yet
+      const fill = (to, old, fields) => { let any = false; fields.forEach(f => { if (old && old[f] !== undefined && (to[f] === undefined || to[f] === false)) { to[f] = old[f]; any = true; } }); return any; };
+      const PROFILE_PARTS = ['data', 'club', 'shirt', 'matches', 'trophies', 'moves', 'bsd'];
+      const TEAM_PARTS = ['info', 'honours', 'coach', 'recent', 'next', 'out', 'squad', 'moves', 'season', 'league', 'stats', 'table'];
+
       // Each part arrives on its own, so the screen fills in as it goes
       function loadProfile(p) {
+        recall('player' + p.id).then(old => {
+          if (old && old.matches) old.matches.forEach(x => { x.date = new Date(x.date); });
+          if (fill(p, old, PROFILE_PARTS) && profile === p) drawProfile();
+        });
         const now = new Date(), season = now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
         const ask = path => afGet(path);
-        const set = (key, value) => { p[key] = value; if (profile === p) drawProfile(); };
+        const set = (key, value) => {
+          // a failed refresh never wipes what is already showing
+          if ((value === false || value === null) && p[key]) return;
+          p[key] = value;
+          if (profile === p) drawProfile();
+          if (value) remember('player' + p.id, () => kept(p, PROFILE_PARTS));
+        };
         const year = y => ask('players?id=' + p.id + '&season=' + y);
         const record = year(season)
           // leagues that run over a calendar year are already in the next season
@@ -2723,7 +2771,19 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
 
       function loadTeam(t) {
         const id = t.id, now = new Date(), guess = now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
-        const set = (key, value) => { t[key] = value; if (club === t) drawTeam(); };
+        const save = () => remember('team' + id, () => {
+          const v = kept(t, TEAM_PARTS), since = new Date(Date.now() - 370 * 86400000).toISOString().slice(0, 10);
+          // only the last year of transfers is ever shown
+          if (v.moves) v.moves = v.moves.map(x => ({ player: x.player, transfers: (x.transfers || []).filter(m => m.date >= since) })).filter(x => x.transfers.length);
+          return v;
+        });
+        const set = (key, value) => {
+          if ((value === false || value === null) && t[key]) return;
+          t[key] = value;
+          if (club === t) drawTeam();
+          if (value) save();
+        };
+        recall('team' + id).then(old => { if (fill(t, old, TEAM_PARTS) && club === t) drawTeam(); });
         const part = (key, promise) => promise.then(v => set(key, v), () => set(key, false));
         const info = afGet('teams?id=' + id).then(r => r[0] || false);
         part('info', info);
@@ -4886,6 +4946,7 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
           l.got[key] = d;
           delete l.got['fail_' + key];
           drawLeague();
+          remember('league' + l.lid + l.season, () => kept(l.got, ['table', 'fixtures', 'before', 'Goals', 'Assists']));
         }, () => {
           if (lg !== l) return;
           if (!l.got[key]) l.got['fail_' + key] = true;
@@ -4894,7 +4955,9 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
       }
       function loadLeague(l) {
         if (!hasAf()) { l.got.fail_table = l.got.fail_fixtures = true; return drawLeague(); }
-        ['table', 'fixtures', 'before', 'Goals', 'Assists'].forEach(k => lgLoad(l, k, k === 'fixtures'));
+        const parts = ['table', 'fixtures', 'before', 'Goals', 'Assists'];
+        recall('league' + l.lid + l.season).then(old => { if (fill(l.got, old, parts) && lg === l) drawLeague(); });
+        parts.forEach(k => lgLoad(l, k, k === 'fixtures'));
       }
 
       const lgGroups = l => (l.got.table && l.got.table[0] && l.got.table[0].league.standings) || [];
