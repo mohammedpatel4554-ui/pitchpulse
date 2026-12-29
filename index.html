@@ -766,7 +766,12 @@ html.dark .pk-dots i.next{border-color:#fff}
 .pk-win{text-align:center}.pk-win .crest,.pk-win .crest-fallback{width:64px;height:64px;margin:0 auto}.pk-win b{display:block;margin:8px 0 4px;font:800 26px var(--cond);text-transform:uppercase}.pk-win small{color:var(--muted)}
 html.dark .mo-mark[style*="color"]{filter:brightness(1.9)}
 
-.in-team{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}.in-team:last-child{margin-bottom:0}.in-crest{width:30px;flex:none;display:flex;justify-content:center;padding-top:8px}.in-crest img{width:28px;height:28px;object-fit:contain}.in-team>div{flex:1;min-width:0}.in-team p{margin:0 0 6px;padding:11px 12px;border-radius:10px;border-left:4px solid var(--pitch);background:rgba(16,35,26,.06);font-size:14px;line-height:1.35}.in-team.away p{border-left-color:#9fb3a8}
+.ks-team{margin-bottom:16px}.ks-team:last-child{margin-bottom:0}.ks-team{--ks:#0c5c3b}.ks-team.away{--ks:#e0364a}
+.ks-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}.ks-head img{width:24px;height:24px;object-fit:contain}.ks-head strong{font-size:15px;white-space:nowrap}.ks-head svg{flex:1;height:22px;fill:none;stroke:var(--ks);stroke-width:2;vector-effect:non-scaling-stroke}
+.ks-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ks-tile{border-radius:14px;padding:12px;background:rgba(16,35,26,.06);border-top:3px solid var(--ks)}.ks-tile:first-child{grid-column:1/-1;display:flex;align-items:center;gap:14px;background:var(--ks);border-top:0;color:#fff}
+.ks-tile b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:40px;line-height:1}.ks-tile b i{font-size:20px;opacity:.6}.ks-tile small{display:block;font-size:10px;font-weight:800;letter-spacing:.08em;opacity:.75}.ks-tile p{margin:6px 0 0;font-size:13px;line-height:1.35}.ks-tile:first-child>div{flex:none;min-width:76px;text-align:center}.ks-tile:first-child b{font-size:54px}.ks-tile:first-child p{margin:0;font-size:15px;font-weight:600}
+.ks-tile:last-child:nth-child(even){grid-column:1/-1}
+html.dark .ks-tile:not(:first-child){background:rgba(255,255,255,.06)}html.dark .ks-team:not(.away) .ks-head svg,html.dark .ks-team:not(.away) .ks-tile:not(:first-child){stroke:#6fdc9a;border-top-color:#6fdc9a}
 .tn-row{display:block;padding:10px 0;border-bottom:1px solid rgba(127,127,127,.22);color:inherit;text-decoration:none}.tn-row:last-child{border-bottom:0}.tn-row small{display:block;font-size:11px;font-weight:700;opacity:.65;margin-bottom:2px}.tn-row b{font-size:14px;font-weight:600;line-height:1.35}
 html.dark .in-team p{background:rgba(255,255,255,.06)}
 </style>
@@ -1584,18 +1589,30 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         if (recent >= 2) out.push('This is match ' + (recent + 1) + ' in just over a week for ' + name);
         return out.slice(0, 5);
       }
+      // the headline number and topic shown beside each storyline
+      function storyStat(t) {
+        const rules = [[/are without .* has (\d+) league/, 'MISSING'], [/leads the scoring .* with (\d+)/, 'TOP SCORER'], [/won (\d+|none) of the(?:ir)? last (\d+) meetings/, 'H2H'], [/won (\d+|none) of their last (\d+) home/, 'AT HOME'], [/won (\d+|none) of their last (\d+) away/, 'ON THE ROAD'],
+          [/clean sheets? in their last (\d+)/, 'CLEAN SHEETS', /kept (\d+) clean sheets? in their last (\d+)/], [/failed to score in (\d+) of their last (\d+)/, 'BLANKS'], [/scored in (\d+) straight/, 'SCORING RUN'], [/conceded in each of their last (\d+)/, 'LEAKING'], [/conceded (\d+) league/, 'DEFENCE'], [/scored (\d+) league/, 'ATTACK'],
+          [/won their last (\d+)/, 'WIN STREAK'], [/unbeaten in their last (\d+)/, 'UNBEATEN'], [/lost their last (\d+)/, 'LOSING RUN'], [/without a win in (\d+)/, 'NO WIN'], [/match (\d+) in just over/, 'GAMES IN A WEEK']];
+        for (const [re, label, parts] of rules) {
+          const m = t.match(parts || re);
+          if (m) return [label, (m[1] === 'none' ? '0' : m[1]) + (m[2] ? '<i>/' + m[2] + '</i>' : '')];
+        }
+        return ['STORY', '•'];
+      }
       function storylines() {
         if (!pm.error) { loadApiFootball(pm); loadScorers(pm); }
         const html = [0, 1].map(s => {
           const list = insightsFor(s);
           if (!list.length) return '';
-          return '<div class="in-team' + (s ? ' away' : '') + '"><span class="in-crest">' + renderBadge(teamName(s), s ? pm.m.awayBadge : pm.m.homeBadge) + '</span><div>' + list.map(t => '<p>' + escapeHtml(t) + '</p>').join('') + '</div></div>';
+          return '<div class="ks-team' + (s ? ' away' : '') + '"><div class="ks-head">' + renderBadge(teamName(s), s ? pm.m.awayBadge : pm.m.homeBadge) + '<strong>' + escapeHtml(teamName(s)) + '</strong><svg viewBox="0 0 120 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12H42L49 4L58 21L66 8L72 12H120"/></svg></div><div class="ks-grid">' +
+            list.map(t => { const [label, big] = storyStat(t); return '<div class="ks-tile"><div><b>' + big + '</b><small>' + label + '</small></div><p>' + escapeHtml(t) + '</p></div>'; }).join('') + '</div></div>';
         }).join('');
         return html || NA('Not enough data for this match yet.');
       }
 
       function previewTab() {
-        return card('Insights', 'FROM MATCH DATA', storylines()) + formCard() + teamNews() + infoTab();
+        return card('Key Storylines', 'FROM MATCH DATA', storylines()) + formCard() + teamNews() + infoTab();
       }
 
       // Each meeting as { date, home, away, hs, as, ourHomeAtHome }
