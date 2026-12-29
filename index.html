@@ -10,6 +10,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="icon-512.png" />
   <link rel="manifest" href="manifest.json" />
+  <script>try { if (localStorage.getItem('pp_theme') === 'dark') { document.documentElement.classList.add('dark'); document.querySelector('meta[name=theme-color]').content = '#101512'; } } catch (e) {}</script>
   <title>PitchPulse — Live Football Scores</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@600;800&display=swap">
 <style>
@@ -322,6 +323,426 @@ body.two #preMatch{left:460px;border-left:1px solid var(--chalk)}body.two #preMa
 body.two:not(.has-match)::after{content:'Pick a match to see it here';position:fixed;left:460px;right:0;top:45%;text-align:center;color:var(--muted);font-weight:700}
 body.two.has-match .match-row.picked{background:#e6f2ea}
 }
+.st-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.st-tile{display:flex;flex-direction:column;align-items:center;gap:8px;background:transparent;border:0;border-radius:14px;padding:14px 4px;color:var(--ink);font:600 13px Barlow,sans-serif;transition:background .15s,transform .1s}.st-tile:active{background:#e9eee6;transform:scale(.96)}.st-tile i{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;font-style:normal}.st-tile svg{width:26px;height:26px}.st-tile b{font:800 24px Barlow,sans-serif}.st-tile.green i{background:#e3f2e8;color:#178a45}.st-tile.lit i{background:#fdf0d8;color:#d07a12}.st-tile.lit .bulb{fill:currentColor}
+html.h12 .kickoff-time{font-size:15px;white-space:nowrap}html.h12 .match-row{grid-template-columns:32px minmax(0,1fr) 62px minmax(0,1fr)}
+
+/* dark mode */
+html.dark body{background:var(--paper);color:#e8efe9}
+html.dark button,html.dark input,html.dark select{color:inherit}
+html.dark .top-header{background:var(--pitch);color:#fff}
+html.dark .status-dot-badge{border:1px solid #ffffff66}
+html.dark .pill-btn,html.dark .circle-btn{border:1px solid #ffffff55;background:none}
+html.dark .pill-btn.active{background:var(--card);color:#ff6b78}
+html.dark .date-item{background:none;border:0;border-bottom:3px solid transparent;color:#ffffffb3}
+html.dark .date-item.active{color:#fff;border-color:#2d3931}
+html.dark .filter-pill,html.dark .refresh-link{background:none;border:0;color:#ffffffcc}
+html.dark .filter-pill.active{background:var(--card);color:#6fdc9a}
+html.dark .banner,html.dark .empty-card,html.dark .league-card{background:var(--card);border:1px solid var(--chalk)}
+html.dark .banner.warn,html.dark .banner.error{border-left:4px solid var(--flare)}
+html.dark .banner-sub,html.dark .empty-sub{color:var(--muted)}
+html.dark .btn,html.dark .hide-all-btn{background:var(--card);border:1px solid var(--pitch);color:#6fdc9a}
+html.dark .btn-primary{background:var(--pitch);color:#fff}
+html.dark .league-header{border-left:5px solid var(--pitch)}
+html.dark .live-card{border-color:var(--flare)}
+html.dark .live-card .league-header{background:var(--flare);color:#fff;border-color:var(--flare)}
+html.dark .match-row{border-top:1px solid var(--chalk)}
+html.dark .crest-fallback{background:var(--chalk)}
+html.dark .kickoff-time{color:#6fdc9a}
+html.dark .status-badge{color:var(--muted)}
+html.dark .status-badge.live{color:#ff6b78}
+html.dark th,html.dark td{border-bottom:1px solid var(--chalk)}
+html.dark .bottom-nav-wrap{background:var(--card);border-top:2px solid var(--pitch)}
+html.dark .nav-btn,html.dark .search-fab{background:none;border:0;color:var(--muted)}
+html.dark .nav-btn.active{color:#6fdc9a;background:rgba(11,93,59,.1)}
+html.dark .modal-backdrop{background:#10231Acc}
+html.dark .modal-sheet{background:var(--paper)}
+html.dark .modal-head .circle-btn{border-color:var(--chalk)}
+html.dark .field input,html.dark .field select{background:var(--card);border:1px solid var(--chalk)}
+html.dark .toast{background:#2b352f;color:#fff}
+html.dark .cal-week{color:var(--muted)}
+html.dark .cal-day{border:2px solid transparent;background:none}
+html.dark .cal-day.today{border-color:var(--pitch)}
+html.dark .cal-day.sel{background:var(--pitch);color:#fff}
+html.dark .mv.up{color:#6fdc9a}
+html.dark .mv.dn{color:#ff8a96}
+html.dark .mv.eq{color:#9aa59d}
+html.dark #plSheet{background:rgba(10,30,20,.55)}
+html.dark .pl-card{background:var(--card);color:#e8efe9}
+html.dark .pl-x{border:1px solid var(--chalk);background:var(--card);color:#e8efe9}
+html.dark .pl-top>i,html.dark .pl-face i{background:#151b17;border:2px solid #0b5d3b}
+html.dark .pl-top>div>small{color:#9fb0a5}
+html.dark .pl-top mark{background:#3a1d22;color:#ff8a96}
+html.dark .pl-top>strong{background:#0b5d3b;color:#fff}
+html.dark .pl-chips span{background:#151b17}
+html.dark .xi u .pl-cap,html.dark .sub b .pl-cap{background:#f2c200;color:#6fdc9a;border:0}
+html.dark .pl-cap{background:#f2c200;color:#6fdc9a}
+html.dark .pl-tiles div{background:#151b17}
+html.dark .pl-tiles small{color:#9fb0a5}
+html.dark .pl-tabs{border-bottom:1px solid var(--chalk)}
+html.dark .pl-tabs button{background:none;border:0;border-bottom:3px solid transparent;color:#9fb0a5}
+html.dark .pl-tabs button.on{color:#6fdc9a;border-bottom-color:#0b5d3b}
+html.dark .pl-body h4{border-left:3px solid #0b5d3b;color:#9fb0a5}
+html.dark .pl-row{border-bottom:1px solid var(--chalk)}
+html.dark .pl-bar{background:var(--chalk)}
+html.dark .pl-bar i{background:#0b5d3b}
+html.dark .pl-ev{background:#151b17;border-left:3px solid #0b5d3b}
+html.dark .pl-ev.big{border-left-color:#d7263d}
+html.dark .pl-ev small{color:#9fb0a5}
+html.dark .pl-card.full{background:#151b17}
+html.dark .cm-head{background:var(--card);border-bottom:1px solid var(--chalk)}
+html.dark .cm-head small{color:#9fb0a5}
+html.dark .cm-back{border:1px solid var(--chalk);background:var(--card);color:#e8efe9}
+html.dark .cm-player{background:var(--card);border:1px solid var(--chalk);border-top:3px solid #0b5d3b;color:#e8efe9}
+html.dark .cm-player small{color:#9fb0a5}
+html.dark .cm-player u{background:#151b17}
+html.dark .cm-chev{color:#9fb0a5}
+html.dark .cm-face{background:#1d3a2b}
+html.dark .cm-player .cm-face{border:2px solid var(--chalk)}
+html.dark .cm-rt{color:#fff}
+html.dark .cm-stats{background:var(--card)}
+html.dark .cm-stats h4{border:0;background:#1d3a2b}
+html.dark .cm-row{border-bottom:1px solid var(--chalk)}
+html.dark .cm-row b{color:#9fb0a5}
+html.dark .cm-row b.win{color:#6fdc9a}
+html.dark .cm-bars span{background:#1d3a2b}
+html.dark .cm-bars i{background:#aebfb3}
+html.dark .cm-bars i.win{background:#0b5d3b}
+html.dark .cm-slot{background:var(--card);border:1px solid var(--chalk)}
+html.dark .cm-slot.on{border-color:#0b5d3b;background:#1d3a2b}
+html.dark .cm-slot small{color:#9fb0a5}
+html.dark .cm-pick{background:var(--card);border:0;border-bottom:1px solid var(--chalk);color:#e8efe9}
+html.dark .cm-pick small{color:#9fb0a5}
+html.dark .cm-cancel{border:0;background:#2b352f;color:#fff}
+html.dark #profile{background:#151b17;color:#e8efe9}
+html.dark .pr-head{background:#151b17}
+html.dark .pr-head button{border:1px solid var(--chalk);background:var(--card);color:#e8efe9}
+html.dark .pr-head .pr-follow{border-color:#0b5d3b;color:#6fdc9a}
+html.dark .pr-head .pr-follow.on{background:#0b5d3b;color:#fff}
+html.dark .pr-card{background:var(--card);border:1px solid var(--chalk)}
+html.dark .pr-card h3{border-left:3px solid #0b5d3b}
+html.dark .pr-card h3 small{color:#9fb0a5;background:#151b17}
+html.dark .pr-id .cm-face{border:2px solid var(--chalk)}
+html.dark .pr-id>div>small{color:#6fdc9a}
+html.dark .pr-id u{background:#1d3a2b}
+html.dark .pr-id u.hurt{background:#3a1d22;color:#ff8a96}
+html.dark .pr-facts{border-top:1px solid var(--chalk)}
+html.dark .pr-facts small,html.dark .pr-tiles small{color:#9fb0a5}
+html.dark .pr-tiles div{background:var(--card);border:1px solid var(--chalk)}
+html.dark .pr-tiles div:last-child{background:#0b5d3b;color:#fff}
+html.dark .pr-tiles div:last-child small{color:#cfe5d8}
+html.dark .pr-tabs{background:#151b17;border-bottom:1px solid var(--chalk)}
+html.dark .pr-tabs button{border:0;background:none;color:#9fb0a5;border-bottom:3px solid transparent}
+html.dark .pr-tabs button.on{color:#e8efe9;border-bottom-color:#0b5d3b}
+html.dark .pr-chips button{border:1px solid var(--chalk);background:var(--card);color:#e8efe9}
+html.dark .pr-chips button.on{background:#0b5d3b;color:#fff;border-color:#0b5d3b}
+html.dark .pr-form>div{background:#232c26}
+html.dark .pr-form>.W{background:#1d3a2b}
+html.dark .pr-form>.L{background:#3a1d22}
+html.dark .pr-tag{background:#232c26}
+html.dark .pr-badge{background:var(--card);border:1px solid var(--chalk)}
+html.dark .pr-card-y,html.dark .pr-card-r{background:#f2c200}
+html.dark .pr-card-r{background:#d7263d}
+html.dark .pr-match>div:first-child small{color:#9fb0a5}
+html.dark .pr-match>div:last-child{border-top:1px solid var(--chalk)}
+html.dark .pr-score{background:#232c26}
+html.dark .pr-score.W{background:#1d3a2b}
+html.dark .pr-score.L{background:#3a1d22}
+html.dark .pr-on{color:#6fdc9a}
+html.dark .pr-off{color:#ff8a96}
+html.dark .pr-line{border-bottom:1px solid #2d3931}
+html.dark .pr-bar small{color:#9fb0a5}
+html.dark .pr-bar b{color:#6fdc9a}
+html.dark .pr-bar i{background:#1d3a2b}
+html.dark .pr-bar u{background:#0b5d3b}
+html.dark .pr-traits small{color:#9fb0a5}
+html.dark .pr-traits u{background:#1d3a2b}
+html.dark .cup-credit{color:#9fb0a5}
+html.dark .pr-cup,html.dark .pr-move{border-bottom:1px solid #2d3931}
+html.dark .pr-cup small,html.dark .pr-move small{color:#9fb0a5}
+html.dark .pr-move span{background:#1d3a2b}
+html.dark .pl-face{border:0;background:none}
+html.dark .pr-out{background:#3a1d22;color:#ff8a96;border:1px solid #6b3038}
+html.dark #team{background:#151b17;color:#e8efe9}
+html.dark #league{background:#232c26;color:#6fdc9a}
+html.dark .feat-h{color:#9fb0a5}
+html.dark .feat-card small.feat-day{color:#6fdc9a}
+html.dark .feat-card b.now{color:#ff8a96}
+html.dark .fav-card{border:2px solid #e8c15a}
+html.dark .lg-wrap button{color:inherit}
+html.dark .lg-top{background:#0d5132;color:#fff}
+html.dark .lg-top button{color:#fff;background:#ffffff1f;border:1px solid #ffffff40}
+html.dark .lg-top button.on{background:var(--card);color:#6fdc9a}
+html.dark .lg-hero{background:#0d5132;color:#fff}
+html.dark .lg-id>i{background:var(--card)}
+html.dark .lg-id em{background:#ffffff1f}
+html.dark .lg-id select{background:#ffffff1f;color:#fff;border:1px solid #ffffff40}
+html.dark .lg-id option{color:#e8efe9}
+html.dark .lg-prog em{background:#ffffff33}
+html.dark .lg-prog s{background:#6fdc9a}
+html.dark .lg-tabs{background:var(--card);border-bottom:1px solid #2d3931}
+html.dark .lg-tabs button{background:none;border:0;border-bottom:3px solid transparent;color:#9fb0a5}
+html.dark .lg-tabs button.on{color:#6fdc9a;border-color:#0d5132}
+html.dark .lg-box{background:var(--card);border:1px solid #2d3931}
+html.dark .lg-game.live{border-color:#c8323c;background:#3a1d22}
+html.dark .lg-game.live>div b{color:#ff8a96}
+html.dark .lg-leader small{color:#6fdc9a}
+html.dark .lg-leader i{color:#9fb0a5}
+html.dark .lg-leader p{border-top:1px dashed #2d3931}
+html.dark .lg-h button{background:none;border:0;color:#6fdc9a}
+html.dark .lg-wdl{color:#9fb0a5}
+html.dark .lg-tiles b{color:#6fdc9a}
+html.dark .lg-tiles small{color:#9fb0a5}
+html.dark .lg-chips button{background:var(--card);border:1px solid #2d3931}
+html.dark .lg-chips button.on{background:#0d5132;border-color:#0d5132;color:#fff}
+html.dark .lg-rounds button{background:none;border:0}
+html.dark .lg-rounds button.on{background:#1d3a2b;color:#6fdc9a}
+html.dark .lg-day h4,html.dark .lg-rank h4{border-bottom:1px solid #2d3931}
+html.dark .lg-fx{border-bottom:1px solid #2d3931}
+html.dark .lg-fx:last-child{border:0}
+html.dark .lg-fx b{background:#232c26}
+html.dark .lg-fx b.live{background:#3a1d22;color:#ff8a96}
+html.dark .lg-fx small{color:#9fb0a5}
+html.dark .lg-rank>div{border-bottom:1px solid #2d3931}
+html.dark .lg-rank span i{color:#9fb0a5}
+html.dark .lg-rank em{background:#232c26}
+html.dark .lg-rank s{background:#0d5132}
+html.dark .lg-clubs u{background:#232c26}
+html.dark .lg-clubs small{color:#9fb0a5}
+html.dark .lg-clubs button{background:var(--card);border:1px solid #0d5132;color:#6fdc9a}
+html.dark .lg-clubs button.on{background:#1d3a2b}
+html.dark #team .pr-id>div>small.tm-meta{color:#9fb0a5}
+html.dark .tm-form{border-top:1px solid var(--chalk)}
+html.dark .tm-form small{color:#9fb0a5}
+html.dark .tm-res{background:#8a958c;color:#fff}
+html.dark .tm-out{background:#3a1d22;color:#ff8a96}
+html.dark .tm-out.doubt{background:#3a3012;color:#f2c66d}
+html.dark .tm-res.W{background:#0b5d3b}
+html.dark .tm-res.L{background:#c0102b}
+html.dark .tm-side{border:0;background:none;color:#e8efe9}
+html.dark .tm-next>div>b{color:#6fdc9a}
+html.dark .tm-next>div>small{color:#9fb0a5}
+html.dark .tm-foot{border-top:1px solid var(--chalk);color:#9fb0a5}
+html.dark .tm-row{border:0;border-bottom:1px solid #2d3931;background:none;color:#e8efe9}
+html.dark .tm-row small{color:#9fb0a5}
+html.dark .tm-row>strong small{color:#9fb0a5}
+html.dark .tm-num{color:#9fb0a5}
+html.dark .tm-tag{background:#3a1d22;color:#ff8a96}
+html.dark .tm-tag.maybe{background:#3a3012;color:#f2c66d}
+html.dark .tm-tag.fee{background:#1d3a2b;color:#e8efe9}
+html.dark .tm-lead{border:1px solid var(--chalk);background:#151b17;color:#e8efe9}
+html.dark .tm-lead small{color:#9fb0a5}
+html.dark .tm-lead b{color:#6fdc9a}
+html.dark .tm-fx{color:#e8efe9}
+html.dark .tm-fx small{color:#9fb0a5}
+html.dark .tm-row>strong.tm-score,html.dark .tm-fx>strong.tm-score{background:#232c26;color:#9fb0a5}
+html.dark .tm-row>strong.tm-score.W,html.dark .tm-fx>strong.tm-score.W{background:#1d3a2b;color:#6fdc9a}
+html.dark .tm-row>strong.tm-score.L,html.dark .tm-fx>strong.tm-score.L{background:#3a1d22;color:#ff8a96}
+html.dark .tm-boss small{color:#9fb0a5}
+html.dark .pl-foot{border-top:1px solid var(--chalk)}
+html.dark .pl-foot button{border:1px solid var(--chalk);background:#151b17;color:#e8efe9}
+html.dark .pl-foot button.on{border-color:#0b5d3b;color:#6fdc9a;background:#1d3a2b}
+html.dark #preMatch{background:var(--paper)}
+html.dark .pm-top{background:var(--pitch);color:#fff}
+html.dark .pm-top button{background:none;border:1px solid #ffffff55}
+html.dark .pm-teams .crest,html.dark .pm-teams .crest-fallback{color:#e8efe9}
+html.dark .pm-tabs{background:var(--card)}
+html.dark .pm-tabs button{background:none;border:0;border-bottom:3px solid transparent;color:var(--muted)}
+html.dark .pm-tabs button.on{color:#6fdc9a;border-color:var(--pitch)}
+html.dark .pm-card{background:var(--card);border:1px solid var(--chalk)}
+html.dark .pm-h{border-left:4px solid var(--pitch)}
+html.dark .pm-h small{color:var(--muted)}
+html.dark .pm-na{color:var(--muted)}
+html.dark .pm-bar i{background:var(--pitch)}
+html.dark .pm-bar i:nth-child(2){background:var(--chalk)}
+html.dark .pm-bar i:nth-child(3){background:var(--flare)}
+html.dark .pm-toggle button{border:1px solid var(--chalk);background:var(--paper)}
+html.dark .pm-toggle .on{background:var(--pitch);color:#fff}
+html.dark .pm-pitch{background:var(--pitch);color:#fff}
+html.dark .pm-pitch i{background:var(--card);color:#e8efe9}
+html.dark .pm-grid div{border:1px solid var(--chalk)}
+html.dark .pm-grid small{color:var(--muted)}
+html.dark .pm-row{border-bottom:1px solid var(--chalk)}
+html.dark .pm-form i{background:var(--muted);color:#fff}
+html.dark .pm-form .W{background:var(--pitch)}
+html.dark .pm-form .L{background:var(--flare)}
+html.dark .pm-boxes div{border:1px solid var(--chalk);background:var(--paper)}
+html.dark .pm-story{border-left:3px solid var(--pitch)}
+html.dark .pm-story small{color:#6fdc9a}
+html.dark .lv-top{border-bottom:4px solid var(--flare)}
+html.dark .lv-rate{background:var(--pitch);color:#fff}
+html.dark .lv-mine{background:var(--chalk)}
+html.dark .lv-pill{background:var(--flare)}
+html.dark .lv-ev{border-bottom:1px solid var(--chalk)}
+html.dark .lv-ev small{color:var(--muted)}
+html.dark .lv-min{border:1px solid var(--chalk)}
+html.dark .lv-min.goal{background:var(--pitch);color:#fff}
+html.dark .lv-min.away{background:var(--flare);color:#fff}
+html.dark .lv-stat i{background:var(--pitch)}
+html.dark .lv-stat i+i{background:var(--flare)}
+html.dark .lv-mom span+span{border-top:1px solid var(--muted)}
+html.dark .lv-mom i{background:var(--pitch)}
+html.dark .lv-mom span+span i{background:var(--flare)}
+html.dark .sr-h{color:#fff}
+html.dark .st-msg{color:var(--muted)}
+html.dark .inj-cols h4{border-bottom:3px solid var(--pitch)}
+html.dark .inj{border-bottom:1px solid var(--chalk)}
+html.dark .inj small{color:var(--muted)}
+html.dark .inj em{color:#ff6b78}
+html.dark .lv-poss{color:#fff}
+html.dark .ev{border-bottom:1px solid var(--chalk)}
+html.dark .ev small{color:var(--muted)}
+html.dark .ev-score{border:2px solid var(--pitch)}
+html.dark .ev-half{background:var(--paper)}
+html.dark .brand em{color:#6fdc9a}
+html.dark .header-row .head-search{background:#00000033;border:1px solid #ffffff44;color:#ffffffaa}
+html.dark .day-nav button{background:none;border:0}
+html.dark .day-nav #prevDay,html.dark .day-nav #nextDay{background:#ffffff1a}
+html.dark .date-strip .date-item{background:#ffffff14;border:0}
+html.dark .date-strip .date-item.active{background:var(--card);color:#e8efe9}
+html.dark .filter-row{border-top:1px solid #ffffff33}
+html.dark .filter-row .filter-pill{border-bottom:3px solid transparent}
+html.dark .filter-row .filter-pill.active{background:none;color:#fff;border-color:#2d3931}
+html.dark .pill{background:var(--chalk);color:var(--muted)}
+html.dark .pill.on{background:var(--flare);color:#fff}
+html.dark .feat-card{background:var(--card);border:1px solid var(--chalk)}
+html.dark .feat-card>div b{color:#6fdc9a}
+html.dark .feat-card small{color:var(--muted)}
+html.dark .live-fab{border:4px solid #2d3931;background:#10231a;box-shadow:0 4px 14px #0b2a1c55}
+html.dark .live-fab.active{border-color:#6fdc9a}
+html.dark .ks{border-bottom:1px solid var(--chalk)}
+html.dark .ks b{color:#fff}
+html.dark #searchBox{border:1px solid #ffffff55}
+html.dark #searchBox button{background:none;border:0}
+html.dark #searchBox input{border:0;background:none;color:#fff}
+html.dark #searchBox input::placeholder{color:#ffffffaa}
+html.dark #searchBox.open{background:#00000033}
+html.dark #searchResults{color:#e8efe9}
+html.dark #searchResults .banner-sub:only-child{color:#fff}
+html.dark .pm-pitch i img{background:var(--card)}
+html.dark .pm-pitch i em{background:#2b352f;color:#fff}
+html.dark .hi{color:#fff}
+html.dark .xi{background:var(--pitch);color:#fff;border:2px solid #ffffff44}
+html.dark .xi hr{border:0;border-top:2px solid #ffffff66}
+html.dark .xi i,html.dark .sub i{background:var(--card);color:#e8efe9}
+html.dark .xi i img,html.dark .sub i img{background:var(--card)}
+html.dark .rt{color:#fff}
+html.dark .sub{border-bottom:1px solid var(--chalk)}
+html.dark .sub i{border:1px solid var(--chalk)}
+html.dark .sub small{color:var(--muted)}
+html.dark .ks b:not(.hi){color:#e8efe9}
+html.dark .st-live{border-bottom:1px solid var(--chalk)}
+html.dark .st-live b{color:#ff6b78}
+html.dark .bd{background:var(--card);color:#6fdc9a;box-shadow:0 1px 3px #0006}
+html.dark .bd .og{color:#ff8a96}
+html.dark .cd.y{background:#ffc800}
+html.dark .cd.r{background:#e0112b}
+html.dark .bd.off{background:#d9535f;color:#fff;border:2px solid #2d3931}
+html.dark .bd.min{background:none;box-shadow:none;color:#fff}
+html.dark .bd.miss{background:#d7263d;color:#fff}
+html.dark .rt{box-shadow:0 1px 3px #0005}
+html.dark .av:has(.potm)~.rt{background:#1769e0!important}
+html.dark .potm>i{background:var(--card);color:#e8efe9;border:2px solid var(--chalk)}
+html.dark .potm>i img{background:var(--card)}
+html.dark .rc{background:#e0112b;border:1px solid #2d3931;color:#fff}
+html.dark .yt{color:inherit}
+html.dark .yt>div{background:#000}
+html.dark .yt em{background:#e0112b;color:#fff}
+html.dark .cp-card{background:var(--card)}
+html.dark .cp-card h3{color:#6fdc9a}
+html.dark .cp-row{background:none;border:0;border-top:1px solid #0000000f;color:#e8efe9}
+html.dark .cp-row span{color:var(--muted)}
+html.dark .nw button{color:#e8efe9}
+html.dark .nw-head{background:var(--bg,#151b17)}
+html.dark .nw-title>i{background:#0b5d3b;color:#fff}
+html.dark .nw-title small{color:#6fdc9a}
+html.dark .nw-status{color:#9fb0a5}
+html.dark .nw-title>button{border:1px solid #2d3931;background:var(--card)}
+html.dark .nw-q{border:1px solid #2d3931;background:var(--card)}
+html.dark .nw-cats button,html.dark .nw-clubs button{border:1px solid #2d3931;background:var(--card)}
+html.dark .nw-cats button.on{background:#0b5d3b;color:#fff;border-color:#0b5d3b}
+html.dark .nw-clubs button.on{background:#1d3a2b;border-color:#0b5d3b;color:#6fdc9a}
+html.dark .nw-clubs>span{color:#9fb0a5}
+html.dark .nw-h small{color:#9fb0a5}
+html.dark .nw a{color:#e8efe9}
+html.dark .nw-card,html.dark .nw-hero{background:var(--card);border:1px solid #2d3931}
+html.dark .nw-text small{color:#9fb0a5}
+html.dark .nw-tag{background:#232c26;color:#6fdc9a}
+html.dark .nw-tag.breaking{background:#c0102b;color:#fff}
+html.dark .nw-tag.injury{background:#3a1d22;color:#ff8a96}
+html.dark .nw-tag.rumour{background:#3a3012;color:#f2c66d}
+html.dark .nw-tag.done{background:#1d3a2b;color:#6fdc9a}
+html.dark .nw-by i{background:#111;color:#fff}
+html.dark .nw-by em{color:#9fb0a5}
+html.dark .nw-pic{background:#17513a}
+html.dark .nw-pic small{color:#cfe3d6}
+html.dark .nw-save{border:1px solid #2d3931;background:#151b17}
+html.dark .nw .nw-save.on{background:#0b5d3b;color:#fff}
+html.dark .nw-over{color:#fff;background:linear-gradient(transparent 25%,rgba(0,0,0,.82))}
+html.dark .nw-meta .nw-by em{color:#dfe7e2}
+html.dark .nw-brief p{color:#9fb0a5}
+html.dark .nw-brief b{color:#6fdc9a}
+html.dark .nw-empty{border:1px dashed #2d3931;background:var(--card)}
+html.dark .nw-empty p{color:#9fb0a5}
+html.dark .nw .nw-empty button{background:#0b5d3b;color:#fff;border:0}
+html.dark .tbx button{color:#e8efe9}
+html.dark .tb-q{border:1px solid var(--chalk);background:var(--card);color:#e8efe9}
+html.dark .tb-chips button{border:1px solid #2d3931;background:var(--card)}
+html.dark .tb-chips button.on{background:#0b5d3b;border-color:#0b5d3b;color:#fff}
+html.dark .tb-chips span{color:#9fb0a5}
+html.dark .tb-card,html.dark .tb-box{background:var(--card);border:1px solid #2d3931}
+html.dark .tb-title small{color:#9fb0a5}
+html.dark .tb-title button{border:1px solid #2d3931;background:var(--card)}
+html.dark .tb-title button.on{background:#1d3a2b;border-color:#0b5d3b;color:#6fdc9a}
+html.dark .tb-views{background:#232c26}
+html.dark .tb-views button{border:0;background:none;color:#9fb0a5}
+html.dark .tb-views button.on{background:var(--card);color:#6fdc9a;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+html.dark .tb th{color:#9fb0a5;background:#232c26}
+html.dark .tb th,html.dark .tb td{border-bottom:1px solid #2d3931}
+html.dark .tb em{color:#6fdc9a}
+html.dark .tb tr.tb-mine{background:#151b17}
+html.dark .tb-msg{color:#9fb0a5}
+html.dark .mc button{color:#e8efe9}
+html.dark .mc-head,html.dark .mc-card,html.dark .mc-pick,html.dark .mc-up{background:var(--card);border:1px solid #2d3931}
+html.dark .mc-head small{background:#232c26}
+html.dark .mc .mc-head button{background:#0b5d3b;color:#fff;border:0}
+html.dark .mc-h b{color:#9fb0a5}
+html.dark .mc-h small{color:#9fb0a5}
+html.dark .mc-up.live{border-color:#6b3038;background:#3a1d22}
+html.dark .mc-up small{color:#9fb0a5}
+html.dark .mc-up.live b{color:#ff8a96}
+html.dark .mc-top small{color:#9fb0a5}
+html.dark .mc-top u{background:#151b17;color:#6fdc9a}
+html.dark .mc-crest{color:#9fb0a5}
+html.dark .mc-crest img{background:var(--card)}
+html.dark .mc-strip{border:1px solid #2d3931;background:#232c26}
+html.dark .mc-strip b{color:#9fb0a5}
+html.dark .mc-strip.live{border-color:#6b3038;background:#3a1d22;color:#ff8a96}
+html.dark .mc-strip.live b{color:#ff8a96}
+html.dark .mc-acts{border-top:1px dashed #2d3931}
+html.dark .mc-acts button{border:0;background:none}
+html.dark .mc .mc-acts button.on{background:#1d3a2b;color:#6fdc9a}
+html.dark .mc-pick small{color:#9fb0a5}
+html.dark .mc .mc-pick button{border:1px solid #0b5d3b;background:var(--card)}
+html.dark .mc-note{color:#9fb0a5}
+html.dark .mc-none p{color:#9fb0a5}
+html.dark .pp-load{color:var(--muted)}
+html.dark .pp-load i{background:#10231a}
+html.dark .sp-tag{color:var(--muted)}
+html.dark .sp-cover p{color:var(--muted)}
+html.dark .sp-cover button{background:var(--pitch);color:#fff;border:0}
+html.dark .fx-only button{background:var(--card);color:#6fdc9a;border:1px solid var(--chalk)}
+html.dark .fx-only button.on{background:var(--pitch);color:#fff;border-color:var(--pitch)}
+html.dark .pp-retry{background:var(--pitch);color:#fff;border:0}
+@media (min-width:1000px){html.dark body.two #preMatch{border-left:1px solid var(--chalk)}
+html.dark body.two:not(.has-match)::after{color:var(--muted)}
+html.dark body.two.has-match .match-row.picked{background:#1d3a2b}}
+html.dark .st-tile{background:transparent;border:0;color:#e8efe9}
+html.dark .st-tile:active{background:#1d3a2b}
+html.dark .st-tile.green i{background:#1d3a2b;color:#6fdc9a}
+html.dark .st-tile.lit i{background:#3a3012;color:#f2c66d}
+html.dark{color-scheme:dark;--paper:#101512;--card:#1a211d;--ink:#e8efe9;--muted:#9fb0a5;--chalk:#2d3931}
+html.dark header,html.dark .pm-top{background:#0c3b29}
+html.dark .st-tile.green i{background:#1d3a2b;color:#3ddc7f}html.dark .st-tile.lit i{background:#3a3012;color:#f2b33d}
 </style>
 </head>
 <body>
@@ -403,7 +824,8 @@ body.two.has-match .match-row.picked{background:#e6f2ea}
         <span class="modal-title">Settings</span>
         <button id="closeSettingsBtn" class="circle-btn" type="button">✕</button>
       </div>
-      <p class="banner-sub">Nothing to set up. More options will go here later.</p>
+      <div class="st-grid"><button type="button" class="st-tile" id="stTheme"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="bulb" d="M9 17c0-2.5-3-3.8-3-8a6 6 0 0 1 12 0c0 4.2-3 5.5-3 8z"/><path d="M9.5 21h5"/></svg></i><span></span></button><button type="button" class="st-tile green" id="stMoney"><i><b></b></i><span></span></button><button type="button" class="st-tile" id="stClock"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><span></span></button></div>
+      
       <div class="field" hidden>
         <label for="providerSelect">Data Provider</label>
         <select id="providerSelect">
@@ -536,7 +958,7 @@ body.two.has-match .match-row.picked{background:#e6f2ea}
         try { return localStorage.getItem(k) || d; } catch (_) { return d; }
       }
       // things the user chose; everything else under pp_ is downloaded data that can be fetched again
-      const KEEP = ['pp_favs_v5', 'pp_fav_players', 'pp_fav_leagues', 'pp_saved_news', 'pp_muted', 'pp_hide', 'pp_only', 'pp_provider_v4', 'pp_apif', 'pp_guardian', 'pp_apikey_v4', 'pp_proxy_v4'];
+      const KEEP = ['pp_favs_v5', 'pp_fav_players', 'pp_fav_leagues', 'pp_saved_news', 'pp_muted', 'pp_hide', 'pp_only', 'pp_theme', 'pp_clock', 'pp_money', 'pp_provider_v4', 'pp_apif', 'pp_guardian', 'pp_apikey_v4', 'pp_proxy_v4'];
       function safeSet(k, v) {
         try { localStorage.setItem(k, v); return; } catch (_) {}
         if (!KEEP.includes(k)) return;
@@ -697,7 +1119,7 @@ body.two.has-match .match-row.picked{background:#e6f2ea}
         const notPlayed = stateType === 'post' && ev.status.type.completed === false;
         const status = stateType === 'in' ? 'LIVE' : (stateType === 'post' && !notPlayed) ? 'FINISHED' : 'SCHEDULED';
         const dt = ev.date ? new Date(ev.date) : null;
-        const timeStr = dt ? dt.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }) : '--:--';
+        const timeStr = dt ? dt.toLocaleTimeString(LOC, clockOpts()) : '--:--';
         const redsFor = t => (comp.details || []).filter(d => d.redCard && d.team && t.team && String(d.team.id) === String(t.team.id)).length;
         return {
           homeRed: redsFor(home),
@@ -755,7 +1177,7 @@ body.two.has-match .match-row.picked{background:#e6f2ea}
             matches,
             error: null,
             isSample: false,
-            fetchedAt: new Date().toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' })
+            fetchedAt: new Date().toLocaleTimeString(LOC, clockOpts())
           };
           saveDay(iso, { matches, fetchedAt: state.dateCache[iso].fetchedAt, complete: true });
         } catch (err) {
@@ -786,7 +1208,7 @@ body.two.has-match .match-row.picked{background:#e6f2ea}
           const matches = now.matches.map(m => fresh.get(String(m.id)) || m);
           if (JSON.stringify(matches) === JSON.stringify(now.matches)) return;
           now.matches = matches;
-          now.fetchedAt = new Date().toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
+          now.fetchedAt = new Date().toLocaleTimeString(LOC, clockOpts());
           saveDay(iso, { matches, fetchedAt: now.fetchedAt, complete: false });
           if (!pm && state.selectedDate === iso && state.activeTab === 'matches') render();
         } catch (e) { /* try again next time */ } finally {
@@ -1390,7 +1812,7 @@ body.two.has-match .match-row.picked{background:#e6f2ea}
             const other = c.competitors.find(t => t !== mine);
             if (other) text = 'vs ' + other.team.displayName;
             const d = new Date(e.date);
-            when = d.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' }) + '<br>' + d.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
+            when = d.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' }) + '<br>' + d.toLocaleTimeString(LOC, clockOpts());
           }
           return '<div class="pm-row"><span><small>' + escapeHtml(teamName(s)) + '</small><br><b>' + escapeHtml(text) + '</b></span><small style="text-align:right">' + when + '</small></div>';
         }).join('');
@@ -1750,7 +2172,7 @@ body.two.has-match .match-row.picked{background:#e6f2ea}
         return p;
       }
 
-      const euros = n => !n ? '' : n >= 1e6 ? '€' + +(n / 1e6).toFixed(1) + 'M' : '€' + Math.round(n / 1000) + 'K';
+      const euros = n => amount(n);
 
       // BSD leaves xG empty when a player hasn't shot, which is a true zero if the match was tracked
       const xgOf = t => !t ? null : t.expected_goals !== undefined ? t.expected_goals.toFixed(2) : !t.total_shots && t.expected_assists !== undefined ? '0.00' : null;
@@ -1900,7 +2322,7 @@ body.two.has-match .match-row.picked{background:#e6f2ea}
       }
 
       const age = d => d ? Math.floor((Date.now() - new Date(d)) / 31557600000) : '';
-      const fee = type => !type || /n\/a/i.test(type) ? 'Undisclosed' : type;
+      const fee = type => !type || /n\/a/i.test(type) ? 'Undisclosed' : feeIn(type);
       const addUp = (list, group, key) => list.reduce((n, x) => n + (Number(x[group] && x[group][key]) || 0), 0);
 
       function seasonSummary(list) {
@@ -2006,7 +2428,7 @@ body.two.has-match .match-row.picked{background:#e6f2ea}
         const last = p.moves && p.moves.find(t => /\d/.test(t.type || ''));
         const b = p.bsd || {};
         const foot = { L: 'Left', R: 'Right', B: 'Both' }[b.foot];
-        const facts = [[age(who_.birth && who_.birth.date) || who_.age, 'Age'], [foot, 'Foot'], [who_.height, 'Height'], b.value ? [euros(b.value), 'Value'] : [last && last.type, 'Last fee'], b.contract ? [b.contract.slice(0, 4), 'Contract'] : [who_.weight, 'Weight']].filter(x => x[0]);
+        const facts = [[age(who_.birth && who_.birth.date) || who_.age, 'Age'], [foot, 'Foot'], [who_.height, 'Height'], b.value ? [euros(b.value), 'Value'] : [last && feeIn(last.type), 'Last fee'], b.contract ? [b.contract.slice(0, 4), 'Contract'] : [who_.weight, 'Weight']].filter(x => x[0]);
         // anything other than "available" is shown, with whatever detail there is
         const status = String(b.availability || '').toLowerCase();
         const out = status && status !== 'available' ? status[0].toUpperCase() + status.slice(1).replace(/_/g, ' ') : who_.injured ? 'Injured' : '';
@@ -2155,7 +2577,7 @@ body.two.has-match .match-row.picked{background:#e6f2ea}
 
       const played = f => /^(FT|AET|PEN)$/.test(f.fixture.status.short);
       const fxDay = f => new Date(f.fixture.date).toLocaleDateString(LOC, { day: '2-digit', month: 'short' });
-      const fxTime = f => new Date(f.fixture.date).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
+      const fxTime = f => new Date(f.fixture.date).toLocaleTimeString(LOC, clockOpts());
       const logo = (url, cls) => url ? '<img class="' + cls + '" src="' + escapeHtml(url) + '" alt="" onerror="this.style.visibility=\'hidden\'">' : '';
       function outcome(f, id) {
         const home = f.teams.home.id === id, us = home ? f.goals.home : f.goals.away, them = home ? f.goals.away : f.goals.home;
@@ -3854,7 +4276,7 @@ body.two.has-match .match-row.picked{background:#e6f2ea}
           }).join('');
           return (t.groups.length > 1 ? msg(escapeHtml(group.name)) : '') + '<div class="table-wrap"><table class="st"><tr><th>#</th><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr>' + body + '</table></div>';
         }).join('');
-        const stamp = new Date(t.at).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
+        const stamp = new Date(t.at).toLocaleTimeString(LOC, clockOpts());
         return '<div class="st-msg">' + (t.partial ? '' : 'Updated ' + stamp) + '</div>' + tables + (L.label ? '<div class="st-msg">▲▼ Places moved ' + L.label + '</div>' : '') + '<div class="st-key">' + Array.from(zones, ([name, c]) => '<span><i style="background:' + c + '"></i>' + escapeHtml(name) + '</span>').join('') + '</div>' +
           (zones.has(ZONE.el[0]) && PLACES[lid] ? '<div class="st-msg">European places can move depending on cup winners and bonus places.</div>' : '');
       }
@@ -3983,7 +4405,7 @@ body.two.has-match .match-row.picked{background:#e6f2ea}
           const head = form ? '<th>P</th><th class="tb-form">Last 5</th>' : '<th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th>';
           return (t.groups.length > 1 ? msg(escapeHtml(group.name)) : '') + '<div class="tb-box"><table class="tb"><tr><th>#</th><th class="tb-club">Club</th>' + head + '<th>Pts</th></tr>' + body + '</table></div>';
         }).join('');
-        const stamp = new Date(t.at).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
+        const stamp = new Date(t.at).toLocaleTimeString(LOC, clockOpts());
         return tables + msg((t.partial ? 'Some results are missing' + (split ? ', so this view may be short' : '') : 'Updated ' + stamp) + (view === 'All' && L.label ? ' · ▲▼ places moved ' + L.label : '') + (form ? ' · Pts from the last 5 games' : '')) +
           (zones.size ? '<div class="st-key">' + Array.from(zones, ([name, c]) => '<span><i style="background:' + c + '"></i>' + escapeHtml(name) + '</span>').join('') + '</div>' : '');
       }
@@ -4114,7 +4536,7 @@ body.two.has-match .match-row.picked{background:#e6f2ea}
       }
       const lgWait = (l, key, what) => NA(l.got['fail_' + key] ? 'Couldn’t load ' + what + '. Try again shortly.' : l.got[key] ? 'No ' + what + ' for this season yet.' : 'Loading ' + what + '…');
       const lgFollowed = name => state.favorites.find(f => sameClub(f, name));
-      const lgClock = f => new Date(f.fixture.date).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
+      const lgClock = f => new Date(f.fixture.date).toLocaleTimeString(LOC, clockOpts());
       const lgStatus = f => lgLive(f) ? (f.fixture.status.short === 'HT' ? 'HT' : 'LIVE ' + (f.fixture.status.elapsed || '') + '’') : LG_DONE.includes(f.fixture.status.short) ? 'FT' : ['PST', 'CANC', 'ABD', 'SUSP'].includes(f.fixture.status.short) ? 'Off' : lgClock(f);
       const lgHasScore = f => (lgLive(f) || LG_DONE.includes(f.fixture.status.short)) && f.goals.home != null;
 
@@ -4484,6 +4906,7 @@ body.two.has-match .match-row.picked{background:#e6f2ea}
       }
 
       function render() {
+        retime();
         updateHeader();
         const main = document.getElementById('appMain');
         document.body.classList.toggle('on-news', state.activeTab === 'news');
@@ -4527,6 +4950,82 @@ body.two.has-match .match-row.picked{background:#e6f2ea}
         box.scrollTop += cur.getBoundingClientRect().top - box.getBoundingClientRect().top - 14;
       }
 
+      // ---- your choices: light or dark, 12 or 24 hour, and the currency ----
+      function clockOpts() {
+        const pick = safeGet('pp_clock', '');
+        return pick === '12' ? { hour: 'numeric', minute: '2-digit', hourCycle: 'h12' } : pick === '24' ? { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } : { hour: '2-digit', minute: '2-digit' };
+      }
+      const is12 = () => /[ap]\.?m/i.test(new Date(2000, 0, 1, 20).toLocaleTimeString(LOC, clockOpts()));
+      // fixtures already saved are re-written in whichever clock is chosen
+      function retime() {
+        document.documentElement.classList.toggle('h12', is12());
+        Object.values(state.dateCache).forEach(day => ((day && day.matches) || []).forEach(m => {
+          if (m.date && /^\d/.test(m.time || '')) m.time = new Date(m.date).toLocaleTimeString(LOC, clockOpts());
+        }));
+      }
+      const SIGNS = { EUR: '€', GBP: '£', USD: '$' };
+      const currency = () => SIGNS[safeGet('pp_money', '')] ? safeGet('pp_money', '') : 'EUR';
+      // used until today's rates arrive
+      let rates = { GBP: 0.86, USD: 1.15, at: 0 };
+      try { rates = JSON.parse(safeGet('pp_rates', 'null')) || rates; } catch (_) {}
+      async function loadRates() {
+        if (Date.now() - rates.at < 86400000) return;
+        try {
+          const got = (await (await fetch('https://api.frankfurter.app/latest?from=EUR&to=GBP,USD')).json()).rates;
+          if (got.GBP > 0 && got.USD > 0) { rates = { GBP: got.GBP, USD: got.USD, at: Date.now() }; safeSet('pp_rates', JSON.stringify(rates)); }
+        } catch (_) { /* keep the ones we have */ }
+      }
+      // n is in euros, which is what the data comes in
+      function amount(n) {
+        if (!n) return '';
+        const c = currency(), v = n * (c === 'EUR' ? 1 : rates[c]);
+        return SIGNS[c] + (v >= 1e6 ? +(v / 1e6).toFixed(1) + 'M' : Math.round(v / 1000) + 'K');
+      }
+      // a transfer fee as written by the data, e.g. "€ 80M", in the chosen currency
+      function feeIn(text) {
+        return currency() === 'EUR' ? text : String(text || '').replace(/€\s*([\d.]+)\s*([MK])?/gi, (all, num, unit) => amount(Number(num) * (/m/i.test(unit || '') ? 1e6 : /k/i.test(unit || '') ? 1e3 : 1)) || all);
+      }
+      function drawTiles() {
+        const dark = document.documentElement.classList.contains('dark'), c = currency(), half = is12();
+        const set = (id, label) => { document.querySelector('#' + id + ' span').textContent = label; };
+        set('stTheme', dark ? 'Dark Mode' : 'Light Mode');
+        document.getElementById('stTheme').classList.toggle('lit', !dark);
+        set('stMoney', c + ' · ' + SIGNS[c]);
+        document.querySelector('#stMoney b').textContent = SIGNS[c];
+        set('stClock', half ? '12h Time' : '24h Time');
+      }
+      // draws every open screen again after a choice changes
+      function refreshScreens() {
+        retime();
+        render();
+        if (pm) drawPre();
+        if (document.querySelector('#profile.open')) drawProfile();
+        if (document.querySelector('#team.open')) drawTeam();
+        drawTiles();
+      }
+      function wireTiles() {
+        document.getElementById('stTheme').onclick = () => {
+          const dark = document.documentElement.classList.toggle('dark');
+          safeSet('pp_theme', dark ? 'dark' : 'light');
+          document.querySelector('meta[name=theme-color]').content = dark ? '#101512' : '#0B5D3B';
+          drawTiles();
+          showToast(dark ? 'Dark Mode on' : 'Light Mode on');
+        };
+        document.getElementById('stMoney').onclick = () => {
+          const order = Object.keys(SIGNS), next = order[(order.indexOf(currency()) + 1) % order.length];
+          safeSet('pp_money', next);
+          refreshScreens();
+          loadRates().then(refreshScreens);
+          showToast('Currency: ' + next + ' (' + SIGNS[next] + ')');
+        };
+        document.getElementById('stClock').onclick = () => {
+          const next = is12() ? '24' : '12';
+          safeSet('pp_clock', next);
+          refreshScreens();
+          showToast(next + '-hour format');
+        };
+      }
+
       function openSettings() {
         document.getElementById('providerSelect').value = state.provider;
         document.getElementById('afInput').value = safeGet('pp_apif', '');
@@ -4534,10 +5033,13 @@ body.two.has-match .match-row.picked{background:#e6f2ea}
         document.getElementById('apiKeyInput').value = state.apiKey;
         document.getElementById('proxyInput').value = state.customProxy;
         document.getElementById('settingsModal').classList.add('open');
+        drawTiles();
       }
 
       document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('settingsBtn').onclick = openSettings;
+        wireTiles();
+        loadRates();
         document.getElementById('closeSettingsBtn').onclick = () => document.getElementById('settingsModal').classList.remove('open');
         document.getElementById('saveSettingsBtn').onclick = () => {
           state.provider = document.getElementById('providerSelect').value;
