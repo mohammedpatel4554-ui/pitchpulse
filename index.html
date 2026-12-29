@@ -743,6 +743,27 @@ html.dark .st-tile.lit i{background:#3a3012;color:#f2c66d}
 html.dark{color-scheme:dark;--paper:#101512;--card:#1a211d;--ink:#e8efe9;--muted:#9fb0a5;--chalk:#2d3931}
 html.dark header,html.dark .pm-top{background:#0c3b29}
 html.dark .st-tile.green i{background:#1d3a2b;color:#3ddc7f}html.dark .st-tile.lit i{background:#3a3012;color:#f2b33d}
+/* Dark mode: keep player badges and league logos readable */
+html.dark .bd{background:#fff;color:#10231A}
+html.dark .bd .og{color:#d7263d}
+html.dark .bd.off,html.dark .bd.miss{background:#d7263d;color:#fff}
+html.dark .bd.off{background:#d9535f;border:2px solid #fff}
+html.dark .bd.min{background:none;color:#fff}
+html.dark .pl-cap,html.dark .xi u .pl-cap,html.dark .sub b .pl-cap{background:#f2c200;color:#10231A}
+html.dark img[src*="/football/leagues/"]{background:#fff;border-radius:6px;padding:2px;box-sizing:border-box}
+html.dark .lg-id>i{background:#fff}
+html.dark .mo-mark{color:#e8efe9}
+.pk-label{display:block;color:#6fdc9a;font-weight:800;letter-spacing:1px}
+.pk-row{display:flex;align-items:center;gap:8px;padding:8px 0}.pk-team{display:flex;align-items:center;gap:8px;flex:1;min-width:0;font-weight:700}.pk-team .crest,.pk-team .crest-fallback{width:26px;height:26px;flex:none}.pk-team em{font-style:normal;line-height:1.2}
+.pk-dots{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:160px}.pk-row>b{font:800 22px var(--cond);min-width:18px;text-align:right}
+.pk-dots i,.pk-log i,.pk-goal i{width:22px;height:22px;flex:none;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 12px/1 Barlow,sans-serif;font-style:normal;color:#fff}
+.pk-dots i{border:2px solid #8a958d66}.pm-wrap i.in{background:#178a45;border-color:#178a45}.pm-wrap i.out{background:#d7263d;border-color:#d7263d}.pk-dots i.next{border-color:var(--ink);box-shadow:0 0 0 3px #8a958d44;animation:pk 1s infinite alternate}@keyframes pk{to{opacity:.35}}
+html.dark .pk-dots i.next{border-color:#fff}
+.pk-up{display:flex;align-items:center;gap:12px}.pk-up .crest,.pk-up .crest-fallback{width:40px;height:40px}.pk-up span{flex:1}.pk-up small,.pk-log small{display:block;color:var(--muted)}.pk-up mark{background:#f2c200;color:#10231A;border-radius:6px;padding:4px 8px;font:800 14px var(--cond)}
+.pk-goal{position:relative;margin:14px 6px 8px;aspect-ratio:2.4/1;border:6px solid #cfd6d1;border-bottom:0}.pk-net{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 11px,#8a958d33 11px 12px),repeating-linear-gradient(90deg,transparent 0 11px,#8a958d33 11px 12px)}.pk-goal i{position:absolute;transform:translate(-50%,-50%)}.pk-note{color:var(--muted);font-size:12px;margin:0}
+.pk-log{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--chalk)}.pk-log span{flex:1;min-width:0}.pk-log em{font:800 18px var(--cond);font-style:normal;white-space:nowrap}
+.pk-num{display:grid;grid-template-columns:70px 1fr 70px;text-align:center;padding:8px 0;border-bottom:1px solid var(--chalk)}.pk-num span{color:var(--muted)}
+.pk-win{text-align:center}.pk-win .crest,.pk-win .crest-fallback{width:64px;height:64px;margin:0 auto}.pk-win b{display:block;margin:8px 0 4px;font:800 26px var(--cond);text-transform:uppercase}.pk-win small{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1985,9 +2006,9 @@ html.dark .st-tile.green i{background:#1d3a2b;color:#3ddc7f}html.dark .st-tile.l
         const c = pm.data.header && pm.data.header.competitions[0];
         const g = pm.data.gameInfo || {};
         const sc = [0, 1].map(s => { const t = c && c.competitors.find(x => x.homeAway === (s ? 'away' : 'home')); return Number(t && t.score != null ? t.score : (s ? pm.m.awayScore : pm.m.homeScore)); });
-        const pens = (c ? c.competitors : []).some(t => t.shootoutScore != null) ? ' It was settled on penalties.' : '';
+        const so = shootout(), pens = so && so.winner != null ? ' ' + teamName(so.winner) + ' won ' + so.score[so.winner] + '-' + so.score[1 - so.winner] + ' on penalties.' : '';
         const colours = teamColours();
-        return potmCard() + highlightsCard() + card('Full-Time Recap', 'MATCH VERDICT', '<p>' + escapeHtml(verdict(sc) + pens) + '</p>') + momentumCard(colours) + possessionCard(colours) + keyStatsCard(colours) + eventsCard() + matchInfoCard() + nextGamesCard();
+        return (so ? penWinner(so) : '') + potmCard() + highlightsCard() + card('Full-Time Recap', 'MATCH VERDICT', '<p>' + escapeHtml(verdict(sc) + pens) + '</p>') + momentumCard(colours) + possessionCard(colours) + keyStatsCard(colours) + eventsCard() + matchInfoCard() + nextGamesCard();
       }
 
       const pageLink = hash => location.origin + location.pathname + hash;
@@ -3096,6 +3117,142 @@ html.dark .st-tile.green i{background:#1d3a2b;color:#3ddc7f}html.dark .st-tile.l
         cardLogo = new Image();
         cardLogo.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
       }
+      // ---- Penalty shootouts ----
+      function shootout() {
+        const c = pm.data && pm.data.header && pm.data.header.competitions[0];
+        if (!c) return null;
+        const code = (pm.data.clock || {}).code;
+        const at = e => ((e.clock && e.clock.displayValue) || '').split('+').reduce((n, x, i) => n + (parseInt(x, 10) || 0) * (i ? 1 : 1000), 0);
+        const list = events().filter(e => e.shootout).sort((a, b) => at(a) - at(b));
+        if (!list.length && code !== 'P') return null;
+        const got = [0, 0], taken = [0, 0];
+        const kicks = list.map(e => {
+          const side = isSide(e.team, 0) ? 0 : 1, scored = !!e.scoringPlay;
+          taken[side]++; if (scored) got[side]++;
+          const k = { side, scored, name: who(e), round: taken[side], score: got.slice() };
+          return Object.assign(k, penDetail(k));
+        });
+        const official = [0, 1].map(i => { const t = c.competitors.find(x => x.homeAway === (i ? 'away' : 'home')); return t && t.shootoutScore != null ? Number(t.shootoutScore) : got[i]; });
+        const over = AF_OVER.includes(code) || !!(pm.data.header.competitions[0].status && pm.data.header.competitions[0].status.type.state === 'post');
+        const winner = over && official[0] !== official[1] ? (official[0] > official[1] ? 0 : 1) : null;
+        const sudden = Math.max(...taken) > 5 || (taken[0] === 5 && taken[1] === 5 && got[0] === got[1]);
+        return { kicks, got, taken, score: official, over, winner, sudden };
+      }
+      // BSD records where each shootout kick crossed the line
+      async function addShots(me) {
+        const s = shootout();
+        if (!s || !s.kicks.length || me.shotsBusy || Date.now() - (me.shotsAt || 0) < 20000 || (s.over && s.kicks.every(k => k.src === 'BSD'))) return;
+        me.shotsBusy = true;
+        try {
+          const url = WORKER_URL + '/bsd/shots?' + new URLSearchParams({ date: new Date(me.m.date).toISOString().slice(0, 10), home: me.m.home, away: me.m.away });
+          const d = await fetch(url).then(r => r.json());
+          if (d && d.found && d.shots.length) me.shots = d.shots;
+        } catch (_) { /* the map falls back to ESPN */ }
+        me.shotsBusy = false;
+        me.shotsAt = Date.now();
+        if (pm === me && me.shots) drawPre();
+      }
+      // BSD's kicks are lined up with ours team by team; if scored and missed don't agree, none are used
+      function bsdKick(side, nth, scored) {
+        const list = (pm.shots || []).filter(x => x.home === (side === 0)).sort((a, b) => a.min - b.min);
+        const ours = events().filter(e => e.shootout && (isSide(e.team, 0) ? 0 : 1) === side);
+        const min = e => ((e.clock && e.clock.displayValue) || '').split('+').reduce((n, x, i) => n + (parseInt(x, 10) || 0) * (i ? 1 : 1000), 0);
+        const marks = ours.sort((a, b) => min(a) - min(b)).map(e => !!e.scoringPlay);
+        const fits = l => l.every((x, i) => i >= marks.length || (x.type === 'goal') === marks[i]);
+        const back = list.slice().reverse(), use = fits(list) ? list : list.length === marks.length && fits(back) ? back : [];
+        const shot = use[nth];
+        return shot && (shot.type === 'goal') === scored ? shot : null;
+      }
+      function bsdDetail(shot) {
+        const w = String(shot.where || '').toLowerCase(), left = /left/.test(w), right = /right/.test(w), high = /high/.test(w), low = /low/.test(w);
+        const how = { goal: 'Scored', save: 'Saved', post: 'Hit the woodwork' }[shot.type] || 'Missed';
+        let x = left ? 18 : right ? 82 : /cent/.test(w) ? 50 : null, y = high ? 27 : low ? 76 : 52;
+        if (shot.type === 'miss') { if (high) { y = 2; x = left ? 24 : right ? 76 : 50; } else if (left || right) x = left ? 2 : 98; }
+        if (shot.type === 'post') { if (left || right) x = left ? 6 : 94; else { x = 50; y = 9; } }
+        return x == null ? { how } : { how, x, y, src: 'BSD' };
+      }
+      // Where the ball went and whether it was saved: BSD first, then ESPN's commentary
+      function penDetail(k) {
+        const shot = bsdKick(k.side, k.round - 1, k.scored), best = shot && bsdDetail(shot);
+        if (best && best.x != null) return best;
+        const esp = espnKick(k);
+        if (best && esp.x != null) esp.how = best.how;
+        return esp.x == null && best ? best : esp;
+      }
+      function espnKick(k) {
+        const last = String(k.name || '').trim().split(' ').pop();
+        const lines = ((pm.data && pm.data.espn && pm.data.commentary) || []).filter(c => last && String(c.text || '').includes(last) &&
+          (k.scored ? /converts the penalty/i : /penalty (saved|missed)|(saved|misses|hits the).*penalty|penalty.*(saved|misses|hits the)/i).test(c.text));
+        if (!lines.length) return { how: k.scored ? 'Scored' : 'Missed' };
+        const t = String(lines.reduce((a, b) => (Number(b.sequence) || 0) > (Number(a.sequence) || 0) ? b : a).text).toLowerCase().split('. ').filter(x => /corner|centre of the goal|saved|misses|too high|wide|bar|post|converts/.test(x)).join('. ');
+        const how = k.scored ? 'Scored' : /saved/.test(t) ? 'Saved' : /\bbar\b/.test(t) ? 'Hit the bar' : /post\b/.test(t) ? 'Hit the post' : 'Missed';
+        let x = null, y = null, m = /(?:to|in) the (top |bottom |high )?(left|right) corner/.exec(t) || /(?:to|in) the (top |bottom |high )?(centre) of the goal/.exec(t);
+        if (m) { x = { left: 18, centre: 50, right: 82 }[m[2]]; y = /top|high/.test(m[1] || '') ? 27 : /bottom/.test(m[1] || '') ? 76 : 52; }
+        else if (how === 'Hit the bar') { x = 50; y = 9; }
+        else if (how === 'Hit the post') { x = /left/.test(t) ? 6 : /right/.test(t) ? 94 : null; y = x == null ? null : 50; }
+        else if (/too high|over the bar/.test(t)) { x = /left/.test(t) ? 24 : /right/.test(t) ? 76 : 50; y = 2; }
+        else if (how === 'Missed' && /left|right/.test(t)) { x = /left/.test(t) ? 2 : 98; y = 50; }
+        return { how, x, y, src: x == null ? '' : 'ESPN' };
+      }
+      // who kicks next, and what rides on it
+      function penNext(s) {
+        if (s.over || !s.kicks.length) return null;
+        const first = s.kicks[0].side, side = s.taken[0] === s.taken[1] ? first : s.taken[0] < s.taken[1] ? 0 : 1;
+        const winnerAfter = goal => {
+          const got = s.got.slice(), n = s.taken.slice();
+          n[side]++; if (goal) got[side]++;
+          if (n[0] <= 5 && n[1] <= 5) return got[0] > got[1] + 5 - n[1] ? 0 : got[1] > got[0] + 5 - n[0] ? 1 : null;
+          return n[0] === n[1] && got[0] !== got[1] ? (got[0] > got[1] ? 0 : 1) : null;
+        };
+        return { side, round: s.taken[side] + 1, stake: winnerAfter(true) === side ? 'SCORE TO WIN' : winnerAfter(false) === 1 - side ? 'MUST SCORE' : '' };
+      }
+      const penBadge = i => renderBadge(teamName(i), i ? pm.m.awayBadge : pm.m.homeBadge);
+      function penTracker(s) {
+        const next = penNext(s), slots = Math.max(5, s.taken[0], s.taken[1], next ? next.round : 0);
+        const row = i => '<div class="pk-row"><span class="pk-team">' + penBadge(i) + '<em>' + escapeHtml(teamName(i)) + '</em></span><span class="pk-dots">' +
+          Array.from({ length: slots }, (_, n) => {
+            const k = s.kicks.filter(x => x.side === i)[n];
+            return k ? '<i class="' + (k.scored ? 'in' : 'out') + '" title="' + escapeHtml(k.name + ': ' + k.how) + '">' + (k.scored ? '✓' : '✕') + '</i>' : '<i' + (next && next.side === i && next.round === n + 1 ? ' class="next"' : '') + '></i>';
+          }).join('') + '</span><b>' + s.score[i] + '</b></div>';
+        return card('Shootout Tracker', s.over ? 'FINAL' : s.sudden ? 'SUDDEN DEATH' : 'BEST OF 5', row(0) + row(1));
+      }
+      function penNextCard(s) {
+        const n = penNext(s);
+        if (s.over) return '';
+        if (!n) return card('Up Next', '', '<p>Waiting for the first kick.</p>');
+        return card('Up Next', s.sudden ? 'SUDDEN DEATH' : '', '<div class="pk-up">' + penBadge(n.side) + '<span><b>' + escapeHtml(teamName(n.side)) + '</b><small>Kick ' + n.round + '</small></span>' + (n.stake ? '<mark>' + n.stake + '</mark>' : '') + '</div>');
+      }
+      function penMap(s) {
+        const placed = s.kicks.map((k, i) => Object.assign({ n: i + 1 }, k)).filter(k => k.x != null);
+        if (!placed.length) return '';
+        const used = {};
+        return card('Goal Map', 'APPROXIMATE', '<div class="pk-goal"><div class="pk-net"></div>' + placed.map(k => {
+          const spot = k.x + ',' + k.y, shift = used[spot] = (used[spot] || 0) + 1;
+          return '<i class="' + (k.scored ? 'in' : 'out') + '" style="left:' + (k.x + (shift - 1) % 3 * (k.x > 50 ? -7 : 7)) + '%;top:' + (k.y + Math.floor((shift - 1) / 3) * 14) + '%" title="' + escapeHtml(k.name + ': ' + k.how) + '">' + k.n + '</i>';
+        }).join('') + '</div><p class="pk-note">Numbers show the kick order. Placement from ' + Array.from(new Set(placed.map(k => k.src === 'BSD' ? 'BSD' : 'ESPN’s commentary'))).join(' and ') + '.</p>');
+      }
+      function penLog(s) {
+        if (!s.kicks.length) return '';
+        return card('Kick by Kick', 'NEWEST FIRST', s.kicks.slice().reverse().map(k => '<div class="pk-log"><i class="' + (k.scored ? 'in' : 'out') + '">' + (k.scored ? '✓' : '✕') + '</i><span><b>' + escapeHtml(k.name) + '</b><small>Round ' + k.round + ' · ' + escapeHtml(teamName(k.side)) + ' · ' + k.how + '</small></span><em>' + k.score[0] + ' - ' + k.score[1] + '</em></div>').join(''));
+      }
+      function penWinner(s) {
+        if (s.winner == null) return '';
+        const w = s.winner, last = s.kicks[s.kicks.length - 1];
+        return '<div class="pm-card pk-win">' + penBadge(w) + '<b>' + escapeHtml(teamName(w)) + ' win ' + s.score[w] + ' - ' + s.score[1 - w] + ' on penalties</b>' +
+          (last ? '<small>Deciding kick: ' + escapeHtml(last.name) + ' (' + escapeHtml(teamName(last.side)) + ') ' + (last.scored ? 'scored' : last.how.toLowerCase().replace('missed', 'missed it').replace('saved', 'had it saved')) + '</small>' : '') + '</div>';
+      }
+      function penNumbers(s) {
+        if (!s.over || !s.kicks.length) return '';
+        const row = (label, f) => '<div class="pk-num"><b>' + f(0) + '</b><span>' + label + '</span><b>' + f(1) + '</b></div>';
+        const mine = i => s.kicks.filter(k => k.side === i);
+        return card('Shootout Numbers', '', row('Scored', i => s.got[i] + ' of ' + s.taken[i]) + row('Success rate', i => s.taken[i] ? Math.round(100 * s.got[i] / s.taken[i]) + '%' : '—') + row('Not scored', i => mine(i).filter(k => !k.scored).length));
+      }
+      function penaltiesTab() {
+        const s = shootout();
+        if (!s) return NA('No shootout in this match.');
+        return penWinner(s) + penTracker(s) + penNextCard(s) + penMap(s) + penNumbers(s) + penLog(s);
+      }
+
       function shareCard() {
         const c = pm.data && pm.data.header && pm.data.header.competitions[0];
         if (!c) return showToast('Still loading. Try again in a moment.');
@@ -3115,7 +3272,8 @@ html.dark .st-tile.green i{background:#1d3a2b;color:#3ddc7f}html.dark .st-tile.l
         write(String(m.league || '').toUpperCase(), 540, 280, 46, '#cfe9da', 1000);
         write(new Date(m.date).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }), 540, 335, 36, '#cfe9da', 1000);
         write(sc(0) + ' - ' + sc(1), 540, 520, 180, '#ffffff', 700);
-        write(over ? 'FULL TIME' : '● LIVE ' + ((c.status && c.status.type.shortDetail) || ''), 540, 625, 48, over ? '#6fdc9a' : '#ff4d57', 900);
+        const so = shootout(), result = so && so.winner != null ? teamName(so.winner) + ' WIN ' + so.score[so.winner] + '-' + so.score[1 - so.winner] + ' ON PENALTIES' : so ? 'PENALTIES ' + so.score[0] + ' - ' + so.score[1] : '';
+        write(result ? result.toUpperCase() : over ? 'FULL TIME' : '● LIVE ' + ((c.status && c.status.type.shortDetail) || ''), 540, 625, 48, over ? '#6fdc9a' : '#ff4d57', 900);
         write(m.home, 280, 730, 70, '#ffffff', 470);
         write(m.away, 800, 730, 70, '#ffffff', 470);
         [0, 1].forEach(s => {
@@ -3136,7 +3294,7 @@ html.dark .st-tile.green i{background:#1d3a2b;color:#3ddc7f}html.dark .st-tile.l
         const data = atob(cv.toDataURL('image/png').split(',')[1]), bytes = new Uint8Array(data.length);
         for (let i = 0; i < data.length; i++) bytes[i] = data.charCodeAt(i);
         const file = new File([bytes], 'pitchpulse-result.png', { type: 'image/png' });
-        const words = m.home + ' ' + sc(0) + ' - ' + sc(1) + ' ' + m.away + (over ? ' (FT)' : ' (live)') + ' ' + pageLink('#match=' + m.lid + '/' + m.id);
+        const words = m.home + ' ' + sc(0) + ' - ' + sc(1) + ' ' + m.away + (result ? ' (' + result + ')' : over ? ' (FT)' : ' (live)') + ' ' + pageLink('#match=' + m.lid + '/' + m.id);
         if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], text: words }).catch(() => {}); return; }
         const link = document.createElement('a');
         link.href = URL.createObjectURL(file); link.download = file.name;
@@ -3163,8 +3321,13 @@ html.dark .st-tile.green i{background:#1d3a2b;color:#3ddc7f}html.dark .st-tile.l
         };
         const reds = s => pm.data ? events().filter(e => !e.shootout && /\bred\b/i.test(e.type.text) && isSide(e.team, s)).length : (s ? m.awayRed : m.homeRed) || 0;
         const team = s => '<div class="tm-link"' + ' data-tname="' + escapeHtml(fullName(s).displayName || teamName(s)) + '" data-tl="' + m.lid + '"' + '><span class="crest-wrap">' + renderBadge(teamName(s), s ? m.awayBadge : m.homeBadge) + redBadge(reds(s)) + '</span><b>' + escapeHtml(teamName(s)) + '</b></div>';
-        const tabs = Object.assign(pm.post ? { Summary: summaryTab } : { Timeline: timelineTab }, { Commentary: commentaryTab, Stats: statsTab, Lineups: lineupsAll, H2H: h2hTab, Standings: tableTab });
-        box.innerHTML = '<div class="pm-wrap"><div class="pm-top lv-top"><div class="pm-bar1"><button type="button" id="pmBack">‹</button><b style="flex:1"></b><span class="lv-pill">' + (pm.post || (state_ && state_.state === 'post') ? 'FULL TIME' : '● LIVE ' + escapeHtml(clock)) + '</span></div><div class="pm-teams">' + team(0) + '<div><b class="pm-time">' + escapeHtml(score(0)) + ' - ' + escapeHtml(score(1)) + '</b><small>' + escapeHtml(comp(0) && comp(0).shootoutScore != null ? 'Penalties ' + comp(0).shootoutScore + ' - ' + comp(1).shootoutScore : m.venue || '') + '</small></div>' + team(1) + '</div>' + (scorers(0) || scorers(1) ? '<div class="lv-scorers"><span>' + scorers(0) + '</span><span>⚽</span><span>' + scorers(1) + '</span></div>' : '') + '<div class="pm-actions">' +
+        const pens = shootout();
+        // jump to the shootout the first time it shows up
+        if (pens && !pm.sawPens) { pm.sawPens = true; pm.tab = 'Penalties'; }
+        if (pens) addShots(pm);
+        const tabs = Object.assign(pens ? { Penalties: penaltiesTab } : {}, pm.post ? { Summary: summaryTab } : { Timeline: timelineTab }, { Commentary: commentaryTab, Stats: statsTab, Lineups: lineupsAll, H2H: h2hTab, Standings: tableTab });
+        if (pm.data && !tabs[pm.tab]) pm.tab = pm.post ? 'Summary' : 'Timeline';
+        box.innerHTML = '<div class="pm-wrap"><div class="pm-top lv-top"><div class="pm-bar1"><button type="button" id="pmBack">‹</button><b style="flex:1"></b><span class="lv-pill">' + (pm.post || (state_ && state_.state === 'post') ? 'FULL TIME' : '● ' + (pens ? (pens.sudden ? 'SUDDEN DEATH' : 'PENALTIES') : 'LIVE ' + escapeHtml(clock))) + '</span></div><div class="pm-teams">' + team(0) + (pens ? '<div><small class="pk-label">PENALTIES</small><b class="pm-time">' + pens.score[0] + ' - ' + pens.score[1] + '</b><small>(Match ' + escapeHtml(score(0)) + '-' + escapeHtml(score(1)) + ')</small></div>' : '<div><b class="pm-time">' + escapeHtml(score(0)) + ' - ' + escapeHtml(score(1)) + '</b><small>' + escapeHtml(m.venue || '') + '</small></div>') + team(1) + '</div>' + (scorers(0) || scorers(1) ? '<div class="lv-scorers"><span>' + scorers(0) + '</span><span>⚽</span><span>' + scorers(1) + '</span></div>' : '') + '<div class="pm-actions">' +
           [0, 1].map(s => '<button type="button" data-fav="' + s + '">' + (state.favorites.includes(teamName(s)) ? '★ Following ' : '☆ Follow ') + escapeHtml(teamName(s)) + '</button>').join('') +
           '<button type="button" id="pmCard">↗ Share</button><button type="button" id="pmHide">🙈 Hide score</button></div></div><nav class="pm-tabs lv-tabs">' + Object.keys(tabs).map(k => '<button type="button" data-tab2="' + k + '" class="' + (k === pm.tab ? 'on' : '') + '">' + k + '</button>').join('') + '</nav>' +
           (pm.error ? NA('Couldn’t update. Trying again shortly.') + '<button type="button" class="pp-retry" id="pmRetry">Try now</button>' : '') + (pm.data ? tabs[pm.tab]() : NA('Loading live match…')) + '</div>';
@@ -3289,8 +3452,9 @@ html.dark .st-tile.green i{background:#1d3a2b;color:#3ddc7f}html.dark .st-tile.l
       }
 
       const AF_STATS = { 'Ball Possession': ['possessionPct', 'Possession %'], 'Total Shots': ['totalShots', 'Shots'], 'Shots on Goal': ['shotsOnTarget', 'Shots on target'], 'Fouls': ['foulsCommitted', 'Fouls'], 'Corner Kicks': ['wonCorners', 'Corners'], 'Passes %': ['passPct', 'Pass accuracy %'], 'Total passes': ['passes', 'Passes'] };
+      const AF_LABELS = { 'goals_prevented': 'Goals prevented', 'Shots off Goal': 'Shots off target', 'Blocked Shots': 'Blocked shots', 'Shots insidebox': 'Shots inside box', 'Shots outsidebox': 'Shots outside box', 'Yellow Cards': 'Yellow cards', 'Red Cards': 'Red cards', 'Goalkeeper Saves': 'Goalkeeper saves', 'Passes accurate': 'Accurate passes' };
       const afBox = f => (f.statistics || []).map(t => ({ team: afTeam(t.team), statistics: t.statistics.filter(s => s.type !== 'expected_goals').map(s => {
-        const known = AF_STATS[s.type] || [s.type, s.type];
+        const known = AF_STATS[s.type] || [s.type, AF_LABELS[s.type] || s.type.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase())];
         return { name: known[0], label: known[1], displayValue: String(parseFloat(s.value) || 0) };
       }) }));
 
