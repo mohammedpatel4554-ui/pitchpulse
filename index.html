@@ -1207,6 +1207,22 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         return fetchDay(iso);
       }
 
+      // the days either side are fetched quietly, so switching to them is instant
+      const nearbyAsked = new Set();
+      async function fetchNearby(iso) {
+        for (const step of [1, -1]) {
+          const d = new Date(iso + 'T12:00');
+          d.setDate(d.getDate() + step);
+          const day = toIsoDate(d);
+          if (nearbyAsked.has(day) || state.dateCache[day] || savedDay(day)) continue;
+          nearbyAsked.add(day);
+          try {
+            const matches = await fetchDay(day);
+            saveDay(day, { matches, fetchedAt: new Date().toLocaleTimeString(LOC, clockOpts()), complete: false });
+          } catch (_) { nearbyAsked.delete(day); }
+        }
+      }
+
       async function loadDate(iso, force) {
         let had = state.dateCache[iso];
         if (!force && had && !had.isSample && !had.partial && !had.error) {
@@ -1232,6 +1248,7 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
             fetchedAt: new Date().toLocaleTimeString(LOC, clockOpts())
           };
           saveDay(iso, { matches, fetchedAt: state.dateCache[iso].fetchedAt, complete: true });
+          setTimeout(() => fetchNearby(iso), 1500);
         } catch (err) {
           // with a saved list to show, say so quietly and keep trying
           const saved_ = !!(had && had.matches && had.matches.length);
@@ -1685,6 +1702,17 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
       // Paste your Cloudflare Worker address here (no / at the end). It is safe to be public.
       const WORKER_URL = 'https://pitchpulse.mohammed-patel4554.workers.dev';
       function hasAf() { return WORKER_URL || safeGet('pp_apif', ''); }
+      // Speed test: open the site with ?direct=1 to skip the Worker. The key is typed in, held only
+      // until the tab closes and never written into this file.
+      const DIRECT_KEY = (() => {
+        if (!new URLSearchParams(location.search).has('direct')) return '';
+        try {
+          let k = sessionStorage.getItem('pp_direct');
+          if (!k) { k = (window.prompt('API-Football key (for this test only)') || '').trim(); if (k) sessionStorage.setItem('pp_direct', k); }
+          return k || '';
+        } catch (_) { return ''; }
+      })();
+      if (DIRECT_KEY) setTimeout(() => showToast('Test mode: skipping the Worker'), 800);
 
       // Paste your Guardian key between the quotes. Anyone who views this file can see it.
       const GUARDIAN_KEY = '';
@@ -1715,7 +1743,8 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
 
       // Direct requests only, so the key is never sent through a proxy
       async function afRaw(path) {
-        const res = WORKER_URL && !safeGet('pp_apif', '') ? await fetch(WORKER_URL + '/af/' + path) : await fetch('https://v3.football.api-sports.io/' + path, { headers: { 'x-apisports-key': safeGet('pp_apif', '') } });
+        const own = DIRECT_KEY || safeGet('pp_apif', '');
+        const res = WORKER_URL && !own ? await fetch(WORKER_URL + '/af/' + path) : await fetch('https://v3.football.api-sports.io/' + path, { headers: { 'x-apisports-key': own } });
         const data = JSON.parse((await res.text()).replace(/&apos;|&#0?39;/g, "'").replace(/&amp;/g, '&'));
         const errors = Object.values(data.errors || {});
         if (!res.ok || errors.length) throw new Error(errors.join(' ') || 'HTTP ' + res.status);
