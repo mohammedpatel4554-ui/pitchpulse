@@ -2533,6 +2533,11 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
             p.problem = err.message || 'No reply';
             return again('players/profiles?player=' + p.id, [1500]).then(x => x[0] || Promise.reject(err), () => Promise.reject(err));
           });
+        // the club's recent games are asked for as soon as the season record names the club
+        record.then(r => {
+          const c = ((r && r.statistics) || []).filter(x => x.team && x.league && x.league.country !== 'World').sort((a, b) => ((b.games || {}).appearences || 0) - ((a.games || {}).appearences || 0))[0];
+          if (c) ask('fixtures?team=' + c.team.id + '&last=15').catch(() => {});
+        }).catch(() => {});
         const squads = ask('players/squads?player=' + p.id).catch(() => []);
         const moves = ask('transfers?player=' + p.id).then(r => ((r[0] && r[0].transfers) || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date))), () => false);
         ask('trophies?player=' + p.id).then(r => set('trophies', r), () => set('trophies', false));
@@ -2870,14 +2875,14 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
           const found = list.find(x => x.league.type === 'League' && x.country.name !== 'World') || list.find(x => x.league.type === 'League');
           const season = (found && found.seasons[0] && found.seasons[0].year) || guess;
           set('season', season); set('league', found ? found.league : null);
+          // the first page says whether there are more; the next two are then asked for together
           const pages = async () => {
-            let all = [];
-            for (let page = 1; page <= 4; page++) {
-              const r = await bigGet('players?team=' + id + '&season=' + season + '&page=' + page);
-              all = all.concat(r);
-              if (r.length < 20) break;
-            }
-            return all;
+            const page = n => bigGet('players?team=' + id + '&season=' + season + '&page=' + n);
+            const first = await page(1);
+            if (first.length < 20) return first;
+            const [two, three] = await Promise.all([page(2), page(3)]);
+            const all = first.concat(two, two.length < 20 ? [] : three);
+            return two.length < 20 || three.length < 20 ? all : all.concat(await page(4));
           };
           part('stats', pages());
           if (!found) { set('table', []); set('numbers', null); return; }
@@ -4273,6 +4278,15 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         }
         opening = '';
       }
+
+      // a match starts loading as it is pressed, not after the finger lifts. Scrolling cancels it.
+      let pressTimer;
+      document.addEventListener('pointerdown', e => {
+        const row = e.target.closest && e.target.closest('.match-row[data-mid]');
+        clearTimeout(pressTimer);
+        if (row && hasAf() && /^\d+$/.test(row.dataset.mid)) pressTimer = setTimeout(() => fixtureOf(row.dataset.mid, 14000).catch(() => {}), 60);
+      }, { passive: true });
+      document.addEventListener('pointercancel', () => clearTimeout(pressTimer), { passive: true });
 
       function openMatchCenter(match, tab) {
         const live = match.lid && (match.status === 'LIVE' || match.status === 'FINISHED');
