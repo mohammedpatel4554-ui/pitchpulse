@@ -220,6 +220,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .ev{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--chalk)}.ev.away{flex-direction:row-reverse;text-align:right}.ev>div{min-width:0}.ev small{display:block;color:var(--muted)}.ev-min{width:40px;font:800 16px var(--cond)}.ev-score{border:2px solid var(--pitch);border-radius:20px;padding:2px 9px;white-space:nowrap;font:800 16px var(--cond)}
 .ev-half{text-align:center;font:800 15px var(--cond);background:var(--paper);padding:5px;border-radius:6px;margin:6px 0}
 .lv-tabs{overflow-x:auto}
+.pr-named{margin:12px 0;padding:12px 14px;border-radius:12px;background:var(--pitch);color:#fff;font-weight:800;font-size:14px}
 .off-tag{font:700 10px var(--cond);letter-spacing:-.2px;color:var(--flare);text-align:center;line-height:1.15}
 .nm+.nm{margin-top:14px}.nm-label{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
 .nm-game{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:start;border:1px solid var(--chalk);border-radius:12px;padding:12px 8px}.nm-none{border:1px dashed var(--chalk);border-radius:12px;padding:14px;text-align:center;color:var(--muted)}
@@ -2541,6 +2542,19 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
           const shirt = club && club.players && club.players[0];
           set('club', team); set('shirt', shirt || null);
           if (!team) return set('matches', []);
+          // a player named in the announced line-up is fit, whatever an older injury report says
+          const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+          afNow('fixtures?date=' + toIsoDate(now) + (zone.includes('/') ? '&timezone=' + encodeURIComponent(zone) : ''), 20000).then(day => {
+            const game = day.find(f => (f.teams.home.id === team.id || f.teams.away.id === team.id) &&
+              Date.parse(f.fixture.date) - Date.now() < 2 * 3600000 && Date.now() - Date.parse(f.fixture.date) < 12 * 3600000);
+            return game && fixtureOf(game.fixture.id, 60000);
+          }).then(f => {
+            if (!f) return;
+            const sheet = (f.lineups || []).find(x => x.team.id === team.id) || {};
+            const has = list => (list || []).some(x => String(x.player.id) === String(p.id));
+            const named = has(sheet.startXI) ? 'In the starting line-up' : has(sheet.substitutes) ? 'On the bench' : '';
+            if (named) { p.named = named; if (profile === p) drawProfile(); }
+          }).catch(() => {});
           return ask('fixtures?team=' + team.id + '&last=15').then(list => {
             const done = list.filter(f => /^(FT|AET|PEN)$/.test(f.fixture.status.short)).map(f => f.fixture.id);
             return done.length ? fixtureDetails(done) : [];
@@ -2707,7 +2721,7 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         box.innerHTML = '<div class="pr-wrap"><div class="pr-head"><button type="button" class="pr-back" aria-label="Back">‹</button><b>Player profile</b><button type="button" class="pr-share" aria-label="Share">↗</button><button type="button" class="pr-follow' + (following ? ' on' : '') + '">' + (following ? '★ Following' : '+ Follow') + '</button></div>' +
           '<section class="pr-card"><div class="pr-id">' + faceImg({ photo: who_.photo || p.hint.photo || '' }, name) + '<div>' + (p.club ? '<small class="tm-link" data-team="' + p.club.id + '">' + (p.club.logo ? '<img src="' + escapeHtml(p.club.logo) + '" alt="" onerror="this.remove()">' : '') + escapeHtml(p.club.name) + ' ›</small>' : '') + '<b>' + escapeHtml(name) + '</b><span>' + [number ? '#' + number : '', position, who_.nationality].filter(Boolean).map(x => '<u>' + escapeHtml(x) + '</u>').join('') + '</span></div></div>' +
           (facts.length ? '<div class="pr-facts">' + facts.map(x => '<div><b>' + escapeHtml(x[0]) + '</b><small>' + x[1] + '</small></div>').join('') + '</div>' : '') + '</section>' +
-          (out ? '<div class="pr-out">✚ ' + escapeHtml(out) + (why ? '<small>' + escapeHtml(why) + '</small>' : '') + '</div>' : '') +
+          (p.named ? '<div class="pr-named">✓ ' + p.named + '</div>' : out ? '<div class="pr-out">✚ ' + escapeHtml(out) + (why ? '<small>' + escapeHtml(why) + '</small>' : '') + '</div>' : '') +
           (stats.length ? '<div class="pr-tiles">' + tiles.map(x => '<div><b>' + x[0] + '</b><small>' + x[1] + '</small></div>').join('') + '</div>' : '') +
           '<nav class="pr-tabs">' + Object.keys(tabs).map(k => '<button type="button" data-prtab="' + k + '" class="' + (k === p.tab ? 'on' : '') + '">' + k + '</button>').join('') + '</nav>' +
           (p.problem && !(p.data && p.data.statistics) && p.data !== undefined ? NA((p.data ? 'Season stats didn’t load' : 'Couldn’t load this player') + ' (' + escapeHtml(p.problem.slice(0, 120)) + ').') + '<button type="button" class="pp-retry" id="prRetry">Try again</button>' : '') +
