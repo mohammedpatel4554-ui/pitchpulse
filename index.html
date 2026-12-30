@@ -3341,7 +3341,8 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         if (x === h && y === a && ((downH && h >= a) || (downA && a >= h))) n += 25;
         if (live) {
           if (minute >= 75 && gap <= 1) n += 25;
-          if (goals.some(g => minute - g.min >= 0 && minute - g.min <= 8)) n += 25;
+          // in the first minutes any goal is a recent one, even before the scorer is reported
+          if ((minute <= 8 && total > 0) || goals.some(g => minute - g.min >= 0 && minute - g.min <= 8)) n += 25;
         } else if (gap <= 1 && goals.some(g => g.min >= 80)) n += 20;
         return n;
       }
