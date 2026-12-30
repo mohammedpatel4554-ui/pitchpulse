@@ -1196,9 +1196,19 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         } catch (e) { /* storage full or switched off */ }
       }
 
+      let staleTimer;
+      // the first request after opening the app often fails, so it is asked again before saying so
+      async function fetchDayAgain(iso) {
+        for (const wait of [1000, 3000, 6000]) {
+          try { return await fetchDay(iso); }
+          catch (_) { await new Promise(done => setTimeout(done, wait)); }
+        }
+        return fetchDay(iso);
+      }
+
       async function loadDate(iso, force) {
         let had = state.dateCache[iso];
-        if (!force && had && !had.isSample && !had.partial) {
+        if (!force && had && !had.isSample && !had.partial && !had.error) {
           render();
           return;
         }
@@ -1212,7 +1222,7 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         state.loadingDate = iso;
         render();
         try {
-          const matches = await fetchDay(iso);
+          const matches = await fetchDayAgain(iso);
 
           state.dateCache[iso] = {
             matches,
@@ -1222,12 +1232,17 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
           };
           saveDay(iso, { matches, fetchedAt: state.dateCache[iso].fetchedAt, complete: true });
         } catch (err) {
+          // with a saved list to show, say so quietly and keep trying
+          const saved_ = !!(had && had.matches && had.matches.length);
           state.dateCache[iso] = {
             matches: had ? had.matches : [],
-            error: err && err.message ? err.message : 'Unable to reach provider.',
+            error: saved_ ? null : err && err.message ? err.message : 'Unable to reach provider.',
+            stale: saved_,
             isSample: false,
-            fetchedAt: null
+            fetchedAt: saved_ ? had.fetchedAt : null
           };
+          clearTimeout(staleTimer);
+          staleTimer = setTimeout(() => { if (state.selectedDate === iso) loadDate(iso, true); }, 20000);
         } finally {
           if (state.loadingDate === iso) state.loadingDate = null;
           render();
@@ -2488,16 +2503,28 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
           if (profile === p) drawProfile();
           if (value) remember('player' + p.id, () => kept(p, PROFILE_PARTS));
         };
-        const year = y => ask('players?id=' + p.id + '&season=' + y);
+        // a refusal often clears within moments, so it is asked again before giving up
+        const again = (path, waits) => ask(path).catch(err => waits.length ? new Promise(done => setTimeout(done, waits[0])).then(() => again(path, waits.slice(1))) : Promise.reject(err));
+        const year = y => again('players?id=' + p.id + '&season=' + y, [1500, 4000]);
+        p.problem = '';
         const record = year(season)
           // leagues that run over a calendar year are already in the next season
           .then(r => r.length ? r : year(season + 1))
-          .then(r => r[0] || ask('players/profiles?player=' + p.id).then(x => x[0] || null));
+          .then(r => r[0] || again('players/profiles?player=' + p.id, [1500]).then(x => x[0] || null))
+          // without the season record, the player's basic details still make a page
+          .catch(err => {
+            p.problem = err.message || 'No reply';
+            return again('players/profiles?player=' + p.id, [1500]).then(x => x[0] || Promise.reject(err), () => Promise.reject(err));
+          });
         const squads = ask('players/squads?player=' + p.id).catch(() => []);
         const moves = ask('transfers?player=' + p.id).then(r => ((r[0] && r[0].transfers) || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date))), () => false);
         ask('trophies?player=' + p.id).then(r => set('trophies', r), () => set('trophies', false));
         moves.then(r => set('moves', r));
-        record.then(r => set('data', r || false), () => set('data', false));
+        record.then(r => {
+          // never swap a saved full record for the basic one
+          if (p.problem && p.data && p.data.statistics) return drawProfile();
+          set('data', r || false);
+        }, err => { p.problem = err.message || 'No reply'; set('data', false); if (profile === p) drawProfile(); });
         record.then(r => {
           const x = r && r.player, dob = x && x.birth && x.birth.date;
           if (!WORKER_URL || !dob) return;
@@ -2683,7 +2710,10 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
           (out ? '<div class="pr-out">✚ ' + escapeHtml(out) + (why ? '<small>' + escapeHtml(why) + '</small>' : '') + '</div>' : '') +
           (stats.length ? '<div class="pr-tiles">' + tiles.map(x => '<div><b>' + x[0] + '</b><small>' + x[1] + '</small></div>').join('') + '</div>' : '') +
           '<nav class="pr-tabs">' + Object.keys(tabs).map(k => '<button type="button" data-prtab="' + k + '" class="' + (k === p.tab ? 'on' : '') + '">' + k + '</button>').join('') + '</nav>' +
-          (p.data === false ? NA('Couldn’t load this player. Go back and try again.') : tabs[p.tab]()) + '</div>';
+          (p.problem && !(p.data && p.data.statistics) && p.data !== undefined ? NA((p.data ? 'Season stats didn’t load' : 'Couldn’t load this player') + ' (' + escapeHtml(p.problem.slice(0, 120)) + ').') + '<button type="button" class="pp-retry" id="prRetry">Try again</button>' : '') +
+          (p.data === false ? (p.problem ? '' : NA('No details for this player yet.')) : tabs[p.tab]()) + '</div>';
+        const retry = box.querySelector('#prRetry');
+        if (retry) retry.onclick = () => { p.data = undefined; p.problem = ''; p.matches = p.matches || undefined; drawProfile(); loadProfile(p); };
         box.scrollTop = top;
         const on = (sel, fn) => box.querySelectorAll(sel).forEach(el => { el.onclick = () => fn(el); });
         on('.pr-back', closeProfile);
@@ -4308,7 +4338,7 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         }
 
         let html = chips + top;
-        html += entry && entry.partial ? '<div class="banner-sub">Loading more leagues…</div>' : entry && entry.updating ? '<div class="banner-sub">Updating…</div>' : '';
+        html += entry && entry.partial ? '<div class="banner-sub">Loading more leagues…</div>' : entry && entry.updating ? '<div class="banner-sub">Updating…</div>' : entry && entry.stale ? '<div class="banner-sub">Showing saved scores. Trying again…</div>' : '';
         if (entry && entry.error) {
           html += '<div class="banner error">' +
             '<div class="banner-title">Couldn’t load the matches</div>' +
