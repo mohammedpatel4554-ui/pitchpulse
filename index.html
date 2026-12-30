@@ -1702,31 +1702,6 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
       // Paste your Cloudflare Worker address here (no / at the end). It is safe to be public.
       const WORKER_URL = 'https://pitchpulse.mohammed-patel4554.workers.dev';
       function hasAf() { return WORKER_URL || safeGet('pp_apif', ''); }
-      // Speed test: open the site with ?direct=1 to skip the Worker. The key is typed into a box on
-      // the page, held only until the tab closes and never written into this file.
-      const TESTING = new URLSearchParams(location.search).has('direct');
-      let DIRECT_KEY = '';
-      if (TESTING) try { DIRECT_KEY = sessionStorage.getItem('pp_direct') || ''; } catch (_) {}
-      function testNote(text) {
-        const el = document.getElementById('testNote');
-        if (el) el.textContent = text;
-      }
-      if (TESTING) {
-        const bar = document.createElement('form');
-        bar.style.cssText = 'position:fixed;left:8px;right:8px;bottom:110px;z-index:100000;background:#111;color:#fff;border:2px solid #f5c518;border-radius:12px;padding:10px;font:14px system-ui,sans-serif';
-        bar.innerHTML = '<b>' + (DIRECT_KEY ? 'TEST: skipping the Worker' : 'TEST: using the Worker') + '</b>' +
-          (DIRECT_KEY ? '' : '<div style="display:flex;gap:6px;margin-top:8px"><input type="password" autocomplete="off" placeholder="Paste API-Football key" style="flex:1;min-width:0;font-size:16px;padding:8px;border-radius:8px;border:0"><button style="font:bold 14px system-ui;padding:8px 14px;border-radius:8px;border:0;background:#f5c518;color:#111">Use key</button></div>') +
-          '<div id="testNote" style="margin-top:6px;font-size:12px;color:#ffd7d7;overflow-wrap:anywhere"></div>';
-        bar.onsubmit = e => {
-          e.preventDefault();
-          const k = (bar.querySelector('input') || {}).value;
-          if (!k || !k.trim()) return;
-          try { sessionStorage.setItem('pp_direct', k.trim()); location.reload(); }
-          catch (_) { testNote('This browser won’t hold the key. Try a normal Safari tab.'); }
-        };
-        document.body.appendChild(bar);
-      }
-
       // Paste your Guardian key between the quotes. Anyone who views this file can see it.
       const GUARDIAN_KEY = '';
 
@@ -1756,14 +1731,10 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
 
       // Direct requests only, so the key is never sent through a proxy
       async function afRaw(path) {
-        const own = DIRECT_KEY || safeGet('pp_apif', '');
-        const res = WORKER_URL && !own ? await fetch(WORKER_URL + '/af/' + path) : await fetch('https://v3.football.api-sports.io/' + path, { headers: { 'x-apisports-key': own } });
+        const res = WORKER_URL && !safeGet('pp_apif', '') ? await fetch(WORKER_URL + '/af/' + path) : await fetch('https://v3.football.api-sports.io/' + path, { headers: { 'x-apisports-key': safeGet('pp_apif', '') } });
         const data = JSON.parse((await res.text()).replace(/&apos;|&#0?39;/g, "'").replace(/&amp;/g, '&'));
         const errors = Object.values(data.errors || {});
-        if (!res.ok || errors.length) {
-          if (TESTING) testNote('Last error: ' + (errors.join(' ') || 'HTTP ' + res.status));
-          throw new Error(errors.join(' ') || 'HTTP ' + res.status);
-        }
+        if (!res.ok || errors.length) throw new Error(errors.join(' ') || 'HTTP ' + res.status);
         return data.response || [];
       }
 
