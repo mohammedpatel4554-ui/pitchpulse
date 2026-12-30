@@ -39,6 +39,31 @@ function shared(request, key) {
   return job.then(x => new Response(x.body, { status: x.status, headers: x.headers }));
 }
 
+// The app itself is passed on from GitHub Pages, so uploading there updates this address too
+const PAGES = 'https://mohammedpatel4554-ui.github.io', HOST = 'pitchpulse.duckdns.org';
+const FILES = { '/': ['index.html', 'text/html; charset=utf-8'], '/index.html': ['index.html', 'text/html; charset=utf-8'], '/sw.js': ['sw.js', 'text/javascript'], '/manifest.json': ['manifest.json', 'application/manifest+json'], '/apple-touch-icon.png': ['apple-touch-icon.png', 'image/png'], '/icon-512.png': ['icon-512.png', 'image/png'] };
+const copies = new Map();
+async function page(path) {
+  const [file, type] = FILES[path];
+  let copy = copies.get(file);
+  if (!copy || Date.now() - copy.at > 60000) {
+    try {
+      const res = await fetch(PAGES + '/pitchpulse/' + file);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      copy = { at: Date.now(), body: await res.arrayBuffer() };
+      copies.set(file, copy);
+    } catch (e) { if (!copy) throw e; } // GitHub being slow or down: keep serving the last copy
+  }
+  return new Response(copy.body, { headers: { 'Content-Type': type, 'Cache-Control': 'no-cache' } });
+}
+
+// A browser sends no Origin when the app and its data share an address, so it is filled in
+function originOf(req) {
+  const { origin, referer } = req.headers, own = 'https://' + HOST;
+  if (origin === own || (!origin && (req.headers['sec-fetch-site'] === 'same-origin' || String(referer || '').startsWith(own + '/')))) return PAGES;
+  return origin || '';
+}
+
 // open /health in a browser to check the server. It never shows a key.
 async function health() {
   const keys = Object.fromEntries(['APIF_KEY', 'GUARDIAN_KEY', 'YT_KEY', 'BSD_KEY'].map(k => [k, process.env[k] ? 'added' : 'missing']));
@@ -56,9 +81,11 @@ http.createServer(async (req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
     const started = Date.now();
     const url = new URL('https://' + (req.headers.host || 'localhost') + req.url);
-    const request = new Request(url, { headers: req.headers.origin ? { Origin: req.headers.origin } : {} });
+    const origin = originOf(req);
+    const request = new Request(url, { headers: origin ? { Origin: origin } : {} });
     const out = url.pathname === '/health' ? await health()
-      : await shared(request, (req.headers.origin || '') + ' ' + req.url);
+      : Object.hasOwn(FILES, url.pathname) ? await page(url.pathname)
+      : await shared(request, origin + ' ' + req.url);
     res.writeHead(out.status, Object.fromEntries(out.headers));
     const body = Buffer.from(await out.arrayBuffer());
     res.end(body);

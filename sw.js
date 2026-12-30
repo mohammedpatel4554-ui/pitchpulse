@@ -13,6 +13,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET') return;
+  // on pitchpulse.duckdns.org the data shares the site's address, and it must never be saved here
+  if (url.origin === location.origin && /^\/(af|bsd|news|highlights|guardian|health)(\/|$)/.test(url.pathname)) return;
   const font = /^fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (url.origin !== location.origin && !font) return; // scores and news always come from the network
   const key = req.mode === 'navigate' ? './' : req;
