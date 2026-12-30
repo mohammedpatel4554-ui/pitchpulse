@@ -5,6 +5,27 @@ import http from 'node:http';
 globalThis.caches = { default: { match: async () => undefined, put: async () => {} } };
 const worker = (await import('./worker.mjs')).default;
 
+// API-Football's Pro plan refuses more than 5 calls a second or 300 a minute. Calls wait their turn here.
+const straight = globalThis.fetch, sent = [];
+let line = Promise.resolve();
+function turn() {
+  line = line.then(async () => {
+    for (;;) {
+      const now = Date.now();
+      while (sent.length && now - sent[0] >= 60000) sent.shift();
+      const lately = sent.filter(t => now - t < 1050);
+      if (lately.length < 4 && sent.length < 280) break;
+      await new Promise(done => setTimeout(done, lately.length >= 4 ? lately[0] + 1050 - now : sent[0] + 60000 - now));
+    }
+    sent.push(Date.now());
+  });
+  return line;
+}
+globalThis.fetch = async (url, options) => {
+  if (String(url).startsWith('https://v3.football.api-sports.io/') && !String(url).endsWith('/status')) await turn();
+  return straight(url, options);
+};
+
 // Requests for the same thing that arrive together share one call to the data service
 const waiting = new Map();
 function shared(request, key) {
