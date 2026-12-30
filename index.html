@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.json" />
   <script>try { if (localStorage.getItem('pp_theme') === 'dark') { document.documentElement.classList.add('dark'); document.querySelector('meta[name=theme-color]').content = '#101512'; } } catch (e) {}</script>
   <title>PitchPulse — Live Football Scores</title>
-  <link rel="preconnect" href="https://pitchpulse.mohammed-patel4554.workers.dev" crossorigin>
+  <link rel="preconnect" href="https://pitchpulse.duckdns.org" crossorigin>
   <link rel="preconnect" href="https://media.api-sports.io">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@600;800&display=swap">
 <style>
@@ -1700,7 +1700,7 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
       }
 
       // Paste your Cloudflare Worker address here (no / at the end). It is safe to be public.
-      const WORKER_URL = 'https://pitchpulse.mohammed-patel4554.workers.dev';
+      const WORKER_URL = 'https://pitchpulse.duckdns.org';
       function hasAf() { return WORKER_URL || safeGet('pp_apif', ''); }
       // Paste your Guardian key between the quotes. Anyone who views this file can see it.
       const GUARDIAN_KEY = '';
