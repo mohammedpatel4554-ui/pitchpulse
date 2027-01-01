@@ -155,6 +155,8 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .lg-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .lg-tiles .lg-box{text-align:center;padding:10px 4px}
 .lg-tiles b{display:block;font:800 22px var(--cond);color:#0d5132}.lg-tiles small{font-size:11px;color:#5c6b62}
+.ko-chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}.ko-chips button{flex:0 0 auto;background:var(--card);color:inherit;border:1px solid var(--chalk);border-radius:20px;padding:8px 13px;font:800 12px var(--cond);text-transform:uppercase}.ko-chips button.on{background:var(--pitch);border-color:var(--pitch);color:#fff}
+.ko-tie{background:var(--card);border:1px solid var(--chalk);border-radius:12px;padding:8px 12px;margin-bottom:8px;cursor:pointer}.ko-tie small,.ko-row{display:flex;align-items:center;gap:8px}.ko-tie small{font-size:11px;color:var(--muted);padding-bottom:4px}.ko-tie small i{flex:1;font-style:normal}.ko-tie em{color:var(--flare);font-style:normal;font-weight:800}.ko-row{padding:5px 0;border-top:1px solid var(--chalk)}.ko-row img{width:20px;height:20px;object-fit:contain}.ko-row b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.ko-tie span,.ko-tie strong,.ko-tie u{width:26px;text-align:center;text-decoration:none;flex:0 0 auto}.ko-row span,.ko-row strong{font:800 17px var(--cond)}.ko-row.out{opacity:.55}.ko-row.win b::after{content:' ✓';color:#178a45}
 .lg-chips{display:flex;gap:6px;margin-bottom:10px}
 .lg-chips button{flex:1;background:#fff;border:1px solid #ddd8cc;border-radius:20px;padding:9px 4px;font:800 12px var(--cond)}
 .lg-chips button.on{background:#0d5132;border-color:#0d5132;color:#fff}
@@ -4437,7 +4439,7 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
           const collapsed = isCollapsed(league);
           html += '<section class="league-card">' +
             '<div class="league-header" data-league="' + league.replace(/"/g, '&quot;') + '">' +
-              '<div class="league-title-wrap">' + compIcon(matches[0].lid, matches[0].flag) + (AF_LEAGUES[matches[0].lid] ? '<span class="lg-link" data-lg="' + matches[0].lid + '">' + league + '&nbsp;›</span>' : '<span>' + league + '</span>') + '</div>' +
+              '<div class="league-title-wrap">' + compIcon(matches[0].lid, matches[0].flag) + (afId(matches[0].lid) ? '<span class="lg-link" data-lg="' + matches[0].lid + '">' + league + '&nbsp;›</span>' : '<span>' + league + '</span>') + '</div>' +
               '<div class="league-meta"><span>' + matches.length + '</span><span>' + (collapsed ? '▾' : '▴') + '</span></div>' +
             '</div>';
           if (!collapsed) {
@@ -4808,11 +4810,11 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
 
       // Tables tab: followed leagues first, then one table with All, Home, Away and Form views
       const tables_ = { view: 'All', q: '' };
-      const TABLE_ORDER = ['eng.1', 'eng.2', 'uefa.champions', 'esp.1', 'ita.1', 'ger.1', 'fra.1'];
+      const TABLE_ORDER = ['eng.1', 'eng.2', 'eng.fa', 'eng.league_cup', 'uefa.champions', 'esp.1', 'ita.1', 'ger.1', 'fra.1'];
       const favLeagues = () => { try { return JSON.parse(safeGet('pp_fav_leagues', '[]')) || []; } catch (_) { return []; } };
 
       function tableLeagues() {
-        const all = MAJOR_LEAGUES.filter(l => !/fa$|league_cup/.test(l.id)), fav = favLeagues();
+        const all = MAJOR_LEAGUES, fav = favLeagues();
         const rank = l => fav.includes(l.id) ? fav.indexOf(l.id) - 100 : TABLE_ORDER.includes(l.id) ? TABLE_ORDER.indexOf(l.id) : 50 + all.indexOf(l);
         return all.slice().sort((a, b) => rank(a) - rank(b));
       }
@@ -4955,13 +4957,15 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         main.querySelector('.tb-card').innerHTML = '<div class="tb-title"><div><b>' + lgLink(id, leagueShort(league)) + '</b><small>' + season + (week ? ' · Matchweek ' + week : '') + '</small></div>' +
           '<button type="button" data-star-league="' + id + '" class="' + (fav.includes(id) ? 'on' : '') + '">' + (fav.includes(id) ? '★ Favourite' : '☆ Favourite') + '</button></div>' +
           '<div class="tb-views">' + ['All', 'Home', 'Away', 'Form'].map(v => '<button type="button" data-view="' + v + '" class="' + (v === tables_.view ? 'on' : '') + '">' + v.toUpperCase() + '</button>').join('') + '</div>';
-        main.querySelector('.tb-body').innerHTML = tableView(id);
+        main.querySelector('.tb-body').innerHTML = koWrap(id, () => tableView(id), () => koNow(id, koRedraw));
+        const views = main.querySelector('.tb-views');
+        if (views) views.style.display = CUPS.includes(id) || koMode[id] === 'ko' ? 'none' : '';
       }
 
       // Leagues tab: every league with its own page, favourites first
       function renderCompsTab(main) {
-        const fav = favLeagues(), list = tableLeagues().concat(MAJOR_LEAGUES.filter(l => /fa$|league_cup/.test(l.id))).filter(l => AF_LEAGUES[l.id]);
-        const row = l => '<button type="button" class="cp-row" data-lg="' + l.id + '"><img src="https://media.api-sports.io/football/leagues/' + AF_LEAGUES[l.id] + '.png" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"><b>' + escapeHtml(leagueShort(l)) + '</b><span>›</span></button>';
+        const fav = favLeagues(), list = tableLeagues().filter(l => afId(l.id));
+        const row = l => '<button type="button" class="cp-row" data-lg="' + l.id + '"><img src="https://media.api-sports.io/football/leagues/' + afId(l.id) + '.png" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"><b>' + escapeHtml(leagueShort(l)) + '</b><span>›</span></button>';
         const block = (title, rows) => rows.length ? '<section class="cp-card"><h3>' + title + '</h3>' + rows.map(row).join('') + '</section>' : '';
         const html = '<div class="cp">' + block('★ Favourites', list.filter(l => fav.includes(l.id))) + block('All leagues', list.filter(l => !fav.includes(l.id))) + '</div>';
         if (!main.querySelector('.cp') || main.innerHTML !== html) main.innerHTML = html;
@@ -4991,12 +4995,105 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
       function tableTab() {
         const me = pm;
         loadStandings(me.m.lid, () => { if (pm === me) drawPre(); });
-        return card('Standings', 'LATEST', standingsHtml(me.m.lid, [0, 1].map(s => String(fullName(s).id))));
+        return card(CUPS.includes(me.m.lid) ? 'Knockout' : 'Standings', 'LATEST', koWrap(me.m.lid, () => standingsHtml(me.m.lid, [0, 1].map(s => String(fullName(s).id))), () => koNow(me.m.lid, koRedraw)));
       }
 
+      // ---- Knockout rounds: cups have no table, so each round is shown as its ties ----
+      const CUPS = ['eng.fa', 'eng.league_cup'];
+      const hasKnockout = lid => CUPS.includes(lid) || /^(uefa|conmebol)\./.test(lid);
+      const koData = Object.create(null), koPick = Object.create(null), koMode = Object.create(null), koFx = Object.create(null);
+      const KO_OVER = ['FT', 'AET', 'PEN', 'AWD', 'WO'];
+      function koRounds(list) {
+        const table = /regular season|league stage|league phase|group/i;
+        // August qualifiers aren't knockout rounds of the competition proper, so skip anything before the league stage
+        const from = Math.min(...list.filter(f => table.test(f.league.round)).map(f => Date.parse(f.fixture.date)));
+        const open = list.filter(f => !table.test(f.league.round) && (from === Infinity || Date.parse(f.fixture.date) > from));
+        const main = open.filter(f => !/preliminary|qualif/i.test(f.league.round));
+        const rounds = new Map();
+        (main.length ? main : open).slice().sort((a, b) => Date.parse(a.fixture.date) - Date.parse(b.fixture.date)).forEach(f => {
+          if (!rounds.has(f.league.round)) rounds.set(f.league.round, []);
+          rounds.get(f.league.round).push(f);
+        });
+        return rounds;
+      }
+      // both legs of a pairing make one tie; level ties go to penalties
+      function koTies(games) {
+        const ties = new Map();
+        games.forEach(f => {
+          const key = [f.teams.home.id, f.teams.away.id].sort((a, b) => a - b).join('-');
+          if (!ties.has(key)) ties.set(key, []);
+          ties.get(key).push(f);
+        });
+        return Array.from(ties.values(), legs => {
+          const teams = [legs[0].teams.home, legs[0].teams.away];
+          const goals = teams.map(x => legs.map(f => f.goals[f.teams.home.id === x.id ? 'home' : 'away']));
+          const agg = goals.map(g => g.reduce((n, v) => n + (v || 0), 0));
+          const last = legs[legs.length - 1], side = x => last.teams.home.id === x.id ? 'home' : 'away';
+          const pens = last.score && last.score.penalty && last.score.penalty.home != null ? teams.map(x => last.score.penalty[side(x)]) : null;
+          let win = -1;
+          if (legs.every(f => KO_OVER.includes(f.fixture.status.short))) {
+            if (agg[0] !== agg[1]) win = agg[0] > agg[1] ? 0 : 1;
+            else if (pens) win = pens[0] > pens[1] ? 0 : 1;
+            else win = teams.findIndex(x => last.teams[side(x)].winner === true);
+          }
+          return { legs, teams, goals, agg, pens, win };
+        });
+      }
+      function koView(lid, season, list) {
+        const rounds = koRounds(list), names = Array.from(rounds.keys()), key = lid + season;
+        if (!names.length) return '<div class="tb-msg">' + (CUPS.includes(lid) ? 'No ties for this season yet.' : 'The knockout rounds haven’t been drawn yet.') + '</div>';
+        const now = names.find(n => rounds.get(n).some(f => !KO_OVER.includes(f.fixture.status.short) && !['PST', 'CANC', 'ABD'].includes(f.fixture.status.short))) || names[names.length - 1];
+        const round = rounds.has(koPick[key]) ? koPick[key] : now;
+        const chips = '<div class="ko-chips">' + names.map(n => '<button type="button" data-ko-key="' + key + '" data-ko-round="' + escapeHtml(n) + '" class="' + (n === round ? 'on' : '') + '">' + escapeHtml(n) + '</button>').join('') + '</div>';
+        return chips + koTies(rounds.get(round)).map(tie => {
+          const two = tie.legs.length > 1;
+          const next = tie.legs.find(f => !KO_OVER.includes(f.fixture.status.short)) || tie.legs[tie.legs.length - 1];
+          koFx[next.fixture.id] = { f: next, lid };
+          const st = next.fixture.status.short, when = new Date(next.fixture.date).toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' });
+          const note = lgLive(next) ? '<em>● LIVE ' + (st === 'HT' ? 'HT' : (next.fixture.status.elapsed || '') + '’') + '</em>'
+            : KO_OVER.includes(st) ? (st === 'PEN' ? 'Penalties' : st === 'AET' ? 'After extra time' : 'Full time') + ' · ' + when
+            : (OFF_NAMES[st] || lgClock(next)) + ' · ' + when;
+          const row = i => '<div class="ko-row' + (tie.win === i ? ' win' : tie.win >= 0 ? ' out' : '') + '">' + crest(tie.teams[i].logo) + '<b>' + escapeHtml(tie.teams[i].name) + '</b>' +
+            tie.goals[i].map(g => '<span>' + (g == null ? '–' : g) + '</span>').join('') + (two ? '<strong>' + (tie.goals[i].some(g => g != null) ? tie.agg[i] : '–') + '</strong>' : '') + (tie.pens ? '<u>(' + tie.pens[i] + ')</u>' : '') + '</div>';
+          return '<div class="ko-tie" data-ko-fx="' + next.fixture.id + '"><small><i>' + note + '</i>' + (two ? '<span>1st</span><span>2nd</span><strong>Agg</strong>' : '') + (tie.pens ? '<u>Pens</u>' : '') + '</small>' + row(0) + row(1) + '</div>';
+        }).join('');
+      }
+      // used by the Tables tab and the match page; the league page already holds its fixtures
+      function koNow(lid, redraw) {
+        const season = seasonYear(lid), have = koData[lid];
+        if (!have || (!have.busy && Date.now() - have.at > 30000)) {
+          koData[lid] = Object.assign({}, have, { busy: true });
+          afNow('fixtures?league=' + afId(lid) + '&season=' + season, 30000).then(
+            list => { koData[lid] = { at: Date.now(), list }; redraw(); },
+            () => { koData[lid] = { at: Date.now(), list: have && have.list, failed: true }; redraw(); });
+        }
+        const got = koData[lid];
+        if (got.list) return koView(lid, season, got.list);
+        return got.failed && !got.busy ? '<div class="tb-msg">Couldn’t load the ties. Try again shortly.</div>' : loader('Loading ties…');
+      }
+      // cups are knockout only; European competitions can switch between table and knockout
+      function koWrap(lid, table, knockout) {
+        if (CUPS.includes(lid)) return knockout();
+        if (!hasKnockout(lid)) return table();
+        const mode = koMode[lid] || 'table';
+        return '<div class="lg-chips">' + [['table', 'TABLE'], ['ko', 'KNOCKOUT']].map(x => '<button type="button" data-ko-lid="' + lid + '" data-ko-mode="' + x[0] + '" class="' + (x[0] === mode ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div>' + (mode === 'ko' ? knockout() : table());
+      }
+      function koRedraw() {
+        if (lg) drawLeague();
+        else if (pm && document.getElementById('preMatch').classList.contains('open')) drawPre();
+        else if (state.activeTab === 'leagues') drawTables();
+      }
+      document.addEventListener('click', e => {
+        const hit = sel => e.target.closest && e.target.closest(sel);
+        let el;
+        if ((el = hit('[data-ko-round]'))) { koPick[el.dataset.koKey] = el.dataset.koRound; koRedraw(); }
+        else if ((el = hit('[data-ko-mode]'))) { koMode[el.dataset.koLid] = el.dataset.koMode; koRedraw(); }
+        else if ((el = hit('[data-ko-fx]'))) { const x = koFx[el.dataset.koFx]; if (x) lgOpenMatch(x.f, x.lid); }
+      });
+
       // League pages: opened by tapping a league's name
-      const lidOf = afId => Object.keys(AF_LEAGUES).find(k => AF_LEAGUES[k] === afId) || '';
-      const lgLink = (lid, text) => AF_LEAGUES[lid] ? '<span class="lg-link" role="link" data-lg="' + lid + '">' + escapeHtml(text) + ' ›</span>' : escapeHtml(text);
+      const lidOf = id => Object.keys(AF_LEAGUES).concat(CUPS).find(k => afId(k) === id) || '';
+      const lgLink = (lid, text) => afId(lid) ? '<span class="lg-link" role="link" data-lg="' + lid + '">' + escapeHtml(text) + ' ›</span>' : escapeHtml(text);
       let lg = null, lgTimer = null;
 
       function openLeague(lid) {
@@ -5013,7 +5110,7 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         else { setUrl(screenHash()); hideLeague(); render(); }
       }
       function showLeague(lid) {
-        if (!AF_LEAGUES[lid]) return hideLeague();
+        if (!afId(lid)) return hideLeague();
         if (lg && lg.lid === lid) return;
         lg = { lid, season: seasonYear(lid), tab: 'Overview', view: 'All', stat: 'Goals', round: null, got: {} };
         const box = document.getElementById('league');
@@ -5028,9 +5125,9 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
       const LG_DONE = ['FT', 'AET', 'PEN', 'AWD', 'WO'];
       const lgLive = f => ['1H', 'HT', '2H', 'ET', 'BT', 'P', 'LIVE', 'INT'].includes(f.fixture.status.short);
       const lgPaths = l => {
-        const q = 'league=' + AF_LEAGUES[l.lid] + '&season=' + l.season;
+        const q = 'league=' + afId(l.lid) + '&season=' + l.season;
         return { table: 'standings?' + q, fixtures: 'fixtures?' + q, Goals: 'players/topscorers?' + q, Assists: 'players/topassists?' + q, Discipline: 'players/topyellowcards?' + q, teams: 'teams?' + q,
-          before: 'standings?league=' + AF_LEAGUES[l.lid] + '&season=' + (l.season - 1) };
+          before: 'standings?league=' + afId(l.lid) + '&season=' + (l.season - 1) };
       };
       function lgLoad(l, key, again) {
         const path = lgPaths(l)[key];
@@ -5115,6 +5212,9 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
       }
 
       function lgTableTab(l) {
+        return koWrap(l.lid, () => lgPoints(l), () => l.got.fixtures ? koView(l.lid, l.season, l.got.fixtures) : lgWait(l, 'fixtures', 'ties'));
+      }
+      function lgPoints(l) {
         const groups = lgGroups(l);
         if (!groups.length) return lgWait(l, 'table', 'table');
         return '<div class="lg-chips">' + ['All', 'Home', 'Away', 'Form'].map(v => '<button type="button" data-lgview="' + v + '" class="' + (v === l.view ? 'on' : '') + '">' + v.toUpperCase() + '</button>').join('') + '</div>' +
@@ -5195,11 +5295,11 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
         const season = y => oneYear ? String(y) : y + '/' + String(y + 1).slice(2);
         const tabs = { Overview: lgOverview, Table: lgTableTab, Fixtures: lgFixturesTab, Stats: lgStats, Clubs: lgClubs };
         box.innerHTML = '<div class="lg-wrap"><div class="lg-top"><button type="button" data-lgback aria-label="Back">‹</button><b>PITCHPULSE</b><button type="button" data-lgstar class="' + (fav ? 'on' : '') + '">' + (fav ? '✓ FOLLOWING' : 'FOLLOW') + '</button></div>' +
-          '<div class="lg-hero"><div class="lg-id"><i><img src="https://media.api-sports.io/football/leagues/' + AF_LEAGUES[l.lid] + '.png" alt="" onerror="this.remove()"></i><div><span>' + (info.country ? '<em>' + escapeHtml(info.country) + '</em>' : '') +
+          '<div class="lg-hero"><div class="lg-id"><i><img src="https://media.api-sports.io/football/leagues/' + afId(l.lid) + '.png" alt="" onerror="this.remove()"></i><div><span>' + (info.country ? '<em>' + escapeHtml(info.country) + '</em>' : '') +
           '<select aria-label="Season">' + [current, current - 1, current - 2].map(y => '<option value="' + y + '"' + (y === l.season ? ' selected' : '') + '>' + season(y) + '</option>').join('') + '</select></span><h2>' + escapeHtml(name) + '</h2></div></div>' +
           '<p>' + [now && weeks ? 'Matchweek ' + now + ' of ' + weeks : '', clubs ? clubs + ' Clubs' : '', champ ? 'Defending Champs: <b>' + escapeHtml(champ) + '</b>' : ''].filter(Boolean).join(' • ') + '</p>' +
           (played === null ? '' : '<div class="lg-prog"><span>SEASON PROGRESS</span><span>' + played + '% COMPLETE</span><em><s style="width:' + played + '%"></s></em></div>') + '</div>' +
-          '<nav class="lg-tabs">' + Object.keys(tabs).map(k => '<button type="button" data-lgtab="' + k + '" class="' + (k === l.tab ? 'on' : '') + '">' + k.toUpperCase() + '</button>').join('') + '</nav>' +
+          '<nav class="lg-tabs">' + Object.keys(tabs).map(k => '<button type="button" data-lgtab="' + k + '" class="' + (k === l.tab ? 'on' : '') + '">' + (k === 'Table' && CUPS.includes(l.lid) ? 'KNOCKOUT' : k.toUpperCase()) + '</button>').join('') + '</nav>' +
           '<div class="lg-body">' + tabs[l.tab](l) + '</div></div>';
         box.scrollTop = top;
         box.querySelector('select').onchange = e => { l.season = Number(e.target.value); l.got = {}; l.round = null; drawLeague(); loadLeague(l); if (l.tab === 'Clubs') lgLoad(l, 'teams'); if (l.tab === 'Stats') lgLoad(l, 'Discipline'); };
@@ -5253,7 +5353,7 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
 
       // on a computer the mouse wheel moves the sideways rows
       document.addEventListener('wheel', e => {
-        const row = e.target.closest && e.target.closest('.date-strip-wrap, .filter-row, .pr-chips, .lg-tabs, .lv-tabs, .nw-cats, .nw-clubs, .tb-chips');
+        const row = e.target.closest && e.target.closest('.date-strip-wrap, .filter-row, .pr-chips, .lg-tabs, .lv-tabs, .nw-cats, .nw-clubs, .tb-chips, .ko-chips');
         if (!row || row.scrollWidth <= row.clientWidth || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
         e.preventDefault();
         row.scrollLeft += e.deltaY;
