@@ -2872,7 +2872,7 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
 
         // the domestic league decides the table and the season
         afGet('leagues?team=' + id + '&current=true').then(list => {
-          const found = list.find(x => x.league.type === 'League' && x.country.name !== 'World') || list.find(x => x.league.type === 'League');
+          const found = homeLeague(list);
           const season = (found && found.seasons[0] && found.seasons[0].year) || guess;
           set('season', season); set('league', found ? found.league : null);
           // the first page says whether there are more; the next two are then asked for together
@@ -4855,6 +4855,14 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
       // API-Football's table already carries home, away and form, so those views come from it
       const AF_LEAGUES = { 'eng.1': 39, 'eng.2': 40, 'eng.3': 41, 'eng.4': 42, 'uefa.champions': 2, 'uefa.europa': 3, 'uefa.europa.conf': 848, 'esp.1': 140, 'esp.2': 141, 'ita.1': 135, 'ita.2': 136, 'ger.1': 78, 'ger.2': 79, 'fra.1': 61, 'fra.2': 62, 'por.1': 94, 'ned.1': 88, 'bel.1': 144, 'tur.1': 203, 'sco.1': 179, 'ksa.1': 307, 'usa.1': 253, 'mex.1': 262, 'bra.1': 71, 'arg.1': 128, 'ind.1': 323, 'jpn.1': 98, 'aus.1': 188, 'conmebol.libertadores': 13 };
       const afTables = Object.create(null);
+      // the club's real league: never a pre-season series, friendly or cup that also has a table
+      function homeLeague(list) {
+        const known = Object.entries(AF_LEAGUES).filter(([lid]) => !/^(uefa|conmebol)\./.test(lid)).map(([, id]) => id);
+        const year = x => (x.seasons && x.seasons[0] && x.seasons[0].year) || 0;
+        const ours = list.filter(x => known.includes(x.league.id));
+        const other = list.filter(x => x.league.type === 'League' && x.country.name !== 'World' && !/friendl|series|summer|cup|trophy|shield|women|reserve|youth|\bu ?\d\d\b/i.test(x.league.name));
+        return (ours.length ? ours : other).slice().sort((a, b) => year(b) - year(a))[0] || null;
+      }
       const seasonYear = lid => { const now = new Date(); return /^(usa|bra|arg|jpn)\.|libertadores/.test(lid) || now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1; };
 
       function loadAfTable(lid) {
@@ -5279,7 +5287,7 @@ html.dark .in-team p{background:rgba(255,255,255,.06)}
           const [recent, next, leagues] = await Promise.all([soft(afGet('fixtures?team=' + id + '&last=15')), soft(afGet('fixtures?team=' + id + '&next=10')), soft(afGet('leagues?team=' + id + '&current=true'))]);
           c.recent = byDate(recent.filter(played), -1).slice(0, 5);
           c.next = byDate(next, 1)[0] || null;
-          const found = leagues.find(x => x.league.type === 'League' && x.country.name !== 'World') || leagues.find(x => x.league.type === 'League');
+          const found = homeLeague(leagues);
           if (found) {
             c.league = found.league.name;
             c.lid = found.league.id;
