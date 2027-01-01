@@ -68,7 +68,7 @@ async function fixtures(url, env, ctx, cors) {
 }
 
 // Only these channels, or the two clubs' own, count as official
-const CHANNELS = /^(sky sports( football| premier league| efl)?|premier sports|tnt sports( football)?|premier league|bbc sport|match of the day|itv sport|efl|sky bet efl|the emirates fa cup|bundesliga|laliga( ea sports)?|serie a|ligue 1( mcdonald's)?|uefa|dazn( football)?|cbs sports golazo( america)?)$/i;
+const CHANNELS = /^(sky sports( football| premier league| efl)?|premier sports|tnt sports( football)?|premier league|bbc sport|match of the day|itv sport|efl|sky bet efl|the emirates fa cup|bundesliga|laliga( ea sports)?|serie a|ligue 1( mcdonald's)?|uefa|dazn( football)?|cbs sports golazo( america)?|spfl|conmebol libertadores|major league soccer|eredivisie|liga portugal)$/i;
 
 // The main UK channel for each competition is picked first; other official ones are the backup
 function preferred(league) {
@@ -83,6 +83,61 @@ function preferred(league) {
   return list[league] || [];
 }
 
+// ---- Team names as video titles write them ----
+const plain = t => String(t).toLowerCase().replace(/&#39;|&quot;|[.'’]/g, '').replace(/&amp;|&/g, ' and ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ø/g, 'o').replace(/[^a-z0-9]+/g, ' ').trim();
+const ALIASES = [
+  ['manchester united', 'man united', 'man utd', 'manchester utd'], ['manchester city', 'man city'], ['tottenham', 'spurs', 'tottenham hotspur'],
+  ['wolves', 'wolverhampton wanderers', 'wolverhampton'], ['nottingham forest', 'nottm forest', 'notts forest', 'forest'], ['newcastle', 'newcastle united'],
+  ['brighton', 'brighton and hove albion'], ['west ham', 'west ham united'], ['leeds', 'leeds united'], ['sheffield united', 'sheffield utd', 'sheff utd', 'sheff united'],
+  ['sheffield wednesday', 'sheffield wed', 'sheff wed'], ['west brom', 'west bromwich albion', 'west bromwich'], ['qpr', 'queens park rangers'],
+  ['paris saint germain', 'psg', 'paris sg'], ['bayern munich', 'bayern munchen', 'bayern'], ['borussia monchengladbach', 'monchengladbach', 'gladbach'],
+  ['borussia dortmund', 'dortmund', 'bvb'], ['bayer leverkusen', 'leverkusen'], ['inter', 'inter milan', 'internazionale'], ['ac milan', 'milan'],
+  ['atletico madrid', 'atletico', 'atleti'], ['athletic club', 'athletic bilbao'], ['sporting cp', 'sporting lisbon', 'sporting'], ['marseille', 'olympique marseille'], ['lyon', 'olympique lyonnais']
+];
+// first words that belong to more than one club, so they can't stand alone
+const SHARED = ['manchester', 'sheffield', 'bristol', 'west', 'real', 'dundee', 'inter', 'sporting', 'athletic', 'new york'];
+function teamNames(...given) {
+  const out = new Set();
+  given.map(plain).filter(Boolean).forEach(name => {
+    const short = name.replace(/^(afc|fc) | (fc|afc)$/g, '');
+    const stem = short.replace(/ (united|city|town|albion|hotspur|wanderers|rovers)$/, '');
+    [name, short, SHARED.includes(stem) ? short : stem].forEach(n => out.add(n));
+    ALIASES.filter(group => group.includes(short)).forEach(group => group.forEach(n => out.add(n)));
+  });
+  return [...out].filter(n => n.length > 2);
+}
+function named(title, names) {
+  // "Inter Milan" is not AC Milan
+  const text = ' ' + (names.includes('ac milan') ? title.replace(/inter milan/g, 'inter') : title) + ' ';
+  return names.some(n => text.includes(' ' + n + ' '));
+}
+
+// Newest uploads of the official channels. This costs 1 YouTube unit, where a search costs 100 out of 10,000 a day.
+const HANDLES = ['SkySportsPremierLeague', 'SkySportsFootball', 'footballontntsports', 'bbcsport'];
+const channelIds = new Map(); // also filled in by searches, as they turn up official channels
+let handlesAsked = 0, uploadsAt = 0, uploadList = [], uploadJob = null;
+const youtube = (path, env) => fetch('https://www.googleapis.com/youtube/v3/' + path + '&key=' + env.YT_KEY);
+async function uploads(env) {
+  if (Date.now() - uploadsAt < 600000) return uploadList;
+  if (!uploadJob) uploadJob = (async () => {
+    if (Date.now() - handlesAsked > 21600000) {
+      handlesAsked = Date.now();
+      await Promise.all(HANDLES.map(async h => {
+        const res = await youtube('channels?part=id&forHandle=' + h, env);
+        const id = res.ok && ((await res.json()).items || [])[0]?.id;
+        if (id) channelIds.set(id, true);
+      }));
+    }
+    const lists = await Promise.all([...channelIds.keys()].slice(0, 20).map(async id => {
+      const res = await youtube('playlistItems?part=snippet&maxResults=50&playlistId=UU' + id.slice(2), env);
+      return res.ok ? ((await res.json()).items || []).map(v => ({ id: { videoId: v.snippet.resourceId.videoId }, snippet: v.snippet })) : [];
+    }));
+    uploadList = lists.flat(); uploadsAt = Date.now();
+    return uploadList;
+  })().catch(() => uploadList).finally(() => { uploadJob = null; });
+  return uploadJob;
+}
+
 async function highlights(url, env, ctx, cors) {
   const p = k => (url.searchParams.get(k) || '').slice(0, 60);
   const json = (body, seconds) => new Response(JSON.stringify(body), { headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': seconds ? 'public, max-age=' + seconds : 'no-store' } });
@@ -91,32 +146,40 @@ async function highlights(url, env, ctx, cors) {
   const report = info => new Response(JSON.stringify(info, null, 2), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   if (test && !env.YT_KEY) return report({ problem: 'No secret called YT_KEY was found. Check the name, then Deploy.' });
   if (!env.YT_KEY || !p('home') || !p('away') || !/^\d{4}-\d{2}-\d{2}$/.test(p('date'))) return json({});
-  const key = new Request(url.toString());
+  const key = new Request(url.toString()), searched = new Request(url.toString() + '&searched=1');
   const hit = await store.match(key);
   if (hit && !test) return hit;
 
-  const res = await fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=15&q=' + encodeURIComponent(p('home') + ' v ' + p('away') + ' highlights') + '&publishedAfter=' + p('date') + 'T00:00:00Z&key=' + env.YT_KEY);
-  if (!res.ok) {
-    if (!test) return json({});
-    const why = await res.json().catch(() => ({}));
-    return report({ problem: 'YouTube refused the request', status: res.status, reason: why.error && why.error.message });
-  }
-  const clean = t => String(t).toLowerCase().replace(/&#39;|&amp;|[.']/g, '').replace(/manchester united|manchester utd/g, 'man united').replace(/\s+/g, ' ');
-  const names = (a, b) => [a, b, a.replace(/ (fc|afc|united|city|town|albion|hotspur|wanderers|rovers)$/i, '')].filter(n => n.length > 2).map(clean);
-  const home = names(p('home'), p('h2')), away = names(p('away'), p('a2'));
-  const clubs = [p('home'), p('away'), p('h2'), p('a2')].map(clean);
-  const items = (await res.json()).items || [];
-  const good = items.filter(v => {
-    const title = clean(v.snippet.title), channel = v.snippet.channelTitle.trim();
-    return /highlights/.test(title) && !/efootball|fc ?2\d|gameplay|prediction|preview|reaction|u18|u21|women/.test(title) &&
-      (CHANNELS.test(channel) || clubs.includes(clean(channel).replace(/ (fc|football club|official)$/, ''))) &&
-      home.some(n => title.includes(n)) && away.some(n => title.includes(n));
-  });
-  const order = preferred(p('league'));
+  const home = teamNames(p('home'), p('h2')), away = teamNames(p('away'), p('a2'));
+  const clubs = [p('home'), p('away'), p('h2'), p('a2')].map(plain);
+  const from = Date.parse(p('date') + 'T00:00:00Z'), order = preferred(p('league'));
   const rank = v => { const i = order.findIndex(r => r.test(v.snippet.channelTitle.trim())); return i < 0 ? order.length : i; };
-  const found = good.sort((a, b) => rank(a) - rank(b))[0];
-  if (test) return report({ chosen: found ? found.snippet.title : 'none', results: items.map(v => v.snippet.channelTitle + ' | ' + v.snippet.title) });
-  const out = json(found ? { id: found.id.videoId, title: found.snippet.title.replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"'), channel: found.snippet.channelTitle } : {}, found ? 86400 : 3600);
+  const pick = items => items.filter(v => {
+    const title = plain(v.snippet.title), channel = v.snippet.channelTitle.trim(), at = Date.parse(v.snippet.publishedAt);
+    // only videos from this game's week or so, not the reverse fixture or an old season
+    return at >= from && at < from + 10 * 86400000 &&
+      /highlights/.test(title) && !/efootball|fc ?2\d|gameplay|prediction|preview|reaction|u18|u21|women|wsl/.test(title) &&
+      (CHANNELS.test(channel) || clubs.includes(plain(channel).replace(/ (fc|football club|official)$/, ''))) &&
+      named(title, home) && named(title, away);
+  }).sort((a, b) => rank(a) - rank(b))[0];
+
+  let found = pick(await uploads(env)), items = [], problem = '';
+  if (!found && (test || !(await store.match(searched)))) {
+    const res = await youtube('search?part=snippet&type=video&maxResults=50&q=' + encodeURIComponent(p('home') + ' v ' + p('away') + ' highlights') + '&publishedAfter=' + p('date') + 'T00:00:00Z&publishedBefore=' + new Date(from + 10 * 86400000).toISOString().slice(0, 19) + 'Z', env);
+    if (res.ok) {
+      items = (await res.json()).items || [];
+      items.filter(v => CHANNELS.test(v.snippet.channelTitle.trim())).forEach(v => { if (v.snippet.channelId) channelIds.set(v.snippet.channelId, true); });
+      found = pick(items);
+    } else {
+      const why = await res.json().catch(() => ({}));
+      problem = (why.error && why.error.message) || 'HTTP ' + res.status;
+      console.log('YouTube refused the search', res.status, problem);
+    }
+    // don't spend another search on this game for a while (sooner if YouTube said no)
+    await store.put(searched, new Response('1', { headers: { 'Cache-Control': 'max-age=' + (res.ok ? 7200 : 600) } }));
+  }
+  if (test) return report({ chosen: found ? found.snippet.title : 'none', youtubeProblem: problem || undefined, results: items.map(v => v.snippet.channelTitle + ' | ' + v.snippet.title) });
+  const out = json(found ? { id: found.id.videoId, title: found.snippet.title.replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"'), channel: found.snippet.channelTitle } : {}, found ? 86400 : 600);
   ctx.waitUntil(store.put(key, out.clone()));
   return out;
 }
